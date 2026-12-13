@@ -34,6 +34,28 @@ export type ScreenVisual =
     }
   | ({ type: "triangle" } & TriangleSpec)
   | {
+      /** Milestones left to right on a line that draws itself as each one is read out. */
+      type: "timeline";
+      kicker: string;
+      title: string;
+      items: TimelineItem[];
+    }
+  | {
+      /** Up to three photo cards side by side, each popping in when read out. */
+      type: "gallery";
+      kicker: string;
+      title: string;
+      items: GalleryItem[];
+    }
+  | {
+      /** A quotation revealed word by word, with its source. */
+      type: "quote";
+      kicker: string;
+      text: string;
+      source: string;
+      at?: number;
+    }
+  | {
       /** Cause and effect, top to bottom: each step gets a rising or falling badge. */
       type: "chain";
       kicker: string;
@@ -155,6 +177,41 @@ export type TriangleSpec = {
 };
 export type TriangleNode = { label: string; icon: IconName; at?: number };
 
+/** A real photo on the news screen (a file under public/), with its credit line. */
+export type PhotoShot = {
+  src: string;
+  /** "cut" (default) covers the graphic with a caption; "backdrop" sits dimmed behind it. */
+  mode?: "cut" | "backdrop";
+  /** Seconds into the scene; defaults to when the content starts. */
+  at?: number;
+  /** Seconds into the scene; defaults to the next shot's start, or the end of the scene. */
+  until?: number;
+  kicker?: string;
+  caption?: string;
+  /** e.g. "Photo: Jane Doe / CC BY-SA 4.0 / Wikimedia Commons". */
+  credit: string;
+  /** CSS object-position, e.g. "50% 30%" to keep a face in frame. */
+  focus?: string;
+  zoom?: "in" | "out";
+  /** Horizontal drift in pixels across the shot. */
+  pan?: number;
+  /** Backdrop darkness, 0–1. */
+  dim?: number;
+  /** "contain" shows the whole image (e.g. a logo) on a blurred copy of itself. */
+  fit?: "cover" | "contain";
+};
+
+export type GalleryItem = {
+  src: string;
+  label: string;
+  note?: string;
+  at?: number;
+  focus?: string;
+  fit?: "cover" | "contain";
+};
+
+export type TimelineItem = { year: string; label: string; note?: string; icon: IconName; at?: number };
+
 export type BoardRow = {
   label: string;
   note?: string;
@@ -189,6 +246,10 @@ type SceneBase = {
   /** Text on the "breaking" opener band; defaults to BREAKING NEWS. */
   openerText?: string;
   art?: SceneArt;
+  /** Real photos for this scene, in order. */
+  photos?: PhotoShot[];
+  /** Credit line shown for the whole scene, e.g. for a gallery's photos. */
+  photoCredit?: string;
   /**
    * Play only this slice of the episode's narration, `from`–`to` seconds into the file,
    * starting `at` seconds into the scene. When any scene has one, the narration is no

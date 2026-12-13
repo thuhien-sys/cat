@@ -4,6 +4,7 @@ import { FONT_DISPLAY } from "../fonts";
 import { COLORS, LAYOUT, VIDEO } from "../theme";
 import { fadeUp, progress } from "./anim";
 import { NewsBackground } from "./NewsBackground";
+import { PhotoCredit, PhotoLayer } from "./Photos";
 import { QuizVisual } from "./Quiz";
 import { SceneArtView } from "./SceneArt";
 import { ScreenVisualView } from "./ScreenVisual";
@@ -296,28 +297,44 @@ export const NewsScreen: React.FC<{ episode: Episode; scene: ScreenScene; durati
 }) => {
   const opener = scene.opener ?? "wipe";
   const contentStart = OPENER_FRAMES[opener];
+  const photos = scene.photos ?? [];
 
   return (
-    <ScreenArea>
-      {scene.type === "quiz" ? (
-        <QuizVisual scene={scene} from={contentStart} />
-      ) : (
-        <>
-          {scene.art ? <SceneArtView art={scene.art} from={contentStart} /> : null}
-          <ScreenVisualView
-            visual={scene.visual}
-            from={contentStart}
-            durationInFrames={durationInFrames}
-            narrow={Boolean(scene.art)}
-          />
-        </>
-      )}
-      {opener === "breaking" ? (
-        <BreakingOpener headline={scene.headline} text={scene.openerText ?? "BREAKING NEWS"} />
+    <>
+      {photos.length ? (
+        <ScreenArea fullBleed>
+          <PhotoLayer photos={photos} mode="backdrop" from={contentStart} durationInFrames={durationInFrames} />
+        </ScreenArea>
       ) : null}
-      <TopBar category={scene.category} date={episode.date} />
-      <LowerThird location={scene.location} headline={scene.headline} start={contentStart} />
-      {opener === "wipe" ? <WipeOpener /> : null}
-    </ScreenArea>
+      <ScreenArea>
+        {scene.type === "quiz" ? (
+          <QuizVisual scene={scene} from={contentStart} />
+        ) : (
+          <>
+            {scene.art ? <SceneArtView art={scene.art} from={contentStart} /> : null}
+            <ScreenVisualView
+              visual={scene.visual}
+              from={contentStart}
+              durationInFrames={durationInFrames}
+              narrow={Boolean(scene.art)}
+            />
+          </>
+        )}
+      </ScreenArea>
+      <ScreenArea fullBleed>
+        {photos.length ? (
+          <PhotoLayer photos={photos} mode="cut" from={contentStart} durationInFrames={durationInFrames} />
+        ) : null}
+        <PhotoCredit photos={photos} credit={scene.photoCredit} from={contentStart} durationInFrames={durationInFrames} />
+      </ScreenArea>
+      <ScreenArea>
+        {opener === "breaking" ? (
+          <BreakingOpener headline={scene.headline} text={scene.openerText ?? "BREAKING NEWS"} />
+        ) : null}
+        <TopBar category={scene.category} date={episode.date} />
+        <LowerThird location={scene.location} headline={scene.headline} start={contentStart} />
+        {opener === "wipe" ? <WipeOpener /> : null}
+      </ScreenArea>
+    </>
   );
 };

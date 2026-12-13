@@ -1659,3 +1659,172 @@ export const BasketVisual: React.FC<{
     </div>
   );
 };
+
+/** Milestones on a line that draws itself; the newest one pulses. */
+export const TimelineVisual: React.FC<{
+  kicker: string;
+  title: string;
+  items: { year: string; label: string; note?: string; icon: IconName; at?: number }[];
+  from: number;
+}> = ({ kicker, title, items, from }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const width = 960;
+  const step = width / items.length;
+  const starts = items.map((item, i) => atFrame(item.at, from + 14 + i * 16));
+  const shown = starts.filter((s) => frame >= s).length;
+  const lineTo = shown === 0 ? 0 : (shown - 0.5) * step;
+  const lineDraw = interpolate(frame, [starts[Math.max(0, shown - 1)] ?? 0, (starts[Math.max(0, shown - 1)] ?? 0) + 14], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const prevTo = shown <= 1 ? 0 : (shown - 1.5) * step;
+  const lineWidth = prevTo + (lineTo - prevTo) * lineDraw;
+
+  return (
+    <div style={{ position: "absolute", left: 60, width, top: 96 }}>
+      <div style={{ ...fadeUp(frame, from, 14), display: "flex", alignItems: "center", gap: 18 }}>
+        <Kicker>{kicker}</Kicker>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 40, color: COLORS.white, whiteSpace: "nowrap" }}>
+          {title}
+        </div>
+      </div>
+      <div style={{ position: "relative", height: 330, marginTop: 18 }}>
+        <div style={{ position: "absolute", left: step / 2, right: step / 2, top: 105, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.15)" }} />
+        <div style={{ position: "absolute", left: step / 2, top: 105, width: Math.max(0, lineWidth), height: 8, borderRadius: 4, background: COLORS.gold }} />
+        {items.map((item, i) => {
+          const on = frame >= starts[i];
+          const pop = on ? spring({ frame: frame - starts[i], fps, config: { damping: 10 } }) : 0;
+          const newest = on && i === shown - 1;
+          const Icon = ICONS[item.icon];
+          return (
+            <div
+              key={item.label}
+              style={{
+                position: "absolute",
+                left: i * step,
+                width: step,
+                top: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                opacity: on ? 1 : 0.3,
+              }}
+            >
+              <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 32, color: on ? COLORS.gold : COLORS.white, height: 46 }}>
+                {item.year}
+              </div>
+              <div
+                style={{
+                  width: 108,
+                  height: 108,
+                  borderRadius: 54,
+                  background: on ? `radial-gradient(circle at 35% 30%, #2c6db3, ${COLORS.navyDark})` : "rgba(5,14,26,0.85)",
+                  border: `5px solid ${on ? COLORS.gold : "rgba(255,255,255,0.25)"}`,
+                  boxShadow: newest ? `0 0 ${24 + 10 * Math.sin(frame / 6)}px rgba(245,196,0,0.7)` : undefined,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transform: `scale(${0.8 + 0.2 * pop})`,
+                }}
+              >
+                <Icon size={54} color="#fff" strokeWidth={1.9} />
+              </div>
+              <div
+                style={{
+                  marginTop: 12,
+                  fontFamily: FONT_DISPLAY,
+                  fontWeight: 800,
+                  fontSize: 28,
+                  lineHeight: 1.15,
+                  color: COLORS.white,
+                  padding: "0 6px",
+                }}
+              >
+                {item.label}
+              </div>
+              {item.note ? (
+                <div style={{ marginTop: 4, fontFamily: FONT_BODY, fontWeight: 600, fontSize: 21, lineHeight: 1.2, color: COLORS.textSoft, padding: "0 6px" }}>
+                  {item.note}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** A quotation that writes itself word by word, with its source underneath. */
+export const QuoteVisual: React.FC<{ kicker: string; text: string; source: string; at?: number; from: number }> = ({
+  kicker,
+  text,
+  source,
+  at,
+  from,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const start = atFrame(at, from + 10);
+  const words = text.split(" ");
+  const shownWords = Math.max(0, Math.min(words.length, Math.floor((frame - start) / 4)));
+  const card = spring({ frame: frame - from - 2, fps, config: { damping: 14 } });
+  const done = shownWords >= words.length;
+
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top: 96 }}>
+      <div style={fadeUp(frame, from, 14)}>
+        <Kicker>{kicker}</Kicker>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          marginTop: 22,
+          padding: "40px 44px 34px 130px",
+          borderRadius: 22,
+          background: "rgba(5,14,26,0.82)",
+          border: "2px solid rgba(255,255,255,0.18)",
+          boxShadow: "0 18px 40px rgba(0,0,0,0.45)",
+          transform: `translateY(${(1 - card) * 50}px)`,
+          opacity: card,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 24,
+            top: -10,
+            fontFamily: "Georgia, serif",
+            fontWeight: 900,
+            fontSize: 220,
+            lineHeight: 1,
+            color: COLORS.gold,
+          }}
+        >
+          “
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontStyle: "italic", fontWeight: 800, fontSize: 58, lineHeight: 1.25, color: COLORS.white }}>
+          {words.map((word, i) => (
+            <span key={i} style={{ opacity: i < shownWords ? 1 : 0.12 }}>
+              {word}{" "}
+            </span>
+          ))}
+        </div>
+        <div
+          style={{
+            marginTop: 20,
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 800,
+            fontSize: 28,
+            color: COLORS.gold,
+            opacity: done ? progress(frame, start + words.length * 4, 12) : 0,
+          }}
+        >
+          — {source}
+        </div>
+      </div>
+    </div>
+  );
+};

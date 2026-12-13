@@ -13,9 +13,12 @@ import {
   BasketVisual,
   ChainVisual,
   OwnershipVisual,
+  QuoteVisual,
+  TimelineVisual,
   TriangleDiagram,
   VersusVisual,
 } from "./Mockups";
+import { GalleryVisual } from "./Photos";
 import { ART_SIZE } from "./SceneArt";
 import { StatCard } from "./StatCard";
 import { ScreenVisual } from "./types";
@@ -520,6 +523,15 @@ export const ScreenVisualView: React.FC<{
   }
   if (visual.type === "chain") {
     return <ChainVisual {...visual} from={from} />;
+  }
+  if (visual.type === "timeline") {
+    return <TimelineVisual {...visual} from={from} />;
+  }
+  if (visual.type === "gallery") {
+    return <GalleryVisual {...visual} from={from} />;
+  }
+  if (visual.type === "quote") {
+    return <QuoteVisual {...visual} from={from} />;
   }
   if (visual.type === "basket") {
     return <BasketVisual {...visual} from={from} />;
