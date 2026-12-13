@@ -1,0 +1,51 @@
+{
+  "name": "ai-2026-12-13",
+  "scenes": [
+    {"id": "open", "lead": 0.5, "tail": 0.7, "sentences": [
+      "Hello everyone, and welcome to The Economic English Brief.",
+      "Understand the news. Learn the language.",
+      "Our top story today is the AI race, through the story of a Vietnamese AI researcher. Let's get started."],
+     "cues": {"slogan": [1, "Understand"]}},
+    {"id": "1a", "lead": 0.4, "tail": 0.6, "sentences": [
+      "Artificial intelligence is advancing at breathtaking speed.",
+      "Every few months, frontier AI labs release more powerful models.",
+      "But behind every breakthrough are people working at an intense pace."]},
+    {"id": "1b", "lead": 0.4, "tail": 2.0, "sentences": [
+      "Today, let's look at the AI race through the story of Pham Hee Hew, a Vietnamese researcher who has worked at Google Brain, xAI and OpenAI."],
+     "cues": {"google": [0, "Google Brain"], "xai": [0, "xAI and"], "openai": [0, "OpenAI."]}},
+    {"id": "2a", "lead": 0.4, "tail": 0.8, "sentences": [
+      "Pham Hee Hew earned his PhD at Carnegie Mellon University, and spent about five years at Google Brain.",
+      "There, he co-authored ENAS, a well-known paper that made neural architecture search much more efficient.",
+      "In simple terms, it helps AI design parts of its own neural networks."],
+     "cues": {"google": [0, "and spent"], "timeline": [1, "There,"]}},
+    {"id": "2b", "lead": 0.4, "tail": 2.2, "sentences": [
+      "In August 2024, he joined Elon Musk's xAI, where he reportedly worked on the Grok 3 model."],
+     "cues": {"grok": [0, "where he"], "timeline": [0, "@end"]}},
+    {"id": "3a", "lead": 0.4, "tail": 1.0, "sentences": [
+      "In August 2025, he moved to OpenAI as a member of technical staff.",
+      "Then, in late February 2026, he announced on X that he was leaving."],
+     "cues": {"timeline": [0, "as a member"], "leaving": [1, "that he was leaving"]}},
+    {"id": "3b", "lead": 0.4, "tail": 1.0, "sentences": [
+      "He called his time at OpenAI and xAI a once-in-a-lifetime experience, but added: the intensive work came with a price.",
+      "He said he was burned out, and would return to Vietnam with his family to recover."],
+     "cues": {"quote": [0, "the intensive work"], "vietnam": [1, "would return"]}},
+    {"id": "4", "lead": 0.4, "tail": 1.0, "sentences": [
+      "His departure sparked a wide discussion about burnout in the AI industry.",
+      "As companies race to build more capable models, researchers often face long hours and constant pressure.",
+      "His story is a reminder that mental health matters, even at the cutting edge of technology."],
+     "cues": {"race": [1, "race to build"], "pressure": [1, "researchers often"], "hours": [1, "long hours"], "burnout": [1, "constant pressure"]}},
+    {"id": "5", "lead": 0.4, "tail": 1.2, "sentences": [
+      "Since leaving OpenAI, Pham Hee Hew has shared ideas for Vietnam's AI future, including the need to invest strongly in AI computing power."],
+     "cues": {"compute": [0, "including the need"]}},
+    {"id": "6", "lead": 0.4, "tail": 2.8, "sentences": [
+      "What do you think?",
+      "Is the AI race moving too fast?",
+      "Share your thoughts in the comments."],
+     "cues": {"question": [1, "Is the AI"], "words": [2, "Share"]}},
+    {"id": "close", "lead": 0.4, "tail": 1.0, "sentences": [
+      "That's all for today's Economic English Brief.",
+      "Understand the news. Learn the language.",
+      "Thanks for watching, and see you in the next update."],
+     "cues": {"slogan": [1, "Understand"]}}
+  ]
+}

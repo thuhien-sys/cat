@@ -1,4 +1,5 @@
 import { Episode, TimelineItem } from "../NewsBrief/types";
+import { TIMING as T } from "./2026-12-13-ai-pham-hy-hieu.timing";
 
 // Career milestones as reported in the press (see the script's sources). Each scene shows
 // the milestones read so far, so the timeline grows across scenes.
@@ -34,7 +35,11 @@ export const aiPhamHyHieu20261213: Episode = {
   channel: "THE ECONOMIC ENGLISH BRIEF",
   source: "AI today",
   date: "December 13, 2026",
-  // Narration to come: scene lengths and timings are estimates until the recording arrives.
+  // Narration in a stock Kokoro voice (af_heart) until the presenter sends a voice sample to
+  // clone, sped up 1.1x. The timing module is generated with it, so scenes and cues follow the voice.
+  audio: "audio/ai-2026-12-13-voice.wav",
+  music: "audio/ai-2026-12-13-music.wav",
+  musicVolume: 0.1,
   tickers: [
     "Phạm Hy Hiếu: Google Brain → xAI (2024) → OpenAI (2025)",
     "February 2026: left OpenAI citing burnout, returned to Vietnam",
@@ -42,10 +47,11 @@ export const aiPhamHyHieu20261213: Episode = {
     "His advice for Vietnam: invest strongly in AI computing power",
   ],
   scenes: [
-    { type: "brand", seconds: 6, kicker: "WELCOME TO", sloganAt: 3.6 },
+    { type: "brand", seconds: T.open.seconds, voice: T.open.voice, kicker: "WELCOME TO", sloganAt: T.open.cues.slogan },
     {
       type: "news",
-      seconds: 13,
+      seconds: T["1a"].seconds,
+      voice: T["1a"].voice,
       opener: "breaking",
       openerText: "AI TODAY",
       category: "AI TODAY",
@@ -64,7 +70,8 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 12,
+      seconds: T["1b"].seconds,
+      voice: T["1b"].voice,
       category: "AI TODAY",
       location: "TODAY'S STORY",
       headline: "Phạm Hy Hiếu: Google Brain, xAI, OpenAI",
@@ -73,9 +80,9 @@ export const aiPhamHyHieu20261213: Episode = {
         kicker: "TODAY'S STORY",
         title: "PHẠM HY HIẾU",
         items: [
-          { src: P("google-sign"), label: "Google Brain", note: "Mountain View, California", at: 7.8, focus: "50% 45%" },
-          { src: P("musk-colorado"), label: "xAI", note: "Elon Musk's AI company", at: 8.8, focus: "50% 25%" },
-          { src: P("sf-business-district"), label: "OpenAI", note: "San Francisco", at: 9.8 },
+          { src: P("google-sign"), label: "Google Brain", note: "Mountain View, California", at: T["1b"].cues.google, focus: "50% 45%" },
+          { src: P("musk-colorado"), label: "xAI", note: "Elon Musk's AI company", at: T["1b"].cues.xai, focus: "50% 25%" },
+          { src: P("sf-business-district"), label: "OpenAI", note: "San Francisco", at: T["1b"].cues.openai },
         ],
       },
       photoCredit: "Photos: Dietmar Rabich, CC BY-SA 4.0 · U.S. Air Force, public domain · Wikimedia Commons",
@@ -87,15 +94,16 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 19,
+      seconds: T["2a"].seconds,
+      voice: T["2a"].voice,
       category: "AI TODAY",
       location: "PROFILE",
       headline: "From Carnegie Mellon to Google Brain",
-      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(0, [6.6, 7.2]) },
+      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(0, [T["2a"].cues.timeline + 0.2, T["2a"].cues.timeline + 0.8]) },
       photos: [
         {
           src: P("cmu-centre-ave"),
-          until: 3.2,
+          until: T["2a"].cues.google,
           kicker: "PhD",
           caption: "Carnegie Mellon University · Pittsburgh",
           credit: CREDIT.cmu,
@@ -103,14 +111,14 @@ export const aiPhamHyHieu20261213: Episode = {
         },
         {
           src: P("google-sign"),
-          until: 6.4,
+          until: T["2a"].cues.timeline,
           kicker: "GOOGLE BRAIN",
           caption: "Google · Mountain View, California",
           credit: CREDIT.google,
           focus: "50% 40%",
           pan: 50,
         },
-        { src: P("google-sign"), mode: "backdrop", at: 6.4, credit: CREDIT.google, dim: 0.85, focus: "50% 40%" },
+        { src: P("google-sign"), mode: "backdrop", at: T["2a"].cues.timeline, credit: CREDIT.google, dim: 0.85, focus: "50% 40%" },
       ],
       english:
         "Phạm Hy Hiếu earned his **PhD** at Carnegie Mellon University and spent about five years at **Google Brain**. There, he **co-authored** ENAS, a well-known paper that made neural architecture search much more efficient. In simple terms, it helps AI design parts of its own **neural networks**.",
@@ -123,15 +131,16 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 10,
+      seconds: T["2b"].seconds,
+      voice: T["2b"].voice,
       category: "AI TODAY",
       location: "PROFILE",
       headline: "Joining Elon Musk's xAI",
-      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(2, [6.9]) },
+      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(2, [T["2b"].cues.timeline + 0.3]) },
       photos: [
         {
           src: P("musk-colorado"),
-          until: 3.6,
+          until: T["2b"].cues.grok,
           kicker: "AUGUST 2024",
           caption: "xAI · Elon Musk's AI company",
           credit: CREDIT.musk,
@@ -140,7 +149,7 @@ export const aiPhamHyHieu20261213: Episode = {
         },
         {
           src: P("grok-logo"),
-          until: 6.6,
+          until: T["2b"].cues.timeline,
           credit: CREDIT.grok,
           fit: "contain",
         },
@@ -151,21 +160,22 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 12,
+      seconds: T["3a"].seconds,
+      voice: T["3a"].voice,
       category: "AI TODAY",
       location: "PROFILE",
       headline: "From xAI to OpenAI",
-      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(3, [4.4, 8.5]) },
+      visual: { type: "timeline", kicker: "CAREER", title: "PHẠM HY HIẾU", items: career(3, [T["3a"].cues.timeline + 0.3, T["3a"].cues.leaving]) },
       photos: [
         {
           src: P("sf-business-district"),
-          until: 4.1,
+          until: T["3a"].cues.timeline,
           kicker: "AUGUST 2025",
           caption: "OpenAI · San Francisco",
           credit: CREDIT.sf,
           pan: 70,
         },
-        { src: P("sf-business-district"), mode: "backdrop", at: 4.1, credit: CREDIT.sf, dim: 0.8 },
+        { src: P("sf-business-district"), mode: "backdrop", at: T["3a"].cues.timeline, credit: CREDIT.sf, dim: 0.8 },
       ],
       english:
         "In August 2025, he moved to OpenAI as a **member of technical staff**. Then, in late February 2026, he **announced** on X that he was leaving.",
@@ -177,7 +187,8 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 16,
+      seconds: T["3b"].seconds,
+      voice: T["3b"].voice,
       category: "AI TODAY",
       location: "BURNOUT",
       headline: "“The intensive work came with a price”",
@@ -186,12 +197,12 @@ export const aiPhamHyHieu20261213: Episode = {
         kicker: "IN HIS WORDS",
         text: "The intensive work came with a price.",
         source: "Phạm Hy Hiếu, on X · February 2026",
-        at: 5,
+        at: T["3b"].cues.quote,
       },
       photos: [
         {
           src: P("saigon-blue-hour"),
-          at: 11.6,
+          at: T["3b"].cues.vietnam,
           kicker: "2026",
           caption: "Back to Vietnam to recover",
           credit: CREDIT.saigonBlue,
@@ -209,7 +220,8 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 20,
+      seconds: T["4"].seconds,
+      voice: T["4"].voice,
       category: "AI TODAY",
       location: "THE HUMAN COST",
       headline: "Burnout in the AI industry",
@@ -218,10 +230,10 @@ export const aiPhamHyHieu20261213: Episode = {
         kicker: "THE HUMAN COST",
         title: "OF THE AI RACE",
         items: [
-          { label: "Race to build more capable models", direction: "up", at: 5 },
-          { label: "Pressure to deliver", direction: "up", at: 9 },
-          { label: "Long working hours", direction: "up", at: 10.5 },
-          { label: "Risk of burnout", direction: "up", at: 12 },
+          { label: "Race to build more capable models", direction: "up", at: T["4"].cues.race },
+          { label: "Pressure to deliver", direction: "up", at: T["4"].cues.pressure },
+          { label: "Long working hours", direction: "up", at: T["4"].cues.hours },
+          { label: "Risk of burnout", direction: "up", at: T["4"].cues.burnout },
         ],
       },
       photos: [{ src: P("baltic-datacenter"), mode: "backdrop", credit: CREDIT.datacenter, dim: 0.66, pan: 50 }],
@@ -236,7 +248,8 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "news",
-      seconds: 11,
+      seconds: T["5"].seconds,
+      voice: T["5"].voice,
       category: "AI TODAY",
       location: "VIETNAM",
       headline: "Ideas for Vietnam's AI future",
@@ -249,13 +262,13 @@ export const aiPhamHyHieu20261213: Episode = {
       photos: [
         {
           src: P("hcmc-saigon"),
-          until: 5.2,
+          until: T["5"].cues.compute,
           kicker: "VIETNAM",
           caption: "Ho Chi Minh City",
           credit: CREDIT.saigon,
           pan: 60,
         },
-        { src: P("galileo-rack"), mode: "backdrop", at: 5.2, credit: CREDIT.galileo, dim: 0.5 },
+        { src: P("galileo-rack"), mode: "backdrop", at: T["5"].cues.compute, credit: CREDIT.galileo, dim: 0.5 },
       ],
       english:
         "Since leaving OpenAI, Phạm Hy Hiếu has shared ideas for Vietnam's AI future, including the need to **invest** strongly in AI **computing power**.",
@@ -268,24 +281,25 @@ export const aiPhamHyHieu20261213: Episode = {
     },
     {
       type: "card",
-      seconds: 10,
+      seconds: T["6"].seconds,
+      voice: T["6"].voice,
       category: "AI TODAY",
       location: "YOUR VIEW",
       headline: "Is the AI race moving too fast?",
       visual: { type: "title", kicker: "YOUR VIEW", title: "TOO FAST?", subtitle: "Share your thoughts in the comments" },
       photos: [{ src: P("saigon-blue-hour"), mode: "backdrop", credit: CREDIT.saigonBlue, dim: 0.62, zoom: "out" }],
       art: { icon: "question", satellites: ["users", "sparkles", "bell"] },
-      lines: [{ text: "Is the **AI race** moving too fast?", size: "md", at: 0.3 }],
+      lines: [{ text: "Is the **AI race** moving too fast?", size: "md", at: T["6"].cues.question }],
       keywordsTitle: "Today's words",
       keywords: [
-        { word: "Breakthrough", meaning: "bước đột phá", at: 1 },
-        { word: "Frontier AI labs", meaning: "phòng thí nghiệm AI tiên phong", at: 1.3 },
-        { word: "Neural network", meaning: "mạng nơ-ron", at: 1.6 },
-        { word: "Burned out", meaning: "kiệt sức", at: 1.9 },
-        { word: "Mental health", meaning: "sức khỏe tinh thần", at: 2.2 },
-        { word: "Computing power", meaning: "năng lực tính toán", at: 2.5 },
+        { word: "Breakthrough", meaning: "bước đột phá", at: T["6"].cues.words + 0.0 },
+        { word: "Frontier AI labs", meaning: "phòng thí nghiệm AI tiên phong", at: T["6"].cues.words + 0.3 },
+        { word: "Neural network", meaning: "mạng nơ-ron", at: T["6"].cues.words + 0.6 },
+        { word: "Burned out", meaning: "kiệt sức", at: T["6"].cues.words + 0.9 },
+        { word: "Mental health", meaning: "sức khỏe tinh thần", at: T["6"].cues.words + 1.2 },
+        { word: "Computing power", meaning: "năng lực tính toán", at: T["6"].cues.words + 1.5 },
       ],
     },
-    { type: "brand", seconds: 6, kicker: "THANK YOU FOR WATCHING", sloganAt: 2.8 },
+    { type: "brand", seconds: T.close.seconds, voice: T.close.voice, kicker: "THANK YOU FOR WATCHING", sloganAt: T.close.cues.slogan },
   ],
 };
