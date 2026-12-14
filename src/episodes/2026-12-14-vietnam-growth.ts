@@ -20,8 +20,8 @@ const CREDIT = {
 
 /**
  * Vietnam's growth outlook after the World Bank and ADB forecasts of 9 December 2026. The
- * episode opens straight on the headline figure (no channel ident) to hook viewers in the
- * first seconds; the channel name stays in the header and the ident closes the episode.
+ * episode opens straight on the headline figure (no channel ident), with a three-second photo
+ * montage around it to hook viewers; the ident closes the episode.
  */
 export const vietnamGrowth20261214: Episode = {
   channel: "THE ECONOMIC ENGLISH BRIEF",
@@ -55,6 +55,25 @@ export const vietnamGrowth20261214: Episode = {
         direction: "up",
       },
       photos: [{ src: HCMC, mode: "backdrop", credit: CREDIT.hcmc, dim: 0.42, pan: 70 }],
+      // The hook: the figure in the middle, the story's photos snapping in around it.
+      montage: {
+        seconds: 3.3,
+        kicker: "VIETNAM GDP 2026",
+        title: "9.2%",
+        subtitle: "Fastest growth in 30 years",
+        direction: "up",
+        background: HCMC,
+        photos: [
+          { src: P("haiphong-container-ship"), label: "EXPORTS", focus: "75% 55%" },
+          { src: P("nui-do-bridge"), label: "INFRASTRUCTURE", focus: "50% 55%" },
+          { src: P("mercedes-vietnam-factory"), label: "FDI", focus: "50% 75%" },
+          { src: P("world-bank-hq"), label: "WORLD BANK", focus: "50% 40%" },
+          { src: P("adb-hq"), label: "ADB", focus: "50% 60%" },
+          { src: SAIGON_BLUE, label: "VIETNAM", focus: "50% 50%" },
+        ],
+        credit:
+          "Photos: Nathan.cima, Bùi Lê Việt Cường, namisito, Eugene Alvin Villar (CC BY-SA 4.0); Shiny Things, Radek Kucharski (CC BY 2.0); lumoplank (CC0) / Wikimedia Commons",
+      },
       english:
         "**9.2 percent.** That is how fast Vietnam's economy could **grow** this year: the fastest **pace** in three **decades**, according to the World Bank.",
       vietnamese:

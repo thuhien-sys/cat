@@ -201,6 +201,24 @@ export type PhotoShot = {
   fit?: "cover" | "contain";
 };
 
+/**
+ * The opening hook: the headline figure in the middle of the whole frame, with photos
+ * snapping in one by one around it and slowly circling it, before the news layout appears.
+ */
+export type Montage = {
+  seconds: number;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  direction?: "up" | "down";
+  /** Blurred behind everything until the first photo snaps in. */
+  background: string;
+  /** Snapped in clockwise from the top, about three a second. */
+  photos: { src: string; label: string; focus?: string }[];
+  /** One credit line for all the photos. */
+  credit: string;
+};
+
 export type GalleryItem = {
   src: string;
   label: string;
@@ -253,6 +271,8 @@ type SceneBase = {
   photos?: PhotoShot[];
   /** Credit line shown for the whole scene, e.g. for a gallery's photos. */
   photoCredit?: string;
+  /** A fast photo montage over the whole frame for the scene's first seconds: the hook. */
+  montage?: Montage;
   /**
    * Play only this slice of the episode's narration, `from`–`to` seconds into the file,
    * starting `at` seconds into the scene. When any scene has one, the narration is no

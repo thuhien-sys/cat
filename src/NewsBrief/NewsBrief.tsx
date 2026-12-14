@@ -4,6 +4,7 @@ import "../fonts";
 import { BrandCard } from "./Brand";
 import { COLORS, VIDEO } from "../theme";
 import { Header } from "./Header";
+import { HookMontage, montageFrames } from "./Montage";
 import { NewsScreen, OPENER_FRAMES, ScreenBackground, Ticker } from "./NewsScreen";
 import { CardPanel, NewsPanel, PatternPanel, QuizPanel, VerbListPanel } from "./Panels";
 import { QuizSounds } from "./Quiz";
@@ -83,6 +84,17 @@ export const NewsBrief: React.FC<{ episode: Episode }> = ({ episode }) => {
       <Sequence from={-leadFrames(episode.scenes[0])} layout="none">
         <Header channel={episode.channel} />
       </Sequence>
+      {episode.scenes.map((scene, i) =>
+        scene.type !== "brand" && scene.montage ? (
+          <Sequence key={`montage-${i}`} from={starts[i]} durationInFrames={montageFrames(scene.montage)}>
+            <HookMontage
+              montage={scene.montage}
+              channel={episode.channel}
+              durationInFrames={montageFrames(scene.montage)}
+            />
+          </Sequence>
+        ) : null,
+      )}
       {episode.scenes.map((scene, i) =>
         scene.type === "brand" ? (
           <Sequence key={`brand-${i}`} from={starts[i]} durationInFrames={sceneFrames(scene)}>
