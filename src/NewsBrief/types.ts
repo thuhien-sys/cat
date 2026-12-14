@@ -220,8 +220,8 @@ export type Montage = {
   background: string;
   /** Snapped in clockwise from the top, about three a second. */
   photos: { src: string; label: string; focus?: string; clipFrom?: number }[];
-  /** One credit line for all the photos. */
-  credit: string;
+  /** One credit line for all the photos; leave out for the channel's own photos. */
+  credit?: string;
 };
 
 /** One full-screen shot of a hook: a photo or a short muted clip. */
@@ -230,8 +230,8 @@ export type HookShot = { src: string; focus?: string; clipFrom?: number };
 type HookBase = {
   seconds: number;
   shots: HookShot[];
-  /** One small credit line for all the shots. */
-  credit: string;
+  /** One small credit line for all the shots; leave out for the channel's own photos. */
+  credit?: string;
 };
 
 /** A figure, written as it should read: e.g. prefix "+", value 7.8, suffix "%", decimalMark ",". */

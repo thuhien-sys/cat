@@ -246,7 +246,7 @@ const English: React.FC<{ text?: string; at?: number }> = ({ text, at = 0 }) => 
 };
 
 /** Channel name at the top and the photo credit at the bottom, both small. */
-const Frame: React.FC<{ channel: string; credit: string }> = ({ channel, credit }) => (
+const Frame: React.FC<{ channel: string; credit?: string }> = ({ channel, credit }) => (
   <>
     <div
       style={{
@@ -269,22 +269,24 @@ const Frame: React.FC<{ channel: string; credit: string }> = ({ channel, credit 
       <div style={{ width: 14, height: 14, borderRadius: 7, background: COLORS.red }} />
       {channel}
     </div>
-    <div
-      style={{
-        position: "absolute",
-        left: SAFE.left,
-        right: VIDEO.width - SAFE.right,
-        bottom: VIDEO.height - SAFE.bottom,
-        textAlign: "center",
-        fontFamily: FONT_BODY,
-        fontSize: 18,
-        lineHeight: 1.35,
-        color: "rgba(255,255,255,0.8)",
-        textShadow: "0 2px 6px rgba(0,0,0,0.95)",
-      }}
-    >
-      {credit}
-    </div>
+    {credit ? (
+      <div
+        style={{
+          position: "absolute",
+          left: SAFE.left,
+          right: VIDEO.width - SAFE.right,
+          bottom: VIDEO.height - SAFE.bottom,
+          textAlign: "center",
+          fontFamily: FONT_BODY,
+          fontSize: 18,
+          lineHeight: 1.35,
+          color: "rgba(255,255,255,0.8)",
+          textShadow: "0 2px 6px rgba(0,0,0,0.95)",
+        }}
+      >
+        {credit}
+      </div>
+    ) : null}
   </>
 );
 

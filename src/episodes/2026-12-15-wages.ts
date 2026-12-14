@@ -4,9 +4,8 @@ import { TIMING as T } from "./2026-12-15-wages.timing";
 type Shot = { src: string; credit: string; focus?: string };
 
 /**
- * Photos in public/photos/wages-2026-12-15/, listed with their sources in CREDITS.md.
- * The first six were sent by the channel owner; their sources are not known yet, so they show
- * no credit line until one is added here. The last two are freely licensed from Flickr.
+ * Photos in public/photos/wages-2026-12-15/, all the channel's own, so the video shows no
+ * credit line; CREDITS.md lists them.
  */
 const W = (slug: string) => `photos/wages-2026-12-15/${slug}.jpg`;
 const M = {
@@ -16,24 +15,16 @@ const M = {
   flowerFarm: { src: W("chrysanthemum-farm"), credit: "" },
   hangMa: { src: W("hang-ma-street"), credit: "" },
   lanterns: { src: W("lantern-shop"), credit: "" },
-  dong: { src: W("vietnamese-dong"), credit: "Photo: amywardlaw / CC BY 2.0 / Flickr" },
-  flowers: { src: W("flowers-for-tet"), credit: "Photo: thomaswanhoff / CC BY-SA 2.0 / Flickr" },
 } satisfies Record<string, Shot>;
 
 const HOOK_SHOTS: Shot[] = [
   { ...M.liXi, focus: "62% 50%" },
   M.hangMa,
   M.factoryGate,
-  M.dong,
   M.flowerFarm,
   { ...M.lanterns, focus: "58% 50%" },
   M.workers,
-  M.flowers,
 ];
-/** The credit lines of the shots that have one, e.g. "Photos: a / CC BY 2.0 · b / CC BY-SA 2.0 (Flickr)". */
-const HOOK_CREDIT = `Photos: ${HOOK_SHOTS.filter((s) => s.credit)
-  .map((s) => s.credit.replace(/^Photo: /, "").replace(/ \/ Flickr$/, ""))
-  .join(" · ")} (Flickr)`;
 
 /** Six ways to open the same story, one per style, for choosing an opener; the episode uses `flashcuts`. */
 export const wagesHookOptions: Record<Hook["style"], Hook> = {
@@ -41,7 +32,6 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     style: "counter",
     seconds: 3.0,
     shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
-    credit: HOOK_CREDIT,
     kicker: "Thưởng Tết 2027",
     figure: { value: 1.843, decimals: 3, decimalMark: ",", suffix: " TỶ" },
     subtitle: "Thưởng Tết **cao nhất** năm nay",
@@ -54,7 +44,6 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     style: "flashcuts",
     seconds: T.hook.cues.land + 1.3,
     shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
-    credit: HOOK_CREDIT,
     text: "Thưởng Tết năm nay **bao nhiêu?**",
     english: "How big is this year's Tết bonus?",
     reveal: { title: "1,8 TỶ", subtitle: "Mức thưởng Tết cao nhất 2027", at: T.hook.cues.land, direction: "up" },
@@ -63,7 +52,6 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     style: "question",
     seconds: 3.4,
     shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
-    credit: HOOK_CREDIT,
     question: "Thưởng Tết cao nhất năm nay: [[1,8 tỷ]] đồng",
     english: "Guess the biggest Tết bonus this year",
     revealAt: 2.5,
@@ -72,7 +60,6 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     style: "versus",
     seconds: 3.0,
     shots: [M.workers, M.liXi],
-    credit: HOOK_CREDIT,
     kicker: "Lương tối thiểu vùng I",
     before: { label: "2026", value: "5,31 TRIỆU" },
     after: { label: "Từ 1/1/2027", value: "5,7 TRIỆU", at: 0.9 },
@@ -82,7 +69,6 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     style: "truefalse",
     seconds: 3.3,
     shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
-    credit: HOOK_CREDIT,
     statement: "Thưởng Tết bình quân năm nay **dưới 9 triệu**",
     english: "The average Tết bonus is under 9 million dong",
   },
@@ -98,11 +84,10 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
       { src: M.liXi.src, label: "THƯỞNG TẾT" },
       { src: M.workers.src, label: "NGƯỜI LAO ĐỘNG" },
       { src: M.factoryGate.src, label: "DOANH NGHIỆP FDI" },
-      { src: M.dong.src, label: "LƯƠNG" },
+      { src: M.hangMa.src, label: "PHỐ TẾT" },
       { src: M.flowerFarm.src, label: "TẾT 2027" },
       { src: M.lanterns.src, label: "MUA SẮM" },
     ],
-    credit: HOOK_CREDIT,
   },
 };
 
@@ -182,7 +167,7 @@ export const wages20261215: Episode = {
           until: T.average.cues.stat,
           pan: -50,
         },
-        { ...M.dong, mode: "backdrop", at: T.average.cues.stat, dim: 0.7, pan: 40 },
+        { ...M.flowerFarm, mode: "backdrop", at: T.average.cues.stat, dim: 0.7, pan: 40 },
       ],
       english:
         "But most workers will get much less. The **average** Lunar New Year bonus is about 8.9 million dong, up 4 percent from last year. These are early **figures** from the Ministry of Home Affairs.",
@@ -286,7 +271,7 @@ export const wages20261215: Episode = {
           ipa: "/ˈævərɪdʒ/",
           meaning: "bình quân, trung bình",
           example: "The **average** bonus is up 4%.",
-          image: M.dong.src,
+          image: M.factoryGate.src,
           at: T.review.cues.c2 - 0.35,
           flipAt: T.review.cues.f2 - 0.1,
         },
@@ -312,8 +297,7 @@ export const wages20261215: Episode = {
         },
       ],
       cta: { text: "Lưu video để ôn lại", at: T.review.cues.cta },
-      credit: HOOK_CREDIT,
-    },
+      },
     {
       type: "card",
       seconds: T.card.seconds,
