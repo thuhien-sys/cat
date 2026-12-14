@@ -180,8 +180,6 @@ export const wages20261215: Episode = {
         {
           ...M.factoryGate,
           until: T.average.cues.stat,
-          kicker: "MOST WORKERS",
-          caption: "Factory workers at the end of a shift",
           pan: -50,
         },
         { ...M.dong, mode: "backdrop", at: T.average.cues.stat, dim: 0.7, pan: 40 },
@@ -217,8 +215,6 @@ export const wages20261215: Episode = {
         {
           ...M.workers,
           until: T.wage.cues.board,
-          kicker: "GOOD NEWS",
-          caption: "Higher pay from January 1",
           pan: 50,
         },
         { ...M.hangMa, mode: "backdrop", at: T.wage.cues.board, dim: 0.78, pan: -40 },
@@ -254,8 +250,6 @@ export const wages20261215: Episode = {
           ...M.lanterns,
           focus: "58% 50%",
           until: T.rule.cues.flow,
-          kicker: "EXPLAINER",
-          caption: "Who pays the minimum wage?",
           pan: -40,
         },
         { ...M.workers, mode: "backdrop", at: T.rule.cues.flow, dim: 0.78, pan: 40 },
@@ -274,7 +268,7 @@ export const wages20261215: Episode = {
       seconds: T.review.seconds,
       voice: T.review.voice,
       kicker: "QUICK REVIEW",
-      title: "Ôn nhanh 4 từ",
+      title: "4 words from today's news",
       cards: [
         {
           word: "Bonus",
@@ -332,7 +326,6 @@ export const wages20261215: Episode = {
       photos: [{ ...M.flowerFarm, mode: "backdrop", dim: 0.62, zoom: "out" }],
       lines: [
         { text: "Is your **Tết bonus** bigger this year?", size: "md", at: T.card.cues.question },
-        { text: "Bình luận cho tụi mình biết nhé!", size: "sm", soft: true, at: T.card.cues.question + 1.6 },
       ],
     },
     {

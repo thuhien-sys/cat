@@ -5,8 +5,8 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 ## Cấu trúc một tập (khoảng 60–70 giây)
 
 1. **Mở đầu (3 giây)**: phủ toàn màn hình, có hình ngay từ khung đầu tiên. Mỗi tập đổi một kiểu (xem bảng dưới).
-2. **Bản tin**: giữ khuôn cũ, gồm màn hình tin, chữ Anh và Việt, cột từ vựng. Mỗi cảnh nên có ít nhất một lần cắt sang ảnh hoặc clip (`photos`, kiểu `cut`) trước khi hiện biểu đồ, và ảnh làm nền mờ (`backdrop`) sau đó.
-3. **Ôn nhanh** (`type: "review"`): 3–4 thẻ lật. Mặt trước có từ tiếng Anh, ảnh và phiên âm, kèm thanh đếm "Nghĩa là gì?". Mặt sau có nghĩa tiếng Việt và câu ví dụ. Cuối phần này là nút "Lưu video để ôn lại".
+2. **Bản tin**: giữ khuôn cũ, gồm màn hình tin, chữ Anh và Việt, cột từ vựng. Mỗi cảnh nên có ít nhất một lần cắt sang ảnh hoặc clip (`photos`, kiểu `cut`) trước khi hiện biểu đồ, và ảnh làm nền mờ (`backdrop`) sau đó. Ảnh cắt không kèm `kicker` hay `caption`: ảnh chỉ hiện chừng 1–2 giây, chữ trên ảnh vừa hiện đã tắt nên trông như nháy, lại trùng với thanh tiêu đề ngay dưới.
+3. **Ôn nhanh** (`type: "review"`): 3–4 thẻ lật. Tiêu đề phần này viết bằng tiếng Anh, ví dụ "4 words from today's news". Mặt trước có từ tiếng Anh, ảnh và phiên âm, kèm thanh đếm "Nghĩa là gì?". Mặt sau có nghĩa tiếng Việt và câu ví dụ. Cuối phần này là nút "Lưu video để ôn lại".
 4. **Câu hỏi cho bình luận** (`type: "card"`): một câu ngắn.
 5. **Lời chào** (`type: "brand"`): khoảng 4 giây.
 

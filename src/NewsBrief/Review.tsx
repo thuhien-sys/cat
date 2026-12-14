@@ -254,7 +254,7 @@ export const ReviewCards: React.FC<{ scene: ReviewScene; durationInFrames: numbe
           {scene.kicker ?? "QUICK REVIEW"}
         </div>
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 64, color: COLORS.white, textShadow: "0 6px 24px rgba(0,0,0,0.5)" }}>
-          {scene.title ?? "Ôn nhanh từ vựng"}
+          {scene.title ?? "Words from today's news"}
         </div>
       </div>
       {scene.cards.map((card, i) => (
