@@ -40,10 +40,7 @@ const M = TET_PHOTOS_READY ? TET_PHOTOS : STAND_INS;
 const HOOK_CREDIT = `Photos: Wikimedia Commons (${[...new Set(Object.values(M).map((s) => s.credit.split(" / ")[1]))].join(", ")})`;
 const HOOK_SHOTS = [M.money, M.flowerStreet, M.factory, M.counting, M.peach, M.shopping, M.sewist, M.apricot].map((s) => ({ src: s.src }));
 
-/**
- * Six ways to open the same story, one per style, for choosing an opener; the episode uses
- * `counter`. Each fits the narration's first line ("One point eight billion dong.").
- */
+/** Six ways to open the same story, one per style, for choosing an opener; the episode uses `flashcuts`. */
 export const wagesHookOptions: Record<Hook["style"], Hook> = {
   counter: {
     style: "counter",
@@ -56,14 +53,16 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     english: "The biggest Tết bonus this year",
     landAt: T.hook.cues.land + 0.3,
   },
+  // Chosen for the episode: the narration asks the on-screen question, and the figure slams
+  // in as the voice reads it.
   flashcuts: {
     style: "flashcuts",
-    seconds: 3.2,
+    seconds: T.hook.cues.land + 1.3,
     shots: HOOK_SHOTS,
     credit: HOOK_CREDIT,
     text: "Thưởng Tết năm nay **bao nhiêu?**",
     english: "How big is this year's Tết bonus?",
-    reveal: { title: "1,8 TỶ", subtitle: "Mức thưởng Tết cao nhất 2027", at: 1.7, direction: "up" },
+    reveal: { title: "1,8 TỶ", subtitle: "Mức thưởng Tết cao nhất 2027", at: T.hook.cues.land, direction: "up" },
   },
   question: {
     style: "question",
@@ -113,8 +112,9 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
 };
 
 /**
- * Tết bonuses and the minimum wage rise, 15 December 2026. Opens on the highest bonus rolling
- * up (the `counter` hook), keeps the news format for the story, and ends on a flashcard review.
+ * Tết bonuses and the minimum wage rise, 15 December 2026. Opens with the `flashcuts` hook
+ * (the previous episode used `collage`), keeps the news format for the story, and ends on a
+ * flashcard review.
  * Figures: Ministry of Home Affairs preliminary data (33 provinces and cities, to Dec 1, 2026)
  * as reported by Vietnam News Agency and VietnamNet; Decree 399/2026/ND-CP.
  */
@@ -138,7 +138,7 @@ export const wages20261215: Episode = {
       seconds: T.hook.seconds,
       voice: T.hook.voice,
       opener: "none",
-      hook: wagesHookOptions.counter,
+      hook: wagesHookOptions.flashcuts,
       category: "JOBS & PAY",
       location: "TẾT BONUS",
       headline: "Top Tết bonus hits 1.8 billion dong",
@@ -151,9 +151,9 @@ export const wages20261215: Episode = {
       },
       photos: [{ ...M.money, mode: "backdrop", dim: 0.5, pan: 60 }],
       english:
-        "**1.8 billion dong.** That is the biggest Tết **bonus** reported so far this year, paid by a foreign-invested company in Ho Chi Minh City.",
+        "How big is this year's Tết bonus? **1.8 billion dong.** That is the biggest Tết **bonus** reported so far this year, paid by a foreign-invested company in Ho Chi Minh City.",
       vietnamese:
-        "**1,8 tỷ đồng.** Đó là mức **thưởng** Tết cao nhất được ghi nhận từ đầu mùa, do một doanh nghiệp có vốn đầu tư nước ngoài ở TP.HCM chi trả.",
+        "Thưởng Tết năm nay bao nhiêu? **1,8 tỷ đồng.** Đó là mức **thưởng** Tết cao nhất được ghi nhận từ đầu mùa, do một doanh nghiệp có vốn đầu tư nước ngoài ở TP.HCM chi trả.",
       vocab: [
         { word: "Bonus", pos: "n", ipa: "/ˈboʊnəs/", meaning: "tiền thưởng" },
         { word: "Report", pos: "v", ipa: "/rɪˈpɔːrt/", meaning: "báo cáo, ghi nhận" },

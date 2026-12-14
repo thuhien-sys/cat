@@ -1,41 +1,166 @@
 {
   "name": "wages-2026-12-15",
   "scenes": [
-    {"id": "hook", "lead": 0.15, "tail": 0.5, "sentences": [
-      "One point eight billion dong.",
-      "That is the biggest Tet bonus reported so far this year, paid by a foreign-invested company in Ho Chee Minh City."],
-     "cues": {"land": [0, "billion"]}},
-    {"id": "average", "lead": 0.4, "tail": 0.9, "sentences": [
-      "But most workers will get much less.",
-      "The average Lunar New Year bonus is about eight point nine million dong, up four percent from last year.",
-      "These are early figures from the Ministry of Home Affairs."],
-     "cues": {"stat": [1, "The average"]}},
-    {"id": "wage", "lead": 0.4, "tail": 1.0, "sentences": [
-      "There is more good news.",
-      "From January first, the minimum wage goes up by three hundred ten to three hundred ninety thousand dong a month.",
-      "In Region One, the big cities, it rises from five point three one to five point seven million dong."],
-     "cues": {"board": [1, "From January"], "r1": [2, "In Region One"]}},
-    {"id": "rule", "lead": 0.4, "tail": 0.9, "sentences": [
-      "So what is a minimum wage?",
-      "It is the lowest pay an employer can legally offer.",
-      "The new rates take effect under Decree three ninety nine."],
-     "cues": {"flow": [1, "It is the lowest"], "effect": [2, "The new rates"]}},
-    {"id": "review", "lead": 0.3, "tail": 1.4, "sentences": [
-      "Quick review.",
-      "Bonus.", "<pause 1.0>", "My company pays a bonus before Tet.",
-      "Average.", "<pause 1.0>", "The average bonus is up four percent.",
-      "Minimum wage.", "<pause 1.0>", "The minimum wage rises in January.",
-      "Take effect.", "<pause 1.0>", "The new rules take effect next year.",
-      "Save this video to review later."],
-     "cues": {"c1": [1, "Bonus"], "f1": [3, "My company"], "c2": [4, "Average"], "f2": [6, "The average"],
-              "c3": [7, "Minimum"], "f3": [9, "The minimum"], "c4": [10, "Take"], "f4": [12, "The new"], "cta": [13, "Save"]}},
-    {"id": "card", "lead": 0.4, "tail": 2.2, "sentences": [
-      "Is your Tet bonus bigger this year?",
-      "Tell us in the comments."],
-     "cues": {"question": [0, "Is your"]}},
-    {"id": "close", "lead": 0.3, "tail": 0.8, "sentences": [
-      "Understand the news. Learn the language.",
-      "See you tomorrow!"],
-     "cues": {"slogan": [0, "Understand"]}}
+    {
+      "id": "hook",
+      "lead": 0.15,
+      "tail": 0.5,
+      "sentences": [
+        "How big is this year's Tet bonus?",
+        "One point eight billion dong.",
+        "That is the biggest Tet bonus reported so far this year, paid by a foreign-invested company in Ho Chee Minh City."
+      ],
+      "cues": {
+        "land": [
+          1,
+          "One point"
+        ]
+      }
+    },
+    {
+      "id": "average",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "But most workers will get much less.",
+        "The average Lunar New Year bonus is about eight point nine million dong, up four percent from last year.",
+        "These are early figures from the Ministry of Home Affairs."
+      ],
+      "cues": {
+        "stat": [
+          1,
+          "The average"
+        ]
+      }
+    },
+    {
+      "id": "wage",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "There is more good news.",
+        "From January first, the minimum wage goes up by three hundred ten to three hundred ninety thousand dong a month.",
+        "In Region One, the big cities, it rises from five point three one to five point seven million dong."
+      ],
+      "cues": {
+        "board": [
+          1,
+          "From January"
+        ],
+        "r1": [
+          2,
+          "In Region One"
+        ]
+      }
+    },
+    {
+      "id": "rule",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "So what is a minimum wage?",
+        "It is the lowest pay an employer can legally offer.",
+        "The new rates take effect under Decree three ninety nine."
+      ],
+      "cues": {
+        "flow": [
+          1,
+          "It is the lowest"
+        ],
+        "effect": [
+          2,
+          "The new rates"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 1.4,
+      "sentences": [
+        "Quick review.",
+        "Bonus.",
+        "<pause 1.0>",
+        "My company pays a bonus before Tet.",
+        "Average.",
+        "<pause 1.0>",
+        "The average bonus is up four percent.",
+        "Minimum wage.",
+        "<pause 1.0>",
+        "The minimum wage rises in January.",
+        "Take effect.",
+        "<pause 1.0>",
+        "The new rules take effect next year.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [
+          1,
+          "Bonus"
+        ],
+        "f1": [
+          3,
+          "My company"
+        ],
+        "c2": [
+          4,
+          "Average"
+        ],
+        "f2": [
+          6,
+          "The average"
+        ],
+        "c3": [
+          7,
+          "Minimum"
+        ],
+        "f3": [
+          9,
+          "The minimum"
+        ],
+        "c4": [
+          10,
+          "Take"
+        ],
+        "f4": [
+          12,
+          "The new"
+        ],
+        "cta": [
+          13,
+          "Save"
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 2.2,
+      "sentences": [
+        "Is your Tet bonus bigger this year?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [
+          0,
+          "Is your"
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [
+          0,
+          "Understand"
+        ]
+      }
+    }
   ]
 }
