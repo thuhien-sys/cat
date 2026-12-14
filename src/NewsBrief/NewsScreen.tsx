@@ -10,7 +10,9 @@ import { SceneArtView } from "./SceneArt";
 import { ScreenVisualView } from "./ScreenVisual";
 import { Episode, ScreenScene } from "./types";
 
-export const TICKER_HEIGHT = 64;
+export const TICKER_HEIGHT = 46;
+/** As tall as the ticker used to be, so the two bars cover as little of the screen as they can. */
+const LOWER_THIRD_HEIGHT = 64;
 /**
  * When the scene's content starts, in frames. "none" starts it before the first frame,
  * so a hook scene opens with its headline figure already fully on screen.
@@ -174,8 +176,8 @@ const LowerThird: React.FC<{ location: string; headline: string; start: number }
         position: "absolute",
         left: 0,
         right: 0,
-        bottom: TICKER_HEIGHT + 28,
-        height: 84,
+        bottom: TICKER_HEIGHT + 16,
+        height: LOWER_THIRD_HEIGHT,
         display: "flex",
         fontFamily: FONT_DISPLAY,
       }}
@@ -184,14 +186,14 @@ const LowerThird: React.FC<{ location: string; headline: string; start: number }
         style={{
           display: "flex",
           alignItems: "center",
-          padding: "0 28px 0 40px",
+          padding: "0 20px 0 32px",
           background: COLORS.red,
           color: COLORS.white,
           fontWeight: 900,
-          fontSize: 32,
-          letterSpacing: 2,
-          transform: `translateX(${(tab - 1) * 400}px)`,
-          zIndex: 1,
+          fontSize: 24,
+          letterSpacing: 1.5,
+          whiteSpace: "nowrap",
+          transform: tab < 1 ? `translateX(${(tab - 1) * 400}px)` : undefined,
         }}
       >
         {location}
@@ -206,8 +208,8 @@ const LowerThird: React.FC<{ location: string; headline: string; start: number }
           color: COLORS.navyDeep,
           fontWeight: 800,
           // Shrink long headlines so they fit beside the location tab instead of being cut off.
-          fontSize: Math.min(38, Math.floor((1080 - (location.length * 24 + 68) - 70) / (headline.length * 0.6))),
-          clipPath: `inset(0 ${(1 - bar) * 100}% 0 0)`,
+          fontSize: Math.min(28, Math.floor((1080 - (location.length * 18 + 52) - 56) / (headline.length * 0.6))),
+          clipPath: bar < 1 ? `inset(0 ${(1 - bar) * 100}% 0 0)` : undefined,
           whiteSpace: "nowrap",
           overflow: "hidden",
         }}
@@ -233,7 +235,7 @@ export const Ticker: React.FC<{ source: string; date: string; items: string[]; t
   totalFrames,
 }) => {
   const frame = useCurrentFrame();
-  const speed = 4;
+  const speed = 3;
   const copies = Math.ceil((totalFrames * speed) / 1200) + 2;
   const enter = progress(frame, 10, 14);
 
@@ -248,8 +250,8 @@ export const Ticker: React.FC<{ source: string; date: string; items: string[]; t
           height: TICKER_HEIGHT,
           display: "flex",
           background: COLORS.navyDeep,
-          borderTop: `3px solid ${COLORS.gold}`,
-          transform: `translateY(${(1 - enter) * TICKER_HEIGHT}px)`,
+          borderTop: `2px solid ${COLORS.gold}`,
+          transform: enter < 1 ? `translateY(${(1 - enter) * TICKER_HEIGHT}px)` : undefined,
           fontFamily: FONT_DISPLAY,
         }}
       >
@@ -257,11 +259,11 @@ export const Ticker: React.FC<{ source: string; date: string; items: string[]; t
           style={{
             display: "flex",
             alignItems: "center",
-            padding: "0 22px",
+            padding: "0 16px",
             background: COLORS.white,
             color: COLORS.navyDeep,
             fontWeight: 800,
-            fontSize: 26,
+            fontSize: 19,
             whiteSpace: "nowrap",
             zIndex: 1,
           }}
@@ -274,7 +276,7 @@ export const Ticker: React.FC<{ source: string; date: string; items: string[]; t
               whiteSpace: "nowrap",
               color: COLORS.white,
               fontWeight: 700,
-              fontSize: 28,
+              fontSize: 20,
               transform: `translateX(${40 - frame * speed}px)`,
             }}
           >
@@ -282,7 +284,7 @@ export const Ticker: React.FC<{ source: string; date: string; items: string[]; t
               items.map((item, i) => (
                 <span key={`${c}-${i}`}>
                   {item}
-                  <span style={{ color: COLORS.gold, margin: "0 26px" }}>◆</span>
+                  <span style={{ color: COLORS.gold, margin: "0 18px" }}>◆</span>
                 </span>
               )),
             )}
