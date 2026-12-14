@@ -1,51 +1,46 @@
 import { Episode, Hook } from "../NewsBrief/types";
 import { TIMING as T } from "./2026-12-15-wages.timing";
 
-type Shot = { src: string; credit: string };
+type Shot = { src: string; credit: string; focus?: string };
 
 /**
- * Freely licensed photos from Wikimedia Commons, credited on screen and listed in
- * public/photos/wages-2026-12-15/CREDITS.md.
+ * Photos in public/photos/wages-2026-12-15/, listed with their sources in CREDITS.md.
+ * The first six were sent by the channel owner; their sources are not known yet, so they show
+ * no credit line until one is added here. The last two are freely licensed from Flickr.
  */
 const W = (slug: string) => `photos/wages-2026-12-15/${slug}.jpg`;
-const TET_PHOTOS = {
-  money: { src: W("gift-money"), credit: "Photo: Dangan582824 / CC BY-SA 4.0 / Wikimedia Commons" },
-  counting: { src: W("counting-money"), credit: "Photo: RG72 / CC BY-SA 4.0 / Wikimedia Commons" },
-  flowerStreet: { src: W("nguyen-hue-tet"), credit: "Photo: Riadchikova / CC BY-SA 4.0 / Wikimedia Commons" },
-  decoration: { src: W("tet-decoration"), credit: "Photo: alex.ch / CC BY 2.0 / Wikimedia Commons" },
-  peach: { src: W("peach-blossom"), credit: "Photo: Viethavvh / Public domain / Wikimedia Commons" },
-  hanoiTet: { src: W("hanoi-tet"), credit: "Photo: Chen Wu / CC BY 2.0 / Wikimedia Commons" },
-  shopping: { src: W("bigc-tet"), credit: "Photo: Phương Huy / CC0 / Wikimedia Commons" },
-  apricot: { src: W("hoa-mai"), credit: "Photo: Phương Huy / CC0 / Wikimedia Commons" },
-  sewist: { src: W("sewist"), credit: "Photo: Thomas Schoch / CC BY-SA 3.0 / Wikimedia Commons" },
-  factory: { src: W("garment-factory"), credit: "Photo: Eiali / CC BY-SA 4.0 / Wikimedia Commons" },
+const M = {
+  liXi: { src: W("li-xi"), credit: "" },
+  workers: { src: W("garment-workers"), credit: "" },
+  factoryGate: { src: W("factory-gate"), credit: "" },
+  flowerFarm: { src: W("chrysanthemum-farm"), credit: "" },
+  hangMa: { src: W("hang-ma-street"), credit: "" },
+  lanterns: { src: W("lantern-shop"), credit: "" },
+  dong: { src: W("vietnamese-dong"), credit: "Photo: amywardlaw / CC BY 2.0 / Flickr" },
+  flowers: { src: W("flowers-for-tet"), credit: "Photo: thomaswanhoff / CC BY-SA 2.0 / Flickr" },
 } satisfies Record<string, Shot>;
 
-/** Stand-ins from earlier episodes while Wikimedia Commons rate-limits the Tết photo downloads. */
-const STAND_INS: Record<keyof typeof TET_PHOTOS, Shot> = {
-  money: { src: "photos/gdp-2026-12-14/sbv-hq.jpg", credit: "Photo: The Hanoian / CC BY-SA 4.0 / Wikimedia Commons" },
-  counting: { src: "photos/gdp-2026-12-14/sbv-hq.jpg", credit: "Photo: The Hanoian / CC BY-SA 4.0 / Wikimedia Commons" },
-  flowerStreet: { src: "photos/ai-2026-12-13/hcmc-saigon.jpg", credit: "Photo: lumoplank / CC0 / Wikimedia Commons" },
-  decoration: { src: "photos/ai-2026-12-13/saigon-blue-hour.jpg", credit: "Photo: Radek Kucharski / CC BY 2.0 / Wikimedia Commons" },
-  peach: { src: "photos/ai-2026-12-13/saigon-blue-hour.jpg", credit: "Photo: Radek Kucharski / CC BY 2.0 / Wikimedia Commons" },
-  hanoiTet: { src: "photos/ai-2026-12-13/hcmc-saigon.jpg", credit: "Photo: lumoplank / CC0 / Wikimedia Commons" },
-  shopping: { src: "photos/gdp-2026-12-14/haiphong-container-ship.jpg", credit: "Photo: Nathan.cima / CC BY-SA 4.0 / Wikimedia Commons" },
-  apricot: { src: "photos/gdp-2026-12-14/nui-do-bridge.jpg", credit: "Photo: Bùi Lê Việt Cường / CC BY-SA 4.0 / Wikimedia Commons" },
-  sewist: { src: "photos/gdp-2026-12-14/mercedes-vietnam-factory.jpg", credit: "Photo: namisito / CC BY-SA 4.0 / Wikimedia Commons" },
-  factory: { src: "photos/gdp-2026-12-14/mercedes-vietnam-factory.jpg", credit: "Photo: namisito / CC BY-SA 4.0 / Wikimedia Commons" },
-};
-const TET_PHOTOS_READY = false;
-const M = TET_PHOTOS_READY ? TET_PHOTOS : STAND_INS;
-
-const HOOK_CREDIT = `Photos: Wikimedia Commons (${[...new Set(Object.values(M).map((s) => s.credit.split(" / ")[1]))].join(", ")})`;
-const HOOK_SHOTS = [M.money, M.flowerStreet, M.factory, M.counting, M.peach, M.shopping, M.sewist, M.apricot].map((s) => ({ src: s.src }));
+const HOOK_SHOTS: Shot[] = [
+  { ...M.liXi, focus: "62% 50%" },
+  M.hangMa,
+  M.factoryGate,
+  M.dong,
+  M.flowerFarm,
+  { ...M.lanterns, focus: "58% 50%" },
+  M.workers,
+  M.flowers,
+];
+/** The credit lines of the shots that have one, e.g. "Photos: a / CC BY 2.0 · b / CC BY-SA 2.0 (Flickr)". */
+const HOOK_CREDIT = `Photos: ${HOOK_SHOTS.filter((s) => s.credit)
+  .map((s) => s.credit.replace(/^Photo: /, "").replace(/ \/ Flickr$/, ""))
+  .join(" · ")} (Flickr)`;
 
 /** Six ways to open the same story, one per style, for choosing an opener; the episode uses `flashcuts`. */
 export const wagesHookOptions: Record<Hook["style"], Hook> = {
   counter: {
     style: "counter",
     seconds: 3.0,
-    shots: HOOK_SHOTS,
+    shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
     credit: HOOK_CREDIT,
     kicker: "Thưởng Tết 2027",
     figure: { value: 1.843, decimals: 3, decimalMark: ",", suffix: " TỶ" },
@@ -58,7 +53,7 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
   flashcuts: {
     style: "flashcuts",
     seconds: T.hook.cues.land + 1.3,
-    shots: HOOK_SHOTS,
+    shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
     credit: HOOK_CREDIT,
     text: "Thưởng Tết năm nay **bao nhiêu?**",
     english: "How big is this year's Tết bonus?",
@@ -67,7 +62,7 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
   question: {
     style: "question",
     seconds: 3.4,
-    shots: HOOK_SHOTS,
+    shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
     credit: HOOK_CREDIT,
     question: "Thưởng Tết cao nhất năm nay: [[1,8 tỷ]] đồng",
     english: "Guess the biggest Tết bonus this year",
@@ -76,7 +71,7 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
   versus: {
     style: "versus",
     seconds: 3.0,
-    shots: [M.sewist, M.money],
+    shots: [M.workers, M.liXi],
     credit: HOOK_CREDIT,
     kicker: "Lương tối thiểu vùng I",
     before: { label: "2026", value: "5,31 TRIỆU" },
@@ -86,7 +81,7 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
   truefalse: {
     style: "truefalse",
     seconds: 3.3,
-    shots: HOOK_SHOTS,
+    shots: HOOK_SHOTS.map(({ src, focus }) => ({ src, focus })),
     credit: HOOK_CREDIT,
     statement: "Thưởng Tết bình quân năm nay **dưới 9 triệu**",
     english: "The average Tết bonus is under 9 million dong",
@@ -98,14 +93,14 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
     title: "1,8 TỶ",
     subtitle: "Thưởng Tết cao nhất năm nay",
     direction: "up",
-    background: M.flowerStreet.src,
+    background: M.hangMa.src,
     photos: [
-      { src: M.money.src, label: "THƯỞNG TẾT" },
-      { src: M.sewist.src, label: "NGƯỜI LAO ĐỘNG" },
-      { src: M.factory.src, label: "DOANH NGHIỆP FDI" },
-      { src: M.counting.src, label: "LƯƠNG" },
-      { src: M.peach.src, label: "TẾT 2027" },
-      { src: M.shopping.src, label: "MUA SẮM" },
+      { src: M.liXi.src, label: "THƯỞNG TẾT" },
+      { src: M.workers.src, label: "NGƯỜI LAO ĐỘNG" },
+      { src: M.factoryGate.src, label: "DOANH NGHIỆP FDI" },
+      { src: M.dong.src, label: "LƯƠNG" },
+      { src: M.flowerFarm.src, label: "TẾT 2027" },
+      { src: M.lanterns.src, label: "MUA SẮM" },
     ],
     credit: HOOK_CREDIT,
   },
@@ -149,7 +144,7 @@ export const wages20261215: Episode = {
         subtitle: "VND · an FDI firm in Ho Chi Minh City",
         direction: "up",
       },
-      photos: [{ ...M.money, mode: "backdrop", dim: 0.5, pan: 60 }],
+      photos: [{ ...M.liXi, mode: "backdrop", dim: 0.5, pan: 60, focus: "62% 50%" }],
       english:
         "How big is this year's Tết bonus? **1.8 billion dong.** That is the biggest Tết **bonus** reported so far this year, paid by a foreign-invested company in Ho Chi Minh City.",
       vietnamese:
@@ -183,13 +178,13 @@ export const wages20261215: Episode = {
       },
       photos: [
         {
-          ...M.sewist,
+          ...M.factoryGate,
           until: T.average.cues.stat,
           kicker: "MOST WORKERS",
-          caption: "A garment worker in Vietnam",
+          caption: "Factory workers at the end of a shift",
           pan: -50,
         },
-        { ...M.counting, mode: "backdrop", at: T.average.cues.stat, dim: 0.7, pan: 40 },
+        { ...M.dong, mode: "backdrop", at: T.average.cues.stat, dim: 0.7, pan: 40 },
       ],
       english:
         "But most workers will get much less. The **average** Lunar New Year bonus is about 8.9 million dong, up 4 percent from last year. These are early **figures** from the Ministry of Home Affairs.",
@@ -220,13 +215,13 @@ export const wages20261215: Episode = {
       },
       photos: [
         {
-          ...M.factory,
+          ...M.workers,
           until: T.wage.cues.board,
           kicker: "GOOD NEWS",
           caption: "Higher pay from January 1",
           pan: 50,
         },
-        { ...M.flowerStreet, mode: "backdrop", at: T.wage.cues.board, dim: 0.78, pan: -40 },
+        { ...M.hangMa, mode: "backdrop", at: T.wage.cues.board, dim: 0.78, pan: -40 },
       ],
       english:
         "There is more good news. From January 1, the **minimum wage** goes up by 310,000 to 390,000 dong a month. In Region I, the big cities, it **rises** from 5.31 to 5.7 million dong.",
@@ -256,13 +251,14 @@ export const wages20261215: Episode = {
       },
       photos: [
         {
-          ...M.factory,
+          ...M.lanterns,
+          focus: "58% 50%",
           until: T.rule.cues.flow,
           kicker: "EXPLAINER",
           caption: "Who pays the minimum wage?",
           pan: -40,
         },
-        { ...M.sewist, mode: "backdrop", at: T.rule.cues.flow, dim: 0.78, pan: 40 },
+        { ...M.workers, mode: "backdrop", at: T.rule.cues.flow, dim: 0.78, pan: 40 },
       ],
       english:
         "So what is a minimum wage? It is the lowest pay an **employer** can legally offer. The new rates **take effect** under Decree 399.",
@@ -286,7 +282,7 @@ export const wages20261215: Episode = {
           ipa: "/ˈboʊnəs/",
           meaning: "tiền thưởng",
           example: "My company pays a **bonus** before Tết.",
-          image: M.money.src,
+          image: M.liXi.src,
           at: T.review.cues.c1 - 0.35,
           flipAt: T.review.cues.f1 - 0.1,
         },
@@ -296,7 +292,7 @@ export const wages20261215: Episode = {
           ipa: "/ˈævərɪdʒ/",
           meaning: "bình quân, trung bình",
           example: "The **average** bonus is up 4%.",
-          image: M.sewist.src,
+          image: M.dong.src,
           at: T.review.cues.c2 - 0.35,
           flipAt: T.review.cues.f2 - 0.1,
         },
@@ -306,7 +302,7 @@ export const wages20261215: Episode = {
           ipa: "/ˈmɪnɪməm weɪdʒ/",
           meaning: "lương tối thiểu",
           example: "The **minimum wage** rises in January.",
-          image: M.factory.src,
+          image: M.workers.src,
           at: T.review.cues.c3 - 0.35,
           flipAt: T.review.cues.f3 - 0.1,
         },
@@ -316,7 +312,7 @@ export const wages20261215: Episode = {
           ipa: "/teɪk ɪˈfekt/",
           meaning: "có hiệu lực",
           example: "The new rules **take effect** next year.",
-          image: M.flowerStreet.src,
+          image: M.hangMa.src,
           at: T.review.cues.c4 - 0.35,
           flipAt: T.review.cues.f4 - 0.1,
         },
@@ -333,7 +329,7 @@ export const wages20261215: Episode = {
       headline: "Is your Tết bonus bigger this year?",
       visual: { type: "title", kicker: "YOUR VIEW", title: "BIGGER BONUS?", subtitle: "Tell us in the comments" },
       art: { icon: "question", satellites: ["wallet", "gem", "users"] },
-      photos: [{ ...M.peach, mode: "backdrop", dim: 0.62, zoom: "out" }],
+      photos: [{ ...M.flowerFarm, mode: "backdrop", dim: 0.62, zoom: "out" }],
       lines: [
         { text: "Is your **Tết bonus** bigger this year?", size: "md", at: T.card.cues.question },
         { text: "Bình luận cho tụi mình biết nhé!", size: "sm", soft: true, at: T.card.cues.question + 1.6 },

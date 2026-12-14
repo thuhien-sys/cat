@@ -39,7 +39,10 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 
 ## Ảnh và video
 
-- Chỉ dùng ảnh hoặc clip có giấy phép tự do: Wikimedia Commons (CC0, CC BY, CC BY-SA, public domain). Ghi nguồn nhỏ trên màn hình và liệt kê trong `public/photos/<tập>/CREDITS.md`.
+- Chỉ dùng ảnh hoặc clip có giấy phép tự do: Wikimedia Commons hoặc Flickr qua Openverse (CC0, CC BY, CC BY-SA, public domain). Ghi nguồn nhỏ trên màn hình và liệt kê trong `public/photos/<tập>/CREDITS.md`.
+- Ảnh kênh tự gửi: lưu vào thư mục của tập, ghi nguồn vào `CREDITS.md` và vào `credit` của ảnh. Chưa rõ nguồn thì để `credit: ""` (không hiện dòng nguồn) và bổ sung sau.
+- Không dùng ảnh có watermark của người khác, và không cắt hay che watermark để dùng.
+- Ảnh nhỏ (cạnh ngắn dưới 1100px) được phóng bằng Lanczos và làm nét nhẹ trước khi đưa vào `public/`.
 - Ghi nguồn **không** làm cho việc dùng ảnh hay clip có bản quyền trở nên hợp pháp. Clip lấy từ TikTok, YouTube hay báo chí chỉ dùng khi đã có giấy phép.
 - Clip `.mp4` hoặc `.webm` dùng được ở mọi chỗ nhận ảnh: `photos`, `gallery`, `shots` của phần mở đầu, ảnh trên thẻ ôn. Clip tự tắt tiếng. `clipFrom` chọn giây bắt đầu, `rate` chỉnh tốc độ phát.
 - Wikimedia hay giới hạn tốc độ tải từ địa chỉ IP dùng chung. Khi bị chặn, dùng ảnh tạm, rồi thay ảnh thật trước khi xuất video.
