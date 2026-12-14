@@ -3,7 +3,6 @@ import {
   AbsoluteFill,
   Audio,
   Easing,
-  Img,
   interpolate,
   Sequence,
   spring,
@@ -13,6 +12,7 @@ import {
 } from "remotion";
 import { FONT_BODY, FONT_DISPLAY } from "../fonts";
 import { COLORS, SAFE, VIDEO } from "../theme";
+import { Media } from "./Media";
 import { Montage } from "./types";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -89,8 +89,10 @@ const Card: React.FC<{ photo: Montage["photos"][number]; index: number; exit: nu
       }}
     >
       <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", borderRadius: 4 }}>
-        <Img
-          src={staticFile(photo.src)}
+        <Media
+          src={photo.src}
+          start={start}
+          clipFrom={photo.clipFrom}
           style={{
             width: "100%",
             height: "100%",
@@ -152,8 +154,11 @@ export const HookMontage: React.FC<{ montage: Montage; channel: string; duration
   return (
     <AbsoluteFill style={{ opacity: fadeOut, background: COLORS.navyDeep, overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, transform: `translate(${shakeX}px, ${shakeY}px)` }}>
-        <Img
-          src={staticFile(background)}
+        <Media
+          key={background}
+          src={background}
+          start={last >= 0 ? snapAt(last) : 0}
+          clipFrom={last >= 0 ? montage.photos[last].clipFrom : 0}
           style={{
             position: "absolute",
             inset: -80,
@@ -218,8 +223,10 @@ export const HookMontage: React.FC<{ montage: Montage; channel: string; duration
               style={{
                 fontFamily: FONT_DISPLAY,
                 fontWeight: 900,
-                fontSize: 270,
+                // Longer headlines such as "1,8 TỶ" stay on one line.
+                fontSize: montage.title.length > 5 ? 200 : 270,
                 lineHeight: 1.05,
+                whiteSpace: "nowrap",
                 color: COLORS.gold,
                 textShadow: "0 12px 44px rgba(0,0,0,0.75)",
               }}

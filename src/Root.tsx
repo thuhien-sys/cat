@@ -16,6 +16,8 @@ import { corporateDocuments20261103 } from "./episodes/2026-11-03-charter";
 import { inflationRatesFx20261104 } from "./episodes/2026-11-04-inflation-rates-fx";
 import { aiPhamHyHieu20261213 } from "./episodes/2026-12-13-ai-pham-hy-hieu";
 import { vietnamGrowth20261214 } from "./episodes/2026-12-14-vietnam-growth";
+import { wages20261215, wagesHookOptions } from "./episodes/2026-12-15-wages";
+import { HookReel, hookReelFrames } from "./NewsBrief/HookReel";
 import { episodeFrames, NewsBrief } from "./NewsBrief/NewsBrief";
 import { Episode } from "./NewsBrief/types";
 import { VIDEO } from "./theme";
@@ -39,6 +41,12 @@ const EPISODES: Record<string, Episode> = {
   "EP-2026-11-04-inflation-rates-fx": inflationRatesFx20261104,
   "EP-2026-12-13-ai-pham-hy-hieu": aiPhamHyHieu20261213,
   "EP-2026-12-14-vietnam-growth": vietnamGrowth20261214,
+  "EP-2026-12-15-wages": wages20261215,
+};
+
+// Every hook style for an episode back to back, for choosing its opener.
+const HOOK_OPTIONS = {
+  "HOOKS-2026-12-15-wages": { hooks: Object.values(wagesHookOptions), channel: wages20261215.channel },
 };
 
 export const RemotionRoot: React.FC = () => {
@@ -54,6 +62,18 @@ export const RemotionRoot: React.FC = () => {
           width={VIDEO.width}
           height={VIDEO.height}
           defaultProps={{ episode }}
+        />
+      ))}
+      {Object.entries(HOOK_OPTIONS).map(([id, props]) => (
+        <Composition
+          key={id}
+          id={id}
+          component={HookReel}
+          durationInFrames={hookReelFrames(props.hooks)}
+          fps={VIDEO.fps}
+          width={VIDEO.width}
+          height={VIDEO.height}
+          defaultProps={props}
         />
       ))}
     </>

@@ -1,8 +1,9 @@
 import React from "react";
-import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_BODY, FONT_DISPLAY } from "../fonts";
 import { COLORS, LAYOUT, VIDEO } from "../theme";
 import { fadeUp, progress } from "./anim";
+import { Media } from "./Media";
 import { GalleryItem, PhotoShot } from "./types";
 
 const FADE = 10;
@@ -31,7 +32,7 @@ const shotWindows = (shots: PhotoShot[], from: number, durationInFrames: number)
   return windows;
 };
 
-/** A slow push in (or out) across the shot, so stills feel like footage. */
+/** A slow push in (or out) across the shot, so stills feel like footage; clips play as they move. */
 const KenBurns: React.FC<{ shot: PhotoShot; start: number; end: number }> = ({ shot, start, end }) => {
   const frame = useCurrentFrame();
   const t = interpolate(frame, [start, end], [0, 1], clamp);
@@ -42,8 +43,11 @@ const KenBurns: React.FC<{ shot: PhotoShot; start: number; end: number }> = ({ s
     const z = 1 + ((z1 - z0) / 2) * t;
     return (
       <>
-        <Img
-          src={staticFile(shot.src)}
+        <Media
+          src={shot.src}
+          start={start}
+          clipFrom={shot.clipFrom}
+          rate={shot.rate}
           style={{
             position: "absolute",
             inset: -60,
@@ -53,8 +57,11 @@ const KenBurns: React.FC<{ shot: PhotoShot; start: number; end: number }> = ({ s
             filter: "blur(28px) brightness(0.45)",
           }}
         />
-        <Img
-          src={staticFile(shot.src)}
+        <Media
+          src={shot.src}
+          start={start}
+          clipFrom={shot.clipFrom}
+          rate={shot.rate}
           style={{
             position: "absolute",
             top: 112,
@@ -73,8 +80,11 @@ const KenBurns: React.FC<{ shot: PhotoShot; start: number; end: number }> = ({ s
     );
   }
   return (
-    <Img
-      src={staticFile(shot.src)}
+    <Media
+      src={shot.src}
+      start={start}
+      clipFrom={shot.clipFrom}
+      rate={shot.rate}
       style={{
         position: "absolute",
         inset: 0,
@@ -285,8 +295,10 @@ export const GalleryVisual: React.FC<{
               }}
             >
               <div style={{ position: "relative", height: 196, overflow: "hidden", background: COLORS.white }}>
-                <Img
-                  src={staticFile(item.src)}
+                <Media
+                  src={item.src}
+                  start={start}
+                  clipFrom={item.clipFrom}
                   style={{
                     width: "100%",
                     height: "100%",

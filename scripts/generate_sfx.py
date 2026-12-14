@@ -1,5 +1,6 @@
-"""Generate the sound effects: a soft clock tick/tock and a reveal chime for quizzes, and a
-camera-style snap and a whoosh for the opening photo montage.
+"""Generate the sound effects: a soft clock tick/tock and a reveal chime for quizzes, a
+camera-style snap and a whoosh for the opening photo montage, and an impact boom, a word pop
+and a riser for the opening hooks.
 
 Everything is synthesized here, so the sounds can be used without any licence concerns.
 
@@ -64,6 +65,49 @@ def whoosh() -> np.ndarray:
     return out / np.abs(out).max() * 0.7
 
 
+def boom() -> np.ndarray:
+    """An impact: a pitch-dropping sub thump with a short burst of filtered noise on top."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    freq = 40 + 110 * np.exp(-t * 18)
+    phase = 2 * np.pi * np.cumsum(freq) / SR
+    out = np.sin(phase) * np.exp(-t * 5.5)
+    noise = np.random.default_rng(5).standard_normal(n)
+    lp = np.zeros(n)
+    y = 0.0
+    for i in range(n):
+        y += 0.12 * (noise[i] - y)
+        lp[i] = y
+    out += 1.6 * lp * np.exp(-t * 28)
+    out *= np.minimum(1, t / 0.002)
+    out = np.tanh(out * 1.6)
+    return out / np.abs(out).max() * 0.85
+
+
+def pop() -> np.ndarray:
+    """A short bubbly pop for words appearing: a fast upward sine sweep."""
+    n = int(0.07 * SR)
+    t = np.arange(n) / SR
+    freq = 380 + 900 * t / t[-1]
+    out = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t * 55)
+    out *= np.minimum(1, t / 0.002)
+    return out / np.abs(out).max() * 0.6
+
+
+def riser() -> np.ndarray:
+    """Tension building up: noise and a tone that both rise over a second and stop dead."""
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    env = (t / t[-1]) ** 2
+    freq = 220 + 900 * (t / t[-1]) ** 2
+    tone = np.sin(2 * np.pi * np.cumsum(freq) / SR)
+    noise = np.random.default_rng(13).standard_normal(n)
+    hp = np.diff(noise, prepend=0)
+    out = (0.5 * tone + 0.35 * hp) * env
+    out[-int(0.01 * SR):] *= np.linspace(1, 0, int(0.01 * SR))
+    return out / np.abs(out).max() * 0.6
+
+
 def main(out_dir: str) -> None:
     os.makedirs(out_dir, exist_ok=True)
     sf.write(os.path.join(out_dir, "tick.wav"), tick(2100).astype(np.float32), SR)
@@ -71,6 +115,9 @@ def main(out_dir: str) -> None:
     sf.write(os.path.join(out_dir, "chime.wav"), chime().astype(np.float32), SR)
     sf.write(os.path.join(out_dir, "snap.wav"), snap().astype(np.float32), SR)
     sf.write(os.path.join(out_dir, "whoosh.wav"), whoosh().astype(np.float32), SR)
+    sf.write(os.path.join(out_dir, "boom.wav"), boom().astype(np.float32), SR)
+    sf.write(os.path.join(out_dir, "pop.wav"), pop().astype(np.float32), SR)
+    sf.write(os.path.join(out_dir, "riser.wav"), riser().astype(np.float32), SR)
 
 
 if __name__ == "__main__":

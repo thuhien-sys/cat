@@ -792,6 +792,10 @@ export const BoardVisual: React.FC<{ kicker: string; title: string; rows: BoardR
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const board = spring({ frame: frame - from - 4, fps, config: { damping: 15 } });
+  // Four or more rows get shorter, so they all stay above the lower third.
+  const compact = rows.length > 3;
+  const rowHeight = compact ? 64 : 84;
+  const valueHeight = compact ? 46 : 56;
 
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: 98 }}>
@@ -842,7 +846,7 @@ export const BoardVisual: React.FC<{ kicker: string; title: string; rows: BoardR
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
-                height: 84,
+                height: rowHeight,
                 borderBottom: i < rows.length - 1 ? "1px solid rgba(255,255,255,0.12)" : undefined,
                 background: `rgba(245,196,0,${0.12 * glow})`,
                 opacity: shown ? 1 : 0.28,
@@ -850,9 +854,9 @@ export const BoardVisual: React.FC<{ kicker: string; title: string; rows: BoardR
             >
               <div
                 style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: 27,
+                  width: compact ? 44 : 54,
+                  height: compact ? 44 : 54,
+                  borderRadius: compact ? 22 : 27,
                   flexShrink: 0,
                   background: shown ? COLORS.gold : "rgba(255,255,255,0.15)",
                   display: "flex",
@@ -860,10 +864,10 @@ export const BoardVisual: React.FC<{ kicker: string; title: string; rows: BoardR
                   justifyContent: "center",
                 }}
               >
-                <Icon size={30} color={shown ? COLORS.navyDeep : "#fff"} strokeWidth={2.2} />
+                <Icon size={compact ? 24 : 30} color={shown ? COLORS.navyDeep : "#fff"} strokeWidth={2.2} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 30, color: COLORS.white, whiteSpace: "nowrap" }}>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: compact ? 27 : 30, color: COLORS.white, whiteSpace: "nowrap" }}>
                   {row.label}
                 </div>
                 {row.note ? (
@@ -872,17 +876,17 @@ export const BoardVisual: React.FC<{ kicker: string; title: string; rows: BoardR
                   </div>
                 ) : null}
               </div>
-              <div style={{ overflow: "hidden", height: 56 }}>
+              <div style={{ overflow: "hidden", height: valueHeight }}>
                 <div
                   style={{
                     fontFamily: FONT_DISPLAY,
                     fontWeight: 900,
-                    fontSize: 44,
-                    lineHeight: "56px",
+                    fontSize: compact ? 38 : 44,
+                    lineHeight: `${valueHeight}px`,
                     color: COLORS.white,
                     fontVariantNumeric: "tabular-nums",
                     whiteSpace: "nowrap",
-                    transform: `translateY(${(1 - (shown ? flip : 0)) * 56}px)`,
+                    transform: `translateY(${(1 - (shown ? flip : 0)) * valueHeight}px)`,
                   }}
                 >
                   {row.value}

@@ -4,7 +4,7 @@ VOICE is either a reference recording (cloned with PocketTTS) or "kokoro:<speake
 stock Kokoro voice. Speaks every sentence of SPEC in that voice, joins them scene by scene,
 speeds the whole narration up by SPEED (pitch kept) and writes a TypeScript timing module:
 per scene its length and narration slice, and cue times (seconds into the scene) estimated
-from where each cue phrase sits in its sentence.
+from where each cue phrase sits in its sentence. A sentence "<pause 1.2>" is 1.2 s of silence.
 
 Needs `pip install sherpa-onnx soundfile numpy` and, in $TTS_MODELS (default ./models), the
 sherpa-onnx model archives kokoro-multi-lang-v1_0 and/or sherpa-onnx-pocket-tts-int8-2026-01-26
@@ -57,6 +57,9 @@ def trim(x, thr=0.01, pad=0.04):
     return x[a:b]
 
 def speak(text, key):
+    # "<pause 1.2>" is silence (before the speed-up), e.g. time to recall a word on a flashcard.
+    if text.startswith("<pause"):
+        return np.zeros(int(float(text[6:-1]) * SR), np.float32)
     f = cache / f"{key}.wav"
     if not f.exists():
         cfg = sherpa_onnx.GenerationConfig()

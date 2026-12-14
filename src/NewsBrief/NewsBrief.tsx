@@ -4,11 +4,13 @@ import "../fonts";
 import { BrandCard } from "./Brand";
 import { COLORS, VIDEO } from "../theme";
 import { Header } from "./Header";
+import { HookView, hookFrames } from "./Hooks";
 import { HookMontage, montageFrames } from "./Montage";
 import { NewsScreen, OPENER_FRAMES, ScreenBackground, Ticker } from "./NewsScreen";
 import { CardPanel, NewsPanel, PatternPanel, QuizPanel, VerbListPanel } from "./Panels";
 import { QuizSounds } from "./Quiz";
-import { Episode, Scene, ScreenScene } from "./types";
+import { ReviewCards } from "./Review";
+import { Episode, isFullScreen, Scene, ScreenScene } from "./types";
 
 export const sceneFrames = (scene: Scene) => Math.round(scene.seconds * VIDEO.fps);
 
@@ -19,7 +21,7 @@ export const episodeFrames = (episode: Episode) =>
  * Frames a scene's panel (and, for the first scene, the channel header) is already into its
  * entrance at frame 0: with opener "none" the hook lands fully composed on the first frame.
  */
-const leadFrames = (scene: Scene) => (scene.type !== "brand" && scene.opener === "none" ? -OPENER_FRAMES.none : 0);
+const leadFrames = (scene: Scene) => (!isFullScreen(scene) && scene.opener === "none" ? -OPENER_FRAMES.none : 0);
 
 const ScenePanel: React.FC<{ scene: ScreenScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
   switch (scene.type) {
@@ -66,7 +68,7 @@ export const NewsBrief: React.FC<{ episode: Episode }> = ({ episode }) => {
           const frames = sceneFrames(scene);
           return (
             <Series.Sequence key={i} durationInFrames={frames}>
-              {scene.type !== "brand" ? (
+              {!isFullScreen(scene) ? (
                 <>
                   <NewsScreen episode={episode} scene={scene} durationInFrames={frames} />
                   <Sequence from={-leadFrames(scene)} durationInFrames={frames + leadFrames(scene)} layout="none">
@@ -85,13 +87,27 @@ export const NewsBrief: React.FC<{ episode: Episode }> = ({ episode }) => {
         <Header channel={episode.channel} />
       </Sequence>
       {episode.scenes.map((scene, i) =>
-        scene.type !== "brand" && scene.montage ? (
+        !isFullScreen(scene) && scene.montage ? (
           <Sequence key={`montage-${i}`} from={starts[i]} durationInFrames={montageFrames(scene.montage)}>
             <HookMontage
               montage={scene.montage}
               channel={episode.channel}
               durationInFrames={montageFrames(scene.montage)}
             />
+          </Sequence>
+        ) : null,
+      )}
+      {episode.scenes.map((scene, i) =>
+        !isFullScreen(scene) && scene.hook ? (
+          <Sequence key={`hook-${i}`} from={starts[i]} durationInFrames={hookFrames(scene.hook)}>
+            <HookView hook={scene.hook} channel={episode.channel} />
+          </Sequence>
+        ) : null,
+      )}
+      {episode.scenes.map((scene, i) =>
+        scene.type === "review" ? (
+          <Sequence key={`review-${i}`} from={starts[i]} durationInFrames={sceneFrames(scene)}>
+            <ReviewCards scene={scene} durationInFrames={sceneFrames(scene)} />
           </Sequence>
         ) : null,
       )}

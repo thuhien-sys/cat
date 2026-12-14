@@ -179,7 +179,12 @@ export type TriangleNode = { label: string; icon: IconName; at?: number };
 
 /** A real photo on the news screen (a file under public/), with its credit line. */
 export type PhotoShot = {
+  /** A photo, or a short muted video clip (.mp4/.webm) that plays while it is on screen. */
   src: string;
+  /** For a clip: seconds into the file where playback starts. */
+  clipFrom?: number;
+  /** For a clip: playback speed, e.g. 0.8 for slow motion. */
+  rate?: number;
   /** "cut" (default) covers the graphic with a caption; "backdrop" sits dimmed behind it. */
   mode?: "cut" | "backdrop";
   /** Seconds into the scene; defaults to when the content starts. */
@@ -214,13 +219,78 @@ export type Montage = {
   /** Blurred behind everything until the first photo snaps in. */
   background: string;
   /** Snapped in clockwise from the top, about three a second. */
-  photos: { src: string; label: string; focus?: string }[];
+  photos: { src: string; label: string; focus?: string; clipFrom?: number }[];
   /** One credit line for all the photos. */
   credit: string;
 };
 
+/** One full-screen shot of a hook: a photo or a short muted clip. */
+export type HookShot = { src: string; focus?: string; clipFrom?: number };
+
+type HookBase = {
+  seconds: number;
+  shots: HookShot[];
+  /** One small credit line for all the shots. */
+  credit: string;
+};
+
+/** A figure, written as it should read: e.g. prefix "+", value 7.8, suffix "%", decimalMark ",". */
+export type HookFigure = {
+  prefix?: string;
+  value: number;
+  decimals?: number;
+  suffix?: string;
+  decimalMark?: "." | ",";
+};
+
+/**
+ * The first seconds of an episode, over the whole frame, before the news layout appears. Each
+ * style hooks the viewer differently, so episodes can take turns (see docs/FORMAT.md). Text
+ * is the Vietnamese viewer's language: `**word**` is set on a yellow highlight, and `english`
+ * is an optional small English line under it. Times are seconds into the hook.
+ */
+export type Hook =
+  /** Hard cuts every `cutEvery` frames under a caption, then the headline figure slams in. */
+  | (HookBase & {
+      style: "flashcuts";
+      text: string;
+      english?: string;
+      cutEvery?: number;
+      reveal: { title: string; subtitle?: string; at: number; direction?: "up" | "down" };
+    })
+  /** A question typed word by word with its key part, written [[like this]], kept hidden. */
+  | (HookBase & { style: "question"; question: string; english?: string; revealAt?: number })
+  /** A figure rolling up over rapid cuts until it lands, with a shake, at `landAt`. */
+  | (HookBase & {
+      style: "counter";
+      kicker: string;
+      figure: HookFigure;
+      subtitle: string;
+      english?: string;
+      landAt: number;
+    })
+  /** Split screen, before above and after below, then the change slams onto the divider. */
+  | (HookBase & {
+      style: "versus";
+      kicker: string;
+      before: { label: string; value: string };
+      after: { label: string; value: string; at?: number };
+      change: { text: string; at?: number; direction?: "up" | "down" };
+    })
+  /** A claim to judge: the TRUE / FALSE selector flickers between the two and is left open. */
+  | (HookBase & {
+      style: "truefalse";
+      statement: string;
+      english?: string;
+      labels?: { question: string; yes: string; no: string };
+    })
+  /** The photo collage round the headline figure (the original hook). */
+  | ({ style: "collage" } & Montage);
+
 export type GalleryItem = {
+  /** A photo or a short muted clip. */
   src: string;
+  clipFrom?: number;
   label: string;
   note?: string;
   at?: number;
@@ -273,6 +343,8 @@ type SceneBase = {
   photoCredit?: string;
   /** A fast photo montage over the whole frame for the scene's first seconds: the hook. */
   montage?: Montage;
+  /** The opening hook over the whole frame, in one of several styles (replaces `montage`). */
+  hook?: Hook;
   /**
    * Play only this slice of the episode's narration, `from`–`to` seconds into the file,
    * starting `at` seconds into the scene. When any scene has one, the narration is no
@@ -332,6 +404,41 @@ export type BrandScene = {
   voice?: { from: number; to: number; at?: number };
 };
 
+/** One flashcard of the end-of-episode review: the English side first, then it flips over. */
+export type ReviewCard = {
+  word: string;
+  pos?: string;
+  ipa?: string;
+  /** Vietnamese meaning, on the back. */
+  meaning: string;
+  /** English example on the back; **word** is highlighted. */
+  example: string;
+  /** Photo or clip on the front (a file in /public). */
+  image?: string;
+  focus?: string;
+  /** Seconds into the scene when the card flies in, English side up. */
+  at: number;
+  /** Seconds into the scene when it flips over to the meaning. */
+  flipAt: number;
+};
+
+/**
+ * A full-screen quick review after the news: flashcards that fly in one by one, give the viewer
+ * a beat to recall the meaning, then flip over to it with an example. Ends on a call to save.
+ */
+export type ReviewScene = {
+  type: "review";
+  seconds: number;
+  kicker?: string;
+  title?: string;
+  cards: ReviewCard[];
+  /** e.g. "Lưu video để ôn lại", shown from `at` seconds into the scene. */
+  cta?: { text: string; at: number };
+  /** One small credit line for the card photos. */
+  credit?: string;
+  voice?: { from: number; to: number; at?: number };
+};
+
 /**
  * Fill-in-the-blank question: blanks are written [[answer]] in `question`. The answers,
  * the Vietnamese and the vocabulary stay hidden until the reveal, after a countdown.
@@ -352,7 +459,11 @@ export type QuizScene = Omit<SceneBase, "visual"> & {
 /** Scenes drawn as a news screen above a text panel. */
 export type ScreenScene = NewsScene | VerbListScene | PatternScene | CardScene | QuizScene;
 
-export type Scene = ScreenScene | BrandScene;
+export type Scene = ScreenScene | BrandScene | ReviewScene;
+
+/** Scenes drawn over the whole frame, without the news screen and text panel. */
+export const isFullScreen = (scene: Scene): scene is BrandScene | ReviewScene =>
+  scene.type === "brand" || scene.type === "review";
 
 export type Episode = {
   channel: string;

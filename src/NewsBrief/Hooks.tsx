@@ -1,0 +1,743 @@
+import { ArrowDown } from "lucide-react";
+import React from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  Easing,
+  interpolate,
+  Sequence,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { FONT_BODY, FONT_DISPLAY } from "../fonts";
+import { COLORS, SAFE, VIDEO } from "../theme";
+import { Media } from "./Media";
+import { HookMontage, montageFrames } from "./Montage";
+import { Hook, HookFigure, HookShot } from "./types";
+
+/**
+ * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
+ * black), layers a visual interrupt (hard cuts, a shake, a flash) with a line of text, and plays
+ * a sound on each beat; the last frames zoom into the news layout with a whoosh.
+ */
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const fps = VIDEO.fps;
+const sec = (s: number) => Math.round(s * fps);
+/** Frames over which the hook zooms out of the way at its end. */
+const EXIT = 9;
+
+export const hookFrames = (hook: Hook) => (hook.style === "collage" ? montageFrames(hook) : sec(hook.seconds));
+
+/** Repeatable pseudo-random number in [0, 1), so every render shakes the same way. */
+const rand = (n: number) => {
+  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** A thick black outline round white caption text, drawn with shadows so it works everywhere. */
+const outline = (width: number, blur = 0.5) => {
+  const shadows: string[] = [];
+  for (let a = 0; a < 360; a += 30) {
+    const r = (a * Math.PI) / 180;
+    shadows.push(`${(Math.cos(r) * width).toFixed(1)}px ${(Math.sin(r) * width).toFixed(1)}px ${blur}px #000`);
+  }
+  shadows.push(`0 ${width * 1.6}px ${width * 4}px rgba(0,0,0,0.65)`);
+  return shadows.join(", ");
+};
+
+const Sfx: React.FC<{ at: number; name: string; volume?: number }> = ({ at, name, volume = 0.4 }) => (
+  <Sequence from={at} durationInFrames={sec(1.6)}>
+    <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+  </Sequence>
+);
+
+/** How hard the frame is still shaking `since` frames after a hit. */
+const kickAfter = (since: number, frames = 6) => (since >= 0 ? Math.max(0, 1 - since / frames) : 0);
+
+/**
+ * Full-screen shots with hard cuts: shot k % shots.length appears at cuts[k]. Each cut punches
+ * in, tilts a little, flashes white and shakes; between cuts the shot creeps closer.
+ */
+const ShotReel: React.FC<{
+  shots: HookShot[];
+  cuts: number[];
+  dim?: number;
+  blur?: number;
+  /** Turn the cut effects down, e.g. for the slower question hook. */
+  soft?: boolean;
+  style?: React.CSSProperties;
+}> = ({ shots, cuts, dim = 0.35, blur = 0, soft, style }) => {
+  const frame = useCurrentFrame();
+  let k = 0;
+  while (k + 1 < cuts.length && frame >= cuts[k + 1]) k++;
+  const shot = shots[k % shots.length];
+  const since = frame - cuts[k];
+  const punch = spring({ frame: since, fps, config: { damping: 14, stiffness: 260, mass: 0.5 } });
+  const scale = interpolate(punch, [0, 1], [soft ? 1.12 : 1.3, 1.04]) + since * 0.0025;
+  const kick = kickAfter(since, 5) * (soft ? 0.4 : 1);
+  const tilt = (k % 2 ? 1 : -1) * (soft ? 0.4 : 1.6) * kickAfter(since, 8);
+  const flash = interpolate(since, [0, 3], [soft ? 0.25 : 0.6, 0], clamp);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: COLORS.navyDeep, ...style }}>
+      <div
+        key={k}
+        style={{
+          position: "absolute",
+          inset: -40,
+          transform: `translate(${(rand(k) * 2 - 1) * 22 * kick}px, ${(rand(k + 5) * 2 - 1) * 22 * kick}px) scale(${scale}) rotate(${tilt}deg)`,
+        }}
+      >
+        <Media
+          src={shot.src}
+          start={cuts[k]}
+          clipFrom={shot.clipFrom}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: shot.focus ?? "50% 50%",
+            filter: blur ? `blur(${blur}px)` : undefined,
+          }}
+        />
+      </div>
+      <AbsoluteFill style={{ background: `rgba(8,22,39,${dim})` }} />
+      <AbsoluteFill style={{ background: COLORS.white, opacity: flash }} />
+    </AbsoluteFill>
+  );
+};
+
+type Token = { word: string; hl: boolean; hidden: boolean };
+
+/** Words of a caption; `**x**` marks highlighted words and `[[x]]` hidden ones. */
+const tokens = (text: string): Token[] =>
+  text
+    .split(/(\*\*.+?\*\*|\[\[.+?\]\])/g)
+    .filter(Boolean)
+    .flatMap((part): Token[] => {
+      const hl = part.startsWith("**");
+      const hidden = part.startsWith("[[");
+      const inner = hl || hidden ? part.slice(2, -2) : part;
+      if (hidden) return [{ word: inner, hl: false, hidden: true }];
+      return inner
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => ({ word, hl, hidden: false }));
+    });
+
+/**
+ * A TikTok-style caption: heavy white words with a black outline, highlighted words on a tilted
+ * yellow box. Words pop in `perWord` frames apart from `start` (all at once when 0); a hidden
+ * part shows as a shimmering ??? box until `revealAt`.
+ */
+const Caption: React.FC<{
+  text: string;
+  size: number;
+  start?: number;
+  perWord?: number;
+  revealAt?: number;
+  style?: React.CSSProperties;
+}> = ({ text, size, start = 0, perWord = 0, revealAt, style }) => {
+  const frame = useCurrentFrame();
+  const words = tokens(text);
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        alignItems: "center",
+        columnGap: size * 0.26,
+        rowGap: size * 0.12,
+        fontFamily: FONT_BODY,
+        fontWeight: 900,
+        fontSize: size,
+        lineHeight: 1.12,
+        textTransform: "uppercase",
+        textAlign: "center",
+        color: COLORS.white,
+        ...style,
+      }}
+    >
+      {words.map((t, i) => {
+        const at = start + i * perWord;
+        if (frame < at) return <span key={i} style={{ visibility: "hidden" }}>{t.word}</span>;
+        const pop = spring({ frame: frame - at, fps, config: { damping: 11, stiffness: 320, mass: 0.5 } });
+        const scale = perWord || start ? interpolate(pop, [0, 1], [1.6, 1]) : 1;
+        if (t.hidden) {
+          const shown = revealAt !== undefined && frame >= revealAt;
+          const flip = shown ? spring({ frame: frame - revealAt, fps, config: { damping: 12 } }) : 0;
+          const shimmer = 0.75 + 0.25 * Math.sin(frame / 2.2);
+          return (
+            <span
+              key={i}
+              style={{
+                position: "relative",
+                display: "inline-block",
+                padding: `0 ${size * 0.18}px`,
+                borderRadius: size * 0.12,
+                background: shown ? COLORS.gold : COLORS.red,
+                color: shown ? COLORS.navyDeep : COLORS.white,
+                textShadow: "none",
+                transform: `scale(${scale * (shown ? interpolate(flip, [0, 1], [1.4, 1]) : 1)}) rotate(-2deg)`,
+                boxShadow: "0 10px 30px rgba(0,0,0,0.55)",
+                opacity: shown ? 1 : shimmer,
+              }}
+            >
+              {/* The box keeps the answer's width, so nothing moves when it is revealed. */}
+              <span style={{ visibility: shown ? "visible" : "hidden" }}>{t.word}</span>
+              {shown ? null : (
+                <span style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", alignItems: "center" }}>
+                  ???
+                </span>
+              )}
+            </span>
+          );
+        }
+        return (
+          <span
+            key={i}
+            style={{
+              display: "inline-block",
+              transform: `scale(${scale})${t.hl ? " rotate(-2deg)" : ""}`,
+              ...(t.hl
+                ? {
+                    padding: `0 ${size * 0.14}px`,
+                    borderRadius: size * 0.1,
+                    background: COLORS.gold,
+                    color: COLORS.navyDeep,
+                    boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+                  }
+                : { textShadow: outline(size * 0.07) }),
+            }}
+          >
+            {t.word}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/** The small English line under a Vietnamese caption. */
+const English: React.FC<{ text?: string; at?: number }> = ({ text, at = 0 }) => {
+  const frame = useCurrentFrame();
+  if (!text) return null;
+  const p = interpolate(frame, [at, at + 8], [0, 1], clamp);
+  return (
+    <div
+      style={{
+        marginTop: 26,
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 800,
+        fontSize: 42,
+        fontStyle: "italic",
+        color: COLORS.gold,
+        textAlign: "center",
+        textShadow: outline(3),
+        opacity: p,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/** Channel name at the top and the photo credit at the bottom, both small. */
+const Frame: React.FC<{ channel: string; credit: string }> = ({ channel, credit }) => (
+  <>
+    <div
+      style={{
+        position: "absolute",
+        top: SAFE.top,
+        left: 0,
+        right: 0,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 14,
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 900,
+        fontSize: 30,
+        letterSpacing: 2,
+        color: COLORS.white,
+        textShadow: outline(2.5),
+      }}
+    >
+      <div style={{ width: 14, height: 14, borderRadius: 7, background: COLORS.red }} />
+      {channel}
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: SAFE.left,
+        right: VIDEO.width - SAFE.right,
+        bottom: VIDEO.height - SAFE.bottom,
+        textAlign: "center",
+        fontFamily: FONT_BODY,
+        fontSize: 18,
+        lineHeight: 1.35,
+        color: "rgba(255,255,255,0.8)",
+        textShadow: "0 2px 6px rgba(0,0,0,0.95)",
+      }}
+    >
+      {credit}
+    </div>
+  </>
+);
+
+/** A red label box, e.g. above a figure. */
+const Kicker: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => (
+  <div
+    style={{
+      padding: "8px 26px",
+      background: COLORS.red,
+      color: COLORS.white,
+      fontFamily: FONT_BODY,
+      fontWeight: 900,
+      fontSize: 44,
+      letterSpacing: 2,
+      textTransform: "uppercase",
+      boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+      ...style,
+    }}
+  >
+    {text}
+  </div>
+);
+
+/** Cut times every `every` frames from 0 until `until`. */
+const evenCuts = (every: number, until: number) => {
+  const cuts: number[] = [];
+  for (let f = 0; f < until; f += every) cuts.push(f);
+  return cuts;
+};
+
+const BigFigure: React.FC<{ text: string; size: number; direction?: "up" | "down"; style?: React.CSSProperties }> = ({
+  text,
+  size,
+  direction,
+  style,
+}) => (
+  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: size * 0.1, ...style }}>
+    <div
+      style={{
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 900,
+        fontSize: size,
+        lineHeight: 1,
+        color: COLORS.gold,
+        whiteSpace: "nowrap",
+        textShadow: outline(size * 0.035, 1),
+      }}
+    >
+      {text}
+    </div>
+    {direction ? (
+      <div
+        style={{
+          width: 0,
+          height: 0,
+          borderLeft: `${size * 0.19}px solid transparent`,
+          borderRight: `${size * 0.19}px solid transparent`,
+          [direction === "up" ? "borderBottom" : "borderTop"]: `${size * 0.33}px solid ${
+            direction === "up" ? COLORS.up : COLORS.down
+          }`,
+          filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.7))",
+        }}
+      />
+    ) : null}
+  </div>
+);
+
+const formatFigure = (f: HookFigure, value: number) => {
+  const digits = value.toFixed(f.decimals ?? 0);
+  const [whole, frac] = digits.split(".");
+  // Thousands grouped with the opposite mark: 1,843 or 1.843.
+  const group = (f.decimalMark ?? ".") === "," ? "." : ",";
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  return `${f.prefix ?? ""}${frac ? `${grouped}${f.decimalMark ?? "."}${frac}` : grouped}${f.suffix ?? ""}`;
+};
+
+const FlashCuts: React.FC<{ hook: Extract<Hook, { style: "flashcuts" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const revealAt = sec(hook.reveal.at);
+  const cuts = [...evenCuts(hook.cutEvery ?? 9, revealAt), revealAt];
+  const after = frame >= revealAt;
+  const slam = spring({ frame: frame - revealAt, fps, config: { damping: 12, stiffness: 200, mass: 0.7 } });
+  const kick = kickAfter(frame - revealAt, 8);
+  const lift = interpolate(frame, [revealAt, revealAt + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  return (
+    <>
+      <ShotReel shots={hook.shots} cuts={cuts} dim={after ? 0.55 : 0.3} />
+      <AbsoluteFill style={{ transform: `translate(${(rand(3) * 2 - 1) * 26 * kick}px, ${(rand(4) * 2 - 1) * 26 * kick}px)` }}>
+        <div
+          style={{
+            position: "absolute",
+            left: SAFE.left,
+            right: VIDEO.width - SAFE.right,
+            top: interpolate(lift, [0, 1], [760, 400]),
+            transform: `scale(${interpolate(lift, [0, 1], [1, 0.78])})`,
+          }}
+        >
+          <Caption text={hook.text} size={108} />
+          <English text={hook.english} at={4} />
+        </div>
+        {after ? (
+          <div
+            style={{
+              position: "absolute",
+              left: 40,
+              right: 40,
+              top: 880,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              transform: `scale(${interpolate(slam, [0, 1], [2.4, 1])})`,
+              opacity: Math.min(1, slam * 3),
+            }}
+          >
+            <BigFigure text={hook.reveal.title} size={hook.reveal.title.length > 7 ? 170 : 230} direction={hook.reveal.direction} />
+            {hook.reveal.subtitle ? (
+              <div
+                style={{
+                  marginTop: 18,
+                  fontFamily: FONT_BODY,
+                  fontWeight: 800,
+                  fontSize: 56,
+                  color: COLORS.white,
+                  textAlign: "center",
+                  textShadow: outline(4),
+                }}
+              >
+                {hook.reveal.subtitle}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </AbsoluteFill>
+      {cuts.slice(0, -1).map((c, i) => (
+        <Sfx key={i} at={c} name="snap" volume={0.3} />
+      ))}
+      <Sfx at={revealAt} name="boom" volume={0.55} />
+    </>
+  );
+};
+
+const Question: React.FC<{ hook: Extract<Hook, { style: "question" }>; total: number }> = ({ hook, total }) => {
+  const perWord = 3;
+  const words = tokens(hook.question).length;
+  const revealAt = hook.revealAt !== undefined ? sec(hook.revealAt) : undefined;
+  const cuts = evenCuts(18, total);
+  return (
+    <>
+      <ShotReel shots={hook.shots} cuts={cuts} dim={0.55} blur={3} soft />
+      <div
+        style={{
+          position: "absolute",
+          left: SAFE.left - 20,
+          right: VIDEO.width - SAFE.right - 20,
+          top: 0,
+          bottom: 0,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+      >
+        <Caption text={hook.question} size={100} perWord={perWord} revealAt={revealAt} />
+        <English text={hook.english} at={words * perWord + 4} />
+      </div>
+      {Array.from({ length: words }).map((_, i) => (
+        <Sfx key={i} at={i * perWord} name="pop" volume={0.22} />
+      ))}
+      {cuts.slice(1).map((c, i) => (
+        <Sfx key={`c${i}`} at={c} name="snap" volume={0.18} />
+      ))}
+      {revealAt !== undefined ? <Sfx at={revealAt} name="chime" volume={0.4} /> : null}
+    </>
+  );
+};
+
+const Counter: React.FC<{ hook: Extract<Hook, { style: "counter" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const landAt = sec(hook.landAt);
+  const cuts = [...evenCuts(5, landAt), landAt];
+  const t = interpolate(frame, [0, landAt], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) });
+  // Before it lands the last digits flicker like a slot machine.
+  const jitter = frame < landAt ? (rand(frame) - 0.5) * hook.figure.value * 0.04 * (1 - t) : 0;
+  const value = frame >= landAt ? hook.figure.value : Math.max(0, hook.figure.value * t + jitter);
+  const landed = frame >= landAt;
+  const slam = spring({ frame: frame - landAt, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const kick = kickAfter(frame - landAt, 9);
+  const text = formatFigure(hook.figure, value);
+  const sub = interpolate(frame, [landAt + 2, landAt + 10], [0, 1], clamp);
+  return (
+    <>
+      <ShotReel shots={hook.shots} cuts={cuts} dim={landed ? 0.58 : 0.48} />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${(rand(7) * 2 - 1) * 30 * kick}px, ${(rand(8) * 2 - 1) * 30 * kick}px)`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: `0 ${SAFE.left - 40}px`,
+        }}
+      >
+        <Kicker text={hook.kicker} />
+        <BigFigure
+          text={text}
+          size={text.length > 8 ? 168 : 220}
+          style={{ marginTop: 26, transform: `scale(${landed ? interpolate(slam, [0, 1], [1.35, 1]) : 1})` }}
+        />
+        <div style={{ opacity: sub, transform: `translateY(${(1 - sub) * 30}px)` }}>
+          <Caption text={hook.subtitle} size={66} style={{ marginTop: 26 }} />
+          <English text={hook.english} at={landAt + 6} />
+        </div>
+      </AbsoluteFill>
+      <Sfx at={0} name="riser" volume={0.35} />
+      {cuts.slice(0, -1).filter((_, i) => i % 2 === 0).map((c, i) => (
+        <Sfx key={i} at={c} name="tick" volume={0.18} />
+      ))}
+      <Sfx at={landAt} name="boom" volume={0.6} />
+    </>
+  );
+};
+
+const Half: React.FC<{
+  shot: HookShot;
+  top: boolean;
+  label: string;
+  value: string;
+  at: number;
+  start: number;
+}> = ({ shot, top, label, value, at, start }) => {
+  const frame = useCurrentFrame();
+  const slide = spring({ frame: frame - start, fps, config: { damping: 15, stiffness: 220 } });
+  const pop = spring({ frame: frame - at, fps, config: { damping: 11, stiffness: 300, mass: 0.5 } });
+  const shown = frame >= at;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: top ? 0 : VIDEO.height / 2,
+        height: VIDEO.height / 2,
+        overflow: "hidden",
+        transform: `translateX(${(1 - slide) * (top ? -VIDEO.width : VIDEO.width) * 0.6}px)`,
+      }}
+    >
+      <ShotReel shots={[shot]} cuts={[start]} dim={0.5} soft />
+      <div
+        style={{
+          position: "absolute",
+          left: SAFE.left,
+          right: VIDEO.width - SAFE.right,
+          // Keep clear of the channel name and kicker above and the TikTok caption below.
+          top: top ? 330 : 130,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          opacity: shown ? 1 : 0,
+          transform: `scale(${interpolate(pop, [0, 1], [1.5, 1])})`,
+        }}
+      >
+        <Kicker text={label} style={{ background: top ? "rgba(8,22,39,0.85)" : COLORS.red, fontSize: 40 }} />
+        <div
+          style={{
+            marginTop: 18,
+            fontFamily: FONT_BODY,
+            fontWeight: 900,
+            fontSize: value.length > 10 ? 116 : 150,
+            lineHeight: 1,
+            color: top ? COLORS.white : COLORS.gold,
+            whiteSpace: "nowrap",
+            textShadow: outline(5, 1),
+          }}
+        >
+          {value}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Versus: React.FC<{ hook: Extract<Hook, { style: "versus" }>; total: number }> = ({ hook }) => {
+  const frame = useCurrentFrame();
+  const afterAt = sec(hook.after.at ?? 0.9);
+  const changeAt = sec(hook.change.at ?? 1.8);
+  const slam = spring({ frame: frame - changeAt, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const kick = kickAfter(frame - changeAt, 9);
+  const up = (hook.change.direction ?? "up") === "up";
+  return (
+    <>
+      <AbsoluteFill style={{ transform: `translate(${(rand(9) * 2 - 1) * 26 * kick}px, ${(rand(10) * 2 - 1) * 26 * kick}px)` }}>
+        <Half shot={hook.shots[0]} top label={hook.before.label} value={hook.before.value} at={0} start={-4} />
+        <Half
+          shot={hook.shots[1] ?? hook.shots[0]}
+          top={false}
+          label={hook.after.label}
+          value={hook.after.value}
+          at={afterAt}
+          start={-2}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: VIDEO.height / 2 - 6,
+            height: 12,
+            background: COLORS.gold,
+            boxShadow: "0 0 30px rgba(245,196,0,0.7)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: VIDEO.height / 2 - 72,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              height: 144,
+              minWidth: 144,
+              padding: frame >= changeAt ? "0 44px" : 0,
+              borderRadius: 72,
+              background: frame >= changeAt ? (up ? COLORS.up : COLORS.down) : COLORS.navyDeep,
+              border: `6px solid ${COLORS.gold}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: frame >= changeAt ? 76 : 86,
+              color: COLORS.white,
+              whiteSpace: "nowrap",
+              boxShadow: "0 14px 40px rgba(0,0,0,0.6)",
+              transform: `scale(${frame >= changeAt ? interpolate(slam, [0, 1], [1.8, 1]) : 1})`,
+            }}
+          >
+            {frame >= changeAt ? hook.change.text : <ArrowDown size={84} strokeWidth={3.5} color={COLORS.gold} />}
+          </div>
+        </div>
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE.top + 74, display: "flex", justifyContent: "center" }}>
+        <Kicker text={hook.kicker} style={{ fontSize: 40 }} />
+      </div>
+      <Sfx at={0} name="whoosh" volume={0.3} />
+      <Sfx at={afterAt} name="snap" volume={0.3} />
+      <Sfx at={changeAt} name="boom" volume={0.55} />
+    </>
+  );
+};
+
+/** Frames at which the TRUE/FALSE selector moves: quick at first, slowing down. */
+const selectorSteps = (until: number) => {
+  const steps: number[] = [];
+  let f = 10;
+  let gap = 4;
+  while (f < until) {
+    steps.push(f);
+    f += gap;
+    gap = Math.min(10, gap + 0.7);
+  }
+  return steps.map(Math.round);
+};
+
+const TrueFalse: React.FC<{ hook: Extract<Hook, { style: "truefalse" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const labels = hook.labels ?? { question: "ĐÚNG HAY SAI?", yes: "ĐÚNG", no: "SAI" };
+  const perWord = 2;
+  const words = tokens(hook.statement).length;
+  const steps = selectorSteps(total - 14);
+  const step = steps.filter((s) => frame >= s).length;
+  const settled = frame >= total - 14;
+  const pulse = settled ? 1 + 0.06 * Math.sin((frame - (total - 14)) / 2) : 1;
+  const pill = (text: string, color: string, on: boolean) => (
+    <div
+      style={{
+        width: 360,
+        height: 140,
+        borderRadius: 70,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: FONT_BODY,
+        fontWeight: 900,
+        fontSize: 72,
+        color: COLORS.white,
+        background: on || settled ? color : "rgba(8,22,39,0.8)",
+        border: `6px solid ${color}`,
+        boxShadow: on ? `0 0 50px ${color}` : "0 12px 30px rgba(0,0,0,0.5)",
+        transform: `scale(${(on ? 1.1 : 1) * pulse})`,
+      }}
+    >
+      {text}
+    </div>
+  );
+  return (
+    <>
+      <ShotReel shots={hook.shots} cuts={evenCuts(15, total)} dim={0.55} />
+      <div
+        style={{
+          position: "absolute",
+          left: SAFE.left - 20,
+          right: VIDEO.width - SAFE.right - 20,
+          top: 300,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        <Kicker text={labels.question} style={{ fontSize: 52, transform: "rotate(-2deg)" }} />
+        <Caption text={hook.statement} size={92} perWord={perWord} start={4} style={{ marginTop: 60 }} />
+        <English text={hook.english} at={4 + words * perWord + 4} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1300, display: "flex", justifyContent: "center", gap: 60 }}>
+        {pill(labels.yes, COLORS.up, !settled && step > 0 && step % 2 === 1)}
+        {pill(labels.no, COLORS.down, !settled && step > 0 && step % 2 === 0)}
+      </div>
+      {steps.map((s, i) => (
+        <Sfx key={i} at={s} name={i % 2 ? "tock" : "tick"} volume={0.3} />
+      ))}
+      <Sfx at={0} name="boom" volume={0.4} />
+    </>
+  );
+};
+
+/** The hook for an episode's first scene, over the whole frame, whatever its style. */
+export const HookView: React.FC<{ hook: Hook; channel: string }> = ({ hook, channel }) => {
+  const frame = useCurrentFrame();
+  const total = hookFrames(hook);
+  if (hook.style === "collage") return <HookMontage montage={hook} channel={channel} durationInFrames={total} />;
+  const exit = interpolate(frame, [total - EXIT, total], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const body = (() => {
+    switch (hook.style) {
+      case "flashcuts":
+        return <FlashCuts hook={hook} total={total} />;
+      case "question":
+        return <Question hook={hook} total={total} />;
+      case "counter":
+        return <Counter hook={hook} total={total} />;
+      case "versus":
+        return <Versus hook={hook} total={total} />;
+      case "truefalse":
+        return <TrueFalse hook={hook} total={total} />;
+    }
+  })();
+  return (
+    <AbsoluteFill style={{ opacity: 1 - exit, transform: `scale(${1 + exit * 0.25})`, filter: exit ? `blur(${exit * 12}px)` : undefined }}>
+      {body}
+      <Frame channel={channel} credit={hook.credit} />
+      <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />
+    </AbsoluteFill>
+  );
+};
