@@ -241,8 +241,11 @@ type SceneBase = {
   location: string;
   headline: string;
   visual: ScreenVisual;
-  /** "breaking" plays the BREAKING NEWS opener; "wipe" is a short transition. */
-  opener?: "breaking" | "wipe";
+  /**
+   * "breaking" plays the BREAKING NEWS opener; "wipe" is a short transition; "none" shows the
+   * content from the first frame (for a hook that has to land in the first seconds).
+   */
+  opener?: "breaking" | "wipe" | "none";
   /** Text on the "breaking" opener band; defaults to BREAKING NEWS. */
   openerText?: string;
   art?: SceneArt;

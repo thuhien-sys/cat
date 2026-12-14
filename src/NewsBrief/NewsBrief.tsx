@@ -4,7 +4,7 @@ import "../fonts";
 import { BrandCard } from "./Brand";
 import { COLORS, VIDEO } from "../theme";
 import { Header } from "./Header";
-import { NewsScreen, ScreenBackground, Ticker } from "./NewsScreen";
+import { NewsScreen, OPENER_FRAMES, ScreenBackground, Ticker } from "./NewsScreen";
 import { CardPanel, NewsPanel, PatternPanel, QuizPanel, VerbListPanel } from "./Panels";
 import { QuizSounds } from "./Quiz";
 import { Episode, Scene, ScreenScene } from "./types";
@@ -13,6 +13,12 @@ export const sceneFrames = (scene: Scene) => Math.round(scene.seconds * VIDEO.fp
 
 export const episodeFrames = (episode: Episode) =>
   episode.scenes.reduce((total, scene) => total + sceneFrames(scene), 0);
+
+/**
+ * Frames a scene's panel (and, for the first scene, the channel header) is already into its
+ * entrance at frame 0: with opener "none" the hook lands fully composed on the first frame.
+ */
+const leadFrames = (scene: Scene) => (scene.type !== "brand" && scene.opener === "none" ? -OPENER_FRAMES.none : 0);
 
 const ScenePanel: React.FC<{ scene: ScreenScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
   switch (scene.type) {
@@ -62,7 +68,9 @@ export const NewsBrief: React.FC<{ episode: Episode }> = ({ episode }) => {
               {scene.type !== "brand" ? (
                 <>
                   <NewsScreen episode={episode} scene={scene} durationInFrames={frames} />
-                  <ScenePanel scene={scene} durationInFrames={frames} />
+                  <Sequence from={-leadFrames(scene)} durationInFrames={frames + leadFrames(scene)} layout="none">
+                    <ScenePanel scene={scene} durationInFrames={frames + leadFrames(scene)} />
+                  </Sequence>
                 </>
               ) : null}
               {scene.type === "quiz" ? <QuizSounds scene={scene} /> : null}
@@ -72,7 +80,9 @@ export const NewsBrief: React.FC<{ episode: Episode }> = ({ episode }) => {
         })}
       </Series>
       <Ticker source={episode.source} date={episode.date} items={episode.tickers} totalFrames={episodeFrames(episode)} />
-      <Header channel={episode.channel} />
+      <Sequence from={-leadFrames(episode.scenes[0])} layout="none">
+        <Header channel={episode.channel} />
+      </Sequence>
       {episode.scenes.map((scene, i) =>
         scene.type === "brand" ? (
           <Sequence key={`brand-${i}`} from={starts[i]} durationInFrames={sceneFrames(scene)}>

@@ -15,6 +15,7 @@ import { loanDocuments20261102 } from "./episodes/2026-11-02-loan-documents";
 import { corporateDocuments20261103 } from "./episodes/2026-11-03-charter";
 import { inflationRatesFx20261104 } from "./episodes/2026-11-04-inflation-rates-fx";
 import { aiPhamHyHieu20261213 } from "./episodes/2026-12-13-ai-pham-hy-hieu";
+import { vietnamGrowth20261214 } from "./episodes/2026-12-14-vietnam-growth";
 import { episodeFrames, NewsBrief } from "./NewsBrief/NewsBrief";
 import { Episode } from "./NewsBrief/types";
 import { VIDEO } from "./theme";
@@ -37,6 +38,7 @@ const EPISODES: Record<string, Episode> = {
   "EP-2026-11-03-charter": corporateDocuments20261103,
   "EP-2026-11-04-inflation-rates-fx": inflationRatesFx20261104,
   "EP-2026-12-13-ai-pham-hy-hieu": aiPhamHyHieu20261213,
+  "EP-2026-12-14-vietnam-growth": vietnamGrowth20261214,
 };
 
 export const RemotionRoot: React.FC = () => {

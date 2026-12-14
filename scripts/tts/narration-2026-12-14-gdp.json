@@ -1,0 +1,39 @@
+{
+  "name": "gdp-2026-12-14",
+  "scenes": [
+    {"id": "hook", "lead": 0.15, "tail": 0.6, "sentences": [
+      "Nine point two percent.",
+      "That is how fast Vietnam's economy could grow this year, the fastest pace in three decades, according to the World Bank."]},
+    {"id": "forecasts", "lead": 0.4, "tail": 1.0, "sentences": [
+      "On December ninth, the World Bank raised its forecast from seven point four to nine point two percent.",
+      "The Asian Development Bank also lifted its forecast, from seven point eight to nine percent, the highest in Southeast Asia."],
+     "cues": {"adb": [1, "The Asian"]}},
+    {"id": "drivers", "lead": 0.4, "tail": 0.8, "sentences": [
+      "What is driving this growth?",
+      "Strong exports, especially electronics, and heavy public investment in roads, bridges and airports."],
+     "cues": {"exports": [1, "Strong exports"], "invest": [1, "and heavy public"]}},
+    {"id": "fdi", "lead": 0.4, "tail": 1.2, "sentences": [
+      "Foreign investors are also pouring in money.",
+      "Disbursed foreign direct investment reached twenty-six point eight billion dollars in the first eleven months, up thirteen point six percent, the highest in five years."],
+     "cues": {"stat": [1, "reached"]}},
+    {"id": "risks", "lead": 0.4, "tail": 1.0, "sentences": [
+      "But there are warning signs.",
+      "The World Bank says growth relies more and more on imports and credit.",
+      "That can push up prices, weaken the trade balance and put pressure on banks."],
+     "cues": {"rely": [1, "growth relies"], "prices": [2, "push up prices"], "trade": [2, "weaken the trade"], "banks": [2, "put pressure"]}},
+    {"id": "next", "lead": 0.4, "tail": 1.0, "sentences": [
+      "Next year, the World Bank expects growth to slow to eight point six percent.",
+      "Its advice: rely less on borrowing and building, and more on productivity and domestic growth engines."],
+     "cues": {"advice": [1, "Its advice"]}},
+    {"id": "card", "lead": 0.4, "tail": 2.8, "sentences": [
+      "What do you think?",
+      "Can Vietnam keep growing this fast?",
+      "Tell us in the comments."],
+     "cues": {"question": [1, "Can Vietnam"], "words": [2, "Tell us"]}},
+    {"id": "close", "lead": 0.4, "tail": 1.0, "sentences": [
+      "That's all for today's Economic English Brief.",
+      "Understand the news. Learn the language.",
+      "Thanks for watching, and see you in the next update."],
+     "cues": {"slogan": [1, "Understand"]}}
+  ]
+}

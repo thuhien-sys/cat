@@ -11,7 +11,11 @@ import { ScreenVisualView } from "./ScreenVisual";
 import { Episode, ScreenScene } from "./types";
 
 export const TICKER_HEIGHT = 64;
-export const OPENER_FRAMES = { breaking: 70, wipe: 16 } as const;
+/**
+ * When the scene's content starts, in frames. "none" starts it before the first frame,
+ * so a hook scene opens with its headline figure already fully on screen.
+ */
+export const OPENER_FRAMES = { breaking: 70, wipe: 16, none: -24 } as const;
 
 /**
  * The full-width 1080x640 news screen. The background fills it edge to edge; graphics
