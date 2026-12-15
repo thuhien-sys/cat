@@ -1,0 +1,122 @@
+{
+  "name": "fed-2026-12-16",
+  "scenes": [
+    {
+      "id": "hook",
+      "lead": 0.15,
+      "tail": 0.6,
+      "sentences": [
+        "True or false?",
+        "When America raises interest rates, gold gets more expensive.",
+        "Let's find out.",
+        "Last week, the US central bank raised its key interest rate to four to four point two five percent.",
+        "It was the second hike this year."
+      ],
+      "cues": {
+        "find": [2, "Let's"],
+        "rate": [3, "Last week"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "Why did the Fed do it?",
+        "Prices in America are still rising too fast.",
+        "The Fed wants inflation back at its two percent target.",
+        "And its officials expect more hikes next year."
+      ],
+      "cues": {
+        "flow": [1, "Prices"],
+        "target": [2, "The Fed wants"]
+      }
+    },
+    {
+      "id": "dollar",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "Higher US rates also make the dollar stronger.",
+        "This week, Viet com bank sells one dollar for about twenty six thousand one hundred eighty dong.",
+        "The State Bank's official exchange rate is about twenty five thousand seven hundred."
+      ],
+      "cues": {
+        "stat": [1, "This week"],
+        "central": [2, "The State Bank"]
+      }
+    },
+    {
+      "id": "gold",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "And gold?",
+        "It fell.",
+        "World gold dropped about sixty five dollars, to around three thousand six hundred sixty six dollars an ounce.",
+        "So the answer is false.",
+        "Gold pays no interest, so higher rates make it less attractive."
+      ],
+      "cues": {
+        "stat": [2, "World gold"],
+        "answer": [3, "So the answer"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 1.4,
+      "sentences": [
+        "Quick review.",
+        "Interest rate.",
+        "<pause 1.0>",
+        "The Fed raised its interest rate.",
+        "Hike.",
+        "<pause 1.0>",
+        "It was the second hike this year.",
+        "Exchange rate.",
+        "<pause 1.0>",
+        "Check the exchange rate before you travel.",
+        "Inflation.",
+        "<pause 1.0>",
+        "The Fed wants lower inflation.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [1, "Interest"],
+        "f1": [3, "The Fed raised"],
+        "c2": [4, "Hike"],
+        "f2": [6, "It was"],
+        "c3": [7, "Exchange"],
+        "f3": [9, "Check"],
+        "c4": [10, "Inflation"],
+        "f4": [12, "The Fed wants"],
+        "cta": [13, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 2.2,
+      "sentences": [
+        "Gold or dollars: which would you keep right now?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Gold or"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}
