@@ -5,22 +5,23 @@ type Shot = { src: string; credit: string; focus?: string };
 
 /**
  * Photos in public/photos/fed-2026-12-16/, all public domain (US government works marked
- * public domain on Flickr, or CC0), so the video shows no credit line; CREDITS.md lists them.
+ * public domain on Flickr) or CC0, so the video shows no credit line; CREDITS.md lists them.
  */
 const P = (slug: string) => `photos/fed-2026-12-16/${slug}.jpg`;
 const M = {
   fedBuilding: { src: P("fed-building"), credit: "" },
   fomcRoom: { src: P("fomc-room"), credit: "" },
   fomcTable: { src: P("fomc-table"), credit: "" },
-  dollars: { src: P("dollars"), credit: "" },
+  dollars: { src: P("dollars"), credit: "", focus: "50% 45%" },
+  dollarPile: { src: P("dollar-pile"), credit: "", focus: "55% 50%" },
   gold: { src: P("gold"), credit: "" },
-  exchange: { src: P("exchange"), credit: "" },
+  goldDollars: { src: P("gold-dollars"), credit: "", focus: "48% 50%" },
 } satisfies Record<string, Shot>;
 
 /** The channel's own photo of Tết shopping on Hàng Mã street, from the Dec 15 episode. */
 const PRICES = "photos/wages-2026-12-15/hang-ma-street.jpg";
 
-const HOOK_SHOTS: Shot[] = [M.gold, M.fedBuilding, M.dollars, M.fomcRoom, M.exchange, M.gold, M.fomcTable, M.dollars];
+const HOOK_SHOTS: Shot[] = [M.goldDollars, M.fedBuilding, M.dollars, M.fomcRoom, M.gold, M.dollarPile, M.fomcTable, M.goldDollars];
 const shots = HOOK_SHOTS.map(({ src, focus }) => ({ src, focus }));
 
 /**
@@ -167,7 +168,7 @@ export const fed20261216: Episode = {
       },
       photos: [
         { ...M.dollars, until: T.dollar.cues.stat, pan: 50 },
-        { ...M.exchange, mode: "backdrop", at: T.dollar.cues.stat, dim: 0.72, pan: -40 },
+        { ...M.dollarPile, mode: "backdrop", at: T.dollar.cues.stat, dim: 0.72, pan: -40 },
       ],
       english:
         "Higher US rates also make the dollar **stronger**. This week, Vietcombank sells one dollar for about 26,180 dong. The State Bank's official **exchange rate** is about 25,700.",
@@ -271,7 +272,7 @@ export const fed20261216: Episode = {
       headline: "Gold or dollars?",
       visual: { type: "title", kicker: "YOUR VIEW", title: "GOLD OR DOLLARS?", subtitle: "Tell us in the comments" },
       art: { icon: "question", satellites: ["coins", "banknote", "gem"] },
-      photos: [{ ...M.gold, mode: "backdrop", dim: 0.62, zoom: "out" }],
+      photos: [{ ...M.goldDollars, mode: "backdrop", dim: 0.62, zoom: "out" }],
       lines: [{ text: "**Gold** or **dollars**: which would you keep right now?", size: "md", at: T.card.cues.question }],
     },
     {
