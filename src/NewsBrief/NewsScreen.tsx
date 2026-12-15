@@ -161,15 +161,11 @@ const WipeOpener: React.FC = () => {
   );
 };
 
-const LowerThird: React.FC<{ location: string; headline: string; start: number }> = ({
-  location,
-  headline,
-  start,
-}) => {
-  const frame = useCurrentFrame();
-  const tab = progress(frame, start - 6, 12);
-  const bar = progress(frame, start, 16);
-
+/**
+ * The location tab and headline bar. It stays still, like the ticker: no slide-in or reveal,
+ * and it sits above the scene wipe, so from one scene to the next only its words change.
+ */
+const LowerThird: React.FC<{ location: string; headline: string }> = ({ location, headline }) => {
   return (
     <div
       style={{
@@ -193,7 +189,6 @@ const LowerThird: React.FC<{ location: string; headline: string; start: number }
           fontSize: 24,
           letterSpacing: 1.5,
           whiteSpace: "nowrap",
-          transform: tab < 1 ? `translateX(${(tab - 1) * 400}px)` : undefined,
         }}
       >
         {location}
@@ -209,7 +204,6 @@ const LowerThird: React.FC<{ location: string; headline: string; start: number }
           fontWeight: 800,
           // Shrink long headlines so they fit beside the location tab instead of being cut off.
           fontSize: Math.min(28, Math.floor((1080 - (location.length * 18 + 52) - 56) / (headline.length * 0.6))),
-          clipPath: bar < 1 ? `inset(0 ${(1 - bar) * 100}% 0 0)` : undefined,
           whiteSpace: "nowrap",
           overflow: "hidden",
         }}
@@ -338,8 +332,8 @@ export const NewsScreen: React.FC<{ episode: Episode; scene: ScreenScene; durati
           <BreakingOpener headline={scene.headline} text={scene.openerText ?? "BREAKING NEWS"} />
         ) : null}
         <TopBar category={scene.category} date={episode.date} />
-        <LowerThird location={scene.location} headline={scene.headline} start={contentStart} />
         {opener === "wipe" ? <WipeOpener /> : null}
+        <LowerThird location={scene.location} headline={scene.headline} />
       </ScreenArea>
     </>
   );
