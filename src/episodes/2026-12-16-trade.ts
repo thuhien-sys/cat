@@ -130,10 +130,14 @@ export const trade20261216: Episode = {
       },
       photos: [{ src: M.portAerial, credit: "", mode: "backdrop", dim: 0.55, zoom: "out" }],
       english:
-        "Vietnam and America have just closed a **trade deal**. $179 billion: that's how much Vietnam sold to America in just 11 months.",
+        "Vietnam and America have just **closed** a **trade deal**. $179 billion: that's how much Vietnam **sold** to America in just 11 months.",
       vietnamese:
-        "Việt Nam và Mỹ vừa chốt một **thỏa thuận thương mại**. 179 tỷ USD: đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
-      vocab: [{ word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại" }],
+        "Việt Nam và Mỹ vừa **chốt** một **thỏa thuận thương mại**. 179 tỷ USD: đó là giá trị hàng Việt Nam **bán** sang Mỹ chỉ trong 11 tháng.",
+      vocab: [
+        { word: "Close", pos: "v", ipa: "/kloʊz/", meaning: "chốt, hoàn tất" },
+        { word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại" },
+        { word: "Sell – sold", pos: "v", ipa: "/sel/ – /soʊld/", meaning: "bán – đã bán" },
+      ],
     },
     {
       type: "news",
@@ -158,10 +162,14 @@ export const trade20261216: Episode = {
         { src: M.containerYard, credit: "", mode: "backdrop", at: T.deal.cues.s1, dim: 0.75, zoom: "out" },
       ],
       english:
-        "On December 14, in Miami, their leaders signed a joint statement. It ends the **negotiation** of a new trade agreement. But it is not final yet. Both sides must still sign the agreement officially.",
+        "On December 14, in Miami, their leaders signed a **joint statement**. It ends the **negotiation** of a new trade agreement. But it is not final yet. Both sides must still sign the agreement **officially**.",
       vietnamese:
-        "Ngày 14/12 tại Miami (Mỹ), lãnh đạo hai nước ký Tuyên bố chung. Văn kiện này kết thúc **đàm phán** một hiệp định thương mại mới. Nhưng đây chưa phải bản cuối cùng: hai bên vẫn phải ký chính thức hiệp định.",
-      vocab: [{ word: "Negotiation", pos: "n", ipa: "/nɪˌɡoʊʃiˈeɪʃən/", meaning: "cuộc đàm phán" }],
+        "Ngày 14/12 tại Miami (Mỹ), lãnh đạo hai nước ký **Tuyên bố chung**. Văn kiện này kết thúc **đàm phán** một hiệp định thương mại mới. Nhưng đây chưa phải bản cuối cùng: hai bên vẫn phải ký **chính thức** hiệp định.",
+      vocab: [
+        { word: "Joint statement", pos: "n", ipa: "/ˌdʒɔɪnt ˈsteɪtmənt/", meaning: "tuyên bố chung" },
+        { word: "Negotiation", pos: "n", ipa: "/nɪˌɡoʊʃiˈeɪʃən/", meaning: "cuộc đàm phán" },
+        { word: "Officially", pos: "adv", ipa: "/əˈfɪʃəli/", meaning: "một cách chính thức" },
+      ],
     },
     {
       type: "news",
@@ -187,10 +195,14 @@ export const trade20261216: Episode = {
         { src: M.containers, credit: "", mode: "backdrop", at: T.offer.cues.tariff, dim: 0.78, zoom: "out" },
       ],
       english:
-        "What does Vietnam offer? It will cut **tariffs** to zero on all American industrial goods and most farm products. It will also accept cars built to American standards. And companies signed deals worth about $140 billion, mostly for Boeing planes.",
+        "What does Vietnam offer? It will cut **tariffs** to zero on all American **industrial goods** and most farm products. It will also accept cars built to American **standards**. And companies signed deals worth about $140 billion, mostly for Boeing planes.",
       vietnamese:
-        "Việt Nam cam kết những gì? Đưa **thuế** về 0% với mọi hàng công nghiệp và phần lớn nông sản Mỹ. Công nhận ô tô sản xuất theo tiêu chuẩn Mỹ. Doanh nghiệp hai nước ký hợp đồng khoảng 140 tỷ USD, phần lớn là máy bay Boeing.",
-      vocab: [{ word: "Tariff", pos: "n", ipa: "/ˈtærɪf/", meaning: "thuế quan" }],
+        "Việt Nam cam kết những gì? Đưa **thuế** về 0% với mọi **hàng công nghiệp** và phần lớn nông sản Mỹ. Công nhận ô tô sản xuất theo **tiêu chuẩn** Mỹ. Doanh nghiệp hai nước ký hợp đồng khoảng 140 tỷ USD, phần lớn là máy bay Boeing.",
+      vocab: [
+        { word: "Tariff", pos: "n", ipa: "/ˈtærɪf/", meaning: "thuế quan" },
+        { word: "Industrial goods", pos: "n", ipa: "/ɪnˈdʌstriəl ɡʊdz/", meaning: "hàng công nghiệp" },
+        { word: "Standard", pos: "n", ipa: "/ˈstændərd/", meaning: "tiêu chuẩn" },
+      ],
     },
     {
       type: "news",
@@ -222,10 +234,14 @@ export const trade20261216: Episode = {
         { src: M.portAerial, credit: "", mode: "backdrop", at: T.open.cues.s1, dim: 0.8, zoom: "in" },
       ],
       english:
-        "What about American tariffs on Vietnamese goods? That rate has not been announced yet. It matters, because America is Vietnam's biggest **export** market. And this year, Vietnam's exports are heading for a record of $600 billion.",
+        "What about American tariffs on Vietnamese goods? That rate has not been **announced** yet. It matters, because America is Vietnam's biggest **export** market. And this year, Vietnam's exports are heading for a **record** of $600 billion.",
       vietnamese:
-        "Còn thuế Mỹ áp lên hàng Việt Nam thì sao? Mức thuế này chưa được công bố. Điều này quan trọng, vì Mỹ là thị trường **xuất khẩu** lớn nhất của Việt Nam. Năm nay, xuất khẩu của Việt Nam đang hướng tới kỷ lục 600 tỷ USD.",
-      vocab: [{ word: "Export", pos: "n", ipa: "/ˈekspɔːrt/", meaning: "xuất khẩu" }],
+        "Còn thuế Mỹ áp lên hàng Việt Nam thì sao? Mức thuế này chưa được **công bố**. Điều này quan trọng, vì Mỹ là thị trường **xuất khẩu** lớn nhất của Việt Nam. Năm nay, xuất khẩu của Việt Nam đang hướng tới **kỷ lục** 600 tỷ USD.",
+      vocab: [
+        { word: "Announce", pos: "v", ipa: "/əˈnaʊns/", meaning: "công bố" },
+        { word: "Export", pos: "n", ipa: "/ˈekspɔːrt/", meaning: "xuất khẩu" },
+        { word: "Record", pos: "n", ipa: "/ˈrekərd/", meaning: "kỷ lục" },
+      ],
     },
     {
       type: "review",
