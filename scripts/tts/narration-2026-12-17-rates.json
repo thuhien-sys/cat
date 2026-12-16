@@ -1,0 +1,128 @@
+{
+  "name": "rates-2026-12-17",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "The world is raising interest rates.",
+        "But in Vietnam, banks are cutting them.",
+        "On December sixteenth, A B Bank and A C B lowered their savings rates again."
+      ],
+      "cues": {
+        "s0": [0, "The world"],
+        "s1": [1, "But"],
+        "cut": [1, "cutting"],
+        "s2": [2, "On"]
+      }
+    },
+    {
+      "id": "world",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "Last week, America's central bank raised its key rate to four to four point two five percent.",
+        "Today, Europe's central bank is expected to raise its rate to two point seven five percent.",
+        "And tomorrow, Japan will likely follow, to one point five percent."
+      ],
+      "cues": {
+        "s0": [0, "Last week"],
+        "s1": [1, "Today"],
+        "s2": [2, "And tomorrow"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "So why is Vietnam going the other way?",
+        "In October, the State Bank asked all forty six commercial banks to cut deposit rates by at least half a point.",
+        "Cheaper deposits mean cheaper loans.",
+        "And cheaper loans help businesses grow, as Vietnam aims for double digit growth."
+      ],
+      "cues": {
+        "s0": [0, "So why"],
+        "s1": [1, "In October"],
+        "deposit": [1, "to cut deposit"],
+        "s2": [2, "Cheaper deposits"],
+        "loans": [2, "mean cheaper"],
+        "s3": [3, "And cheaper"],
+        "grow": [3, "help businesses"]
+      }
+    },
+    {
+      "id": "you",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "What does it mean for your savings?",
+        "At the four big state banks, a twelve month term now pays five point four percent a year.",
+        "That's still higher than at the start of the year.",
+        "And if you borrow, new loans are already a little cheaper."
+      ],
+      "cues": {
+        "s0": [0, "What"],
+        "s1": [1, "At the four"],
+        "s2": [2, "That's"],
+        "s3": [3, "And if"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Cut.",
+        "<pause 1.0>",
+        "Vietnam's banks are cutting rates.",
+        "Central bank.",
+        "<pause 1.0>",
+        "Europe's central bank may raise rates today.",
+        "Deposit.",
+        "<pause 1.0>",
+        "Cheaper deposits mean cheaper loans.",
+        "Borrow.",
+        "<pause 1.0>",
+        "If you borrow, loans are a little cheaper.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Cut"],
+        "f1": [2, "Vietnam's"],
+        "c2": [3, "Central"],
+        "f2": [5, "Europe's"],
+        "c3": [6, "Deposit"],
+        "f3": [8, "Cheaper"],
+        "c4": [9, "Borrow"],
+        "f4": [11, "If"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "At five point four percent a year, will you keep saving in the bank?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "At"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

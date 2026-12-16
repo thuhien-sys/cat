@@ -19,6 +19,7 @@ import { vietnamGrowth20261214 } from "./episodes/2026-12-14-vietnam-growth";
 import { wages20261215, wagesHookOptions } from "./episodes/2026-12-15-wages";
 import { fed20261216, fedHookOptions } from "./episodes/2026-12-16-fed";
 import { trade20261216, tradeHookOptions } from "./episodes/2026-12-16-trade";
+import { rates20261217, ratesHookOptions } from "./episodes/2026-12-17-rates";
 import { HookReel, hookReelFrames } from "./NewsBrief/HookReel";
 import { episodeFrames, NewsBrief } from "./NewsBrief/NewsBrief";
 import { Episode } from "./NewsBrief/types";
@@ -46,6 +47,7 @@ const EPISODES: Record<string, Episode> = {
   "EP-2026-12-15-wages": wages20261215,
   "EP-2026-12-16-fed": fed20261216,
   "EP-2026-12-16-trade": trade20261216,
+  "EP-2026-12-17-rates": rates20261217,
 };
 
 // Every hook style for an episode back to back, for choosing its opener.
@@ -53,6 +55,7 @@ const HOOK_OPTIONS = {
   "HOOKS-2026-12-15-wages": { hooks: Object.values(wagesHookOptions), channel: wages20261215.channel },
   "HOOKS-2026-12-16-fed": { hooks: Object.values(fedHookOptions), channel: fed20261216.channel },
   "HOOKS-2026-12-16-trade": { hooks: Object.values(tradeHookOptions), channel: trade20261216.channel },
+  "HOOKS-2026-12-17-rates": { hooks: Object.values(ratesHookOptions), channel: rates20261217.channel },
 };
 
 export const RemotionRoot: React.FC = () => {
