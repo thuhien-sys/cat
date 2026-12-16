@@ -1,4 +1,5 @@
 import type { IconName } from "./Icons";
+import type { FlagCode } from "./Flags";
 
 export type Stat = {
   label: string;
@@ -225,7 +226,13 @@ export type Montage = {
 };
 
 /** One full-screen shot of a hook: a photo or a short muted clip. */
-export type HookShot = { src: string; focus?: string; clipFrom?: number };
+export type HookShot = {
+  src: string;
+  focus?: string;
+  clipFrom?: number;
+  /** "contain" for a cut-out graphic (a transparent PNG) rather than a full-frame photo. */
+  fit?: "cover" | "contain";
+};
 
 type HookBase = {
   seconds: number;
@@ -283,6 +290,31 @@ export type Hook =
       statement: string;
       english?: string;
       labels?: { question: string; yes: string; no: string };
+    })
+  /**
+   * A press moment such as a handshake: camera flashes and a murmuring crowd over the first
+   * shot, then at `at` a big flash, the shot freezes and the headline stamps in between two
+   * flags; an optional figure counts up under it.
+   */
+  | (HookBase & {
+      style: "moment";
+      at: number;
+      headline: string;
+      english?: string;
+      flags?: [FlagCode, FlagCode];
+      figure?: { kicker: string; value: HookFigure; note?: string; at: number };
+      /**
+       * For a cut-out graphic (`fit: "contain"`): a photo shown blurred behind it, and, to make
+       * the two sides reach for each other, where the left and right parts end, as fractions of
+       * the graphic's width at its top and bottom edges. Before the moment only those parts
+       * show, sliding in from the sides; the whole graphic appears with the flash.
+       */
+      backdrop?: string;
+      /** A small red tag under the channel name from the first frame, e.g. "MIAMI · 14/12/2026". */
+      dateline?: string;
+      /** A line in the headline's place until the moment, e.g. a question the headline answers. */
+      teaser?: string;
+      approach?: { left: [number, number]; right: [number, number] };
     })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);

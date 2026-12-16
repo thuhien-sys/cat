@@ -20,10 +20,12 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 | `versus` | Trước / Sau | So sánh hai mốc: lương, giá, lãi suất |
 | `truefalse` | Đúng hay sai | Một nhận định dễ đoán sai. Đáp án nằm trong bản tin |
 | `collage` | Ghép ảnh | Kiểu cũ: ảnh bật quanh con số |
+| `moment` | Khoảnh khắc | Một sự kiện: đèn flash, tiếng ồn họp báo, đến khoảnh khắc (cái bắt tay) thì tiêu đề đóng dấu. Dùng ảnh hoặc clip hợp pháp, hoặc một hình vẽ tượng trưng (`fit: "contain"`) |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.
 - Ghi lại kiểu đã dùng ở đầu file tập để lần sau đổi kiểu khác.
+- Không dựng giả cảnh thật của người thật. Phim, ảnh của hãng tin (AP, Reuters, TTXVN, VTV…) có bản quyền: ghi nguồn cũng không được dùng. Ảnh, phim do Nhà Trắng hay chính phủ Mỹ tự quay là tài liệu công cộng, dùng được cho tin tức.
 
 ## Giọng đọc
 

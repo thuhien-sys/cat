@@ -11,6 +11,11 @@ const M = {
   portAerial: P("port-aerial"),
   containers: P("containers"),
   containerYard: P("container-yard"),
+  /**
+   * A CC0 handshake drawing with the sleeves recoloured as the two flags: a symbol, standing in
+   * for the leaders' handshake, which no free footage shows.
+   */
+  handshake: "photos/trade-2026-12-16/handshake-flags.png",
   /** The channel's own photos, from the Dec 15 episode. */
   garmentWorkers: "photos/wages-2026-12-15/garment-workers.jpg",
   factoryGate: "photos/wages-2026-12-15/factory-gate.jpg",
@@ -20,12 +25,30 @@ const HOOK_SHOTS = [M.garmentWorkers, M.portAerial, M.containers, M.miamiPort, M
   (src) => ({ src }),
 );
 
+/** How long the opening "moment" lasts; the voice comes in on the handshake, 1.25 s in. */
+const MOMENT_SECONDS = 4.2;
+
 /**
- * Three ways to open, none of them used in the last two episodes (flashcuts on Dec 15,
- * true/false this morning). The narration's first line, "One hundred seventy nine billion
- * dollars", fits `counter`.
+ * Ways to open, none of them used in the last two episodes (flashcuts on Dec 15, true/false
+ * this morning). The episode uses `moment`, the viewer's idea: camera flashes and a crowd, then
+ * on the handshake the headline and the figure. The narration names the deal on the handshake
+ * and says "one hundred seventy nine billion dollars" just after the figure lands.
  */
 export const tradeHookOptions = {
+  moment: {
+    style: "moment",
+    seconds: MOMENT_SECONDS,
+    at: 1.2,
+    shots: [{ src: M.handshake, fit: "contain" }],
+    backdrop: M.miamiPort,
+    dateline: "MIAMI · 14/12/2026",
+    teaser: "Điều gì vừa xảy ra ở **Miami?**",
+    // Where each sleeve's cuff ends, at the drawing's top and bottom edges.
+    approach: { left: [0.363, 0.183], right: [0.584, 0.801] },
+    headline: "Việt – Mỹ **chốt đàm phán** thương mại",
+    english: "Vietnam and the US close a trade deal",
+    figure: { kicker: "Hàng Việt sang Mỹ · 11 tháng", value: { value: 179, suffix: " tỷ USD" }, at: 2.4 },
+  },
   counter: {
     style: "counter",
     seconds: 3.0,
@@ -89,19 +112,19 @@ export const trade20261216: Episode = {
       type: "story",
       seconds: T.intro.seconds,
       voice: T.intro.voice,
-      hook: tradeHookOptions.counter,
+      hook: tradeHookOptions.moment,
       chapter: "THE NUMBER",
       shots: [shot(M.garmentWorkers, 0, { focus: "45% 50%" }), shot(M.portAerial, T.intro.cues.s2, { zoom: "out" })],
       lines: [
-        { en: "**$179 billion.**", vi: "179 tỷ USD.", at: 0 },
+        {
+          en: "Vietnam and America have just closed a **trade deal**.",
+          vi: "Việt Nam và Mỹ vừa chốt một **thỏa thuận thương mại**.",
+          at: T.intro.cues.s0,
+        },
+        { en: "**$179 billion.**", vi: "179 tỷ USD.", at: T.intro.cues.s1 },
         {
           en: "That's how much Vietnam sold to America in just 11 months.",
           vi: "Đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
-          at: T.intro.cues.s1,
-        },
-        {
-          en: "And now, the two countries have closed a **trade deal**.",
-          vi: "Và giờ, hai nước đã chốt một **thỏa thuận thương mại**.",
           at: T.intro.cues.s2,
         },
       ],
@@ -113,11 +136,11 @@ export const trade20261216: Episode = {
           to: "HOA KỲ",
           label: "179 tỷ USD",
           note: "hàng Việt bán sang Mỹ · 11 tháng 2026",
-          badge: { text: "CHỐT ĐÀM PHÁN", at: T.intro.cues.deal },
         },
       ],
       vocab: [
-        { word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại", at: T.intro.cues.deal },
+        // Shown once the hook has gone.
+        { word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại", at: MOMENT_SECONDS },
       ],
     },
     {

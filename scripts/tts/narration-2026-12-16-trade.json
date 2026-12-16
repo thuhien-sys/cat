@@ -3,29 +3,29 @@
   "scenes": [
     {
       "id": "intro",
-      "lead": 0.15,
+      "lead": 1.25,
       "tail": 0.6,
       "sentences": [
+        "Vietnam and America have just closed a trade deal.",
         "One hundred seventy nine billion dollars.",
-        "That's how much Vietnam sold to America in just eleven months.",
-        "And now, the two countries have closed a trade deal."
+        "That's how much Vietnam sold to America in just eleven months."
       ],
       "cues": {
         "s0": [
           0,
-          "One"
+          "Vietnam"
+        ],
+        "deal": [
+          0,
+          "a trade deal"
         ],
         "s1": [
           1,
-          "That's"
+          "One"
         ],
         "s2": [
           2,
-          "And now"
-        ],
-        "deal": [
-          2,
-          "a trade deal"
+          "That's"
         ]
       }
     },

@@ -13,6 +13,7 @@ import {
 } from "remotion";
 import { FONT_BODY, FONT_DISPLAY } from "../fonts";
 import { COLORS, SAFE, VIDEO } from "../theme";
+import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
 import { Hook, HookFigure, HookShot } from "./types";
@@ -48,8 +49,8 @@ const outline = (width: number, blur = 0.5) => {
   return shadows.join(", ");
 };
 
-const Sfx: React.FC<{ at: number; name: string; volume?: number }> = ({ at, name, volume = 0.4 }) => (
-  <Sequence from={at} durationInFrames={sec(1.6)}>
+const Sfx: React.FC<{ at: number; name: string; volume?: number; seconds?: number }> = ({ at, name, volume = 0.4, seconds = 1.6 }) => (
+  <Sequence from={at} durationInFrames={sec(seconds)}>
     <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
   </Sequence>
 );
@@ -715,6 +716,225 @@ const TrueFalse: React.FC<{ hook: Extract<Hook, { style: "truefalse" }>; total: 
   );
 };
 
+/** Where a cut-out graphic sits in the moment hook: under the channel name, above the headline. */
+const BOX = { top: 250, height: 640 };
+const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" };
+
+/**
+ * A press moment: the shot creeps closer while camera flashes go off round the room and the
+ * crowd murmurs; at `at` one big flash, the shot freezes with a jolt and the headline stamps in
+ * between the two flags. A figure, if any, then counts up under it.
+ */
+const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }) => {
+  const frame = useCurrentFrame();
+  const at = sec(hook.at);
+  const shot = hook.shots[0];
+  const landed = frame >= at;
+  // Camera flashes from the crowd before the moment, a little uneven like real ones.
+  const flashes = Array.from({ length: 7 }, (_, k) => Math.round(((k + 0.3 + rand(k + 40) * 0.5) * at) / 7.4));
+  const last = [...flashes].reverse().find((f) => f <= frame);
+  const pop = last !== undefined && !landed ? interpolate(frame - last, [0, 3], [0.55, 0], clamp) : 0;
+  const bloom = last !== undefined ? flashes.indexOf(last) : 0;
+  const big = landed ? interpolate(frame - at, [0, 10], [1, 0], clamp) : 0;
+  const jolt = spring({ frame: frame - at, fps, config: { damping: 12, stiffness: 260, mass: 0.5 } });
+  const creep = Math.min(frame, at) / Math.max(1, at);
+  const contain = shot.fit === "contain";
+  const approach = hook.approach;
+  const gap = interpolate(frame, [0, at], [250, 0], { ...clamp, easing: Easing.in(Easing.quad) });
+  const scale = contain ? 0.92 + 0.04 * creep + (landed ? 0.05 * jolt : 0) : 1.22 - 0.1 * creep + (landed ? 0.06 * jolt : 0);
+  const kick = kickAfter(frame - at, 9);
+  const drift = landed ? 0 : Math.sin(frame / 9) * 6;
+  const flagIn = spring({ frame: frame - at, fps, config: { damping: 13, stiffness: 220 } });
+  const fig = hook.figure;
+  const figAt = fig ? sec(fig.at) : 0;
+  const count = fig ? interpolate(frame, [figAt, figAt + 16], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
+  const figLanded = fig !== undefined && frame >= figAt + 16;
+  const figPop = spring({ frame: frame - figAt - 16, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const figIn = interpolate(frame, [figAt, figAt + 5], [0, 1], clamp);
+  return (
+    <>
+      <AbsoluteFill style={{ overflow: "hidden", background: COLORS.navyDeep }}>
+        {contain ? (
+          <>
+            {hook.backdrop ? (
+              <Media
+                src={hook.backdrop}
+                start={0}
+                style={{
+                  position: "absolute",
+                  inset: -60,
+                  width: VIDEO.width + 120,
+                  height: VIDEO.height + 120,
+                  objectFit: "cover",
+                  filter: "blur(16px) brightness(0.42) saturate(0.8)",
+                  transform: `scale(${1.08 + 0.04 * creep})`,
+                }}
+              />
+            ) : null}
+            <AbsoluteFill
+              style={{
+                background: `radial-gradient(ellipse at 50% ${BOX.top + BOX.height / 2}px, rgba(255,214,102,${landed ? 0.28 : 0.12}) 0%, rgba(8,22,39,0) 55%)`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                left: 70,
+                right: 70,
+                top: BOX.top,
+                height: BOX.height,
+                transform: `translate(${(rand(3) * 2 - 1) * 26 * kick}px, ${(rand(4) * 2 - 1) * 26 * kick}px) scale(${scale})`,
+                filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.55))",
+              }}
+            >
+              {approach && !landed ? (
+                <>
+                  {/* The two sides reach for each other, faster and faster, and meet on the flash. */}
+                  <Media src={shot.src} start={0} style={{ ...fill, clipPath: `polygon(0% 0%, ${approach.left[0] * 100}% 0%, ${approach.left[1] * 100}% 100%, 0% 100%)`, transform: `translateX(${-gap}px)` }} />
+                  <Media src={shot.src} start={0} style={{ ...fill, clipPath: `polygon(${approach.right[0] * 100}% 0%, 100% 0%, 100% 100%, ${approach.right[1] * 100}% 100%)`, transform: `translateX(${gap}px)` }} />
+                </>
+              ) : (
+                <Media src={shot.src} start={0} clipFrom={shot.clipFrom} style={fill} />
+              )}
+            </div>
+          </>
+        ) : (
+          <div
+            style={{
+              position: "absolute",
+              inset: -40,
+              transform: `translate(${drift + (rand(3) * 2 - 1) * 26 * kick}px, ${(rand(4) * 2 - 1) * 26 * kick}px) scale(${scale})`,
+            }}
+          >
+            <Media
+              src={shot.src}
+              start={0}
+              clipFrom={shot.clipFrom}
+              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: shot.focus ?? "50% 50%" }}
+            />
+          </div>
+        )}
+        <AbsoluteFill
+          style={{
+            background: contain
+              ? "transparent"
+              : landed
+              ? `linear-gradient(180deg, rgba(8,22,39,0.35) 0%, rgba(8,22,39,${0.62 * Math.min(1, (frame - at) / 6)}) 45%, rgba(8,22,39,0.7) 100%)`
+              : "rgba(8,22,39,0.12)",
+          }}
+        />
+        {/* A flashgun going off somewhere in the crowd, then the whole frame catching it. */}
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at ${15 + rand(bloom + 9) * 70}% ${55 + rand(bloom + 19) * 35}%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 38%)`,
+            opacity: pop * 1.6,
+          }}
+        />
+        <AbsoluteFill style={{ background: COLORS.white, opacity: Math.max(pop * 0.6, big) }} />
+      </AbsoluteFill>
+      {hook.dateline ? (
+        <div style={{ position: "absolute", top: SAFE.top + 62, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "8px 22px",
+              background: COLORS.red,
+              color: COLORS.white,
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: 34,
+              letterSpacing: 2,
+              boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+            }}
+          >
+            <div style={{ width: 14, height: 14, borderRadius: 7, background: COLORS.white }} />
+            {hook.dateline}
+          </div>
+        </div>
+      ) : null}
+      <AbsoluteFill
+        style={{
+          transform: `translate(${(rand(7) * 2 - 1) * 20 * kick}px, ${(rand(8) * 2 - 1) * 20 * kick}px)`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: contain ? "flex-start" : "center",
+          padding: `0 ${SAFE.left - 30}px`,
+          paddingTop: contain ? BOX.top + BOX.height + 10 : 120,
+        }}
+      >
+        {hook.flags ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 34, opacity: landed ? 1 : 0 }}>
+            <div style={{ transform: `translateX(${(1 - flagIn) * -260}px)` }}>
+              <FlagDisc country={hook.flags[0]} size={130} />
+            </div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 64, color: COLORS.gold, textShadow: outline(3), opacity: flagIn }}>
+              ×
+            </div>
+            <div style={{ transform: `translateX(${(1 - flagIn) * 260}px)` }}>
+              <FlagDisc country={hook.flags[1]} size={130} />
+            </div>
+          </div>
+        ) : null}
+        {hook.teaser && !landed ? (
+          // Until the moment, a question in the headline's place; the headline answers it.
+          <div style={{ position: "absolute", left: SAFE.left - 30, right: VIDEO.width - SAFE.right + 30, top: contain ? BOX.top + BOX.height + 10 : 760 }}>
+            <Caption text={hook.teaser} size={84} />
+          </div>
+        ) : null}
+        <Caption text={hook.headline} size={hook.headline.length > 34 ? 88 : 100} start={at + 2} style={{ marginTop: hook.flags ? 34 : 0 }} />
+        <English text={hook.english} at={at + 10} />
+        {fig ? (
+          <div style={{ marginTop: contain ? 40 : 56, display: "flex", flexDirection: "column", alignItems: "center", opacity: figIn }}>
+            <Kicker text={fig.kicker} style={{ fontSize: 38 }} />
+            <BigFigure
+              text={formatFigure(fig.value, fig.value.value * count)}
+              size={176}
+              style={{ marginTop: 18, transform: `scale(${figLanded ? interpolate(figPop, [0, 1], [1.25, 1]) : 1})` }}
+            />
+            {fig.note ? (
+              <div
+                style={{
+                  marginTop: 8,
+                  fontFamily: FONT_BODY,
+                  fontWeight: 800,
+                  fontSize: 40,
+                  color: COLORS.white,
+                  textShadow: outline(3),
+                  opacity: interpolate(frame, [figAt + 16, figAt + 24], [0, 1], clamp),
+                }}
+              >
+                {fig.note}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </AbsoluteFill>
+      {/* The room is loud until the moment, then drops under the voice that comes in with it. */}
+      <Sequence from={0} durationInFrames={sec(hook.seconds)}>
+        <Audio
+          src={staticFile("sfx/press-crowd.wav")}
+          volume={(f) => interpolate(f, [at, at + 10], [0.5, 0.12], clamp)}
+        />
+      </Sequence>
+      {flashes.map((f, i) => (
+        <Sfx key={i} at={f} name="snap" volume={0.16 + rand(i + 60) * 0.16} />
+      ))}
+      <Sfx at={at} name="boom" volume={0.6} />
+      {fig ? (
+        <>
+          {[0, 4, 8, 12].map((d) => (
+            <Sfx key={d} at={figAt + d} name="tick" volume={0.16} />
+          ))}
+          <Sfx at={figAt + 16} name="chime" volume={0.3} />
+        </>
+      ) : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({ hook, channel }) => {
   const frame = useCurrentFrame();
@@ -733,6 +953,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({ hook, chan
         return <Versus hook={hook} total={total} />;
       case "truefalse":
         return <TrueFalse hook={hook} total={total} />;
+      case "moment":
+        return <Moment hook={hook} />;
     }
   })();
   return (

@@ -27,7 +27,7 @@ const HOOK_SHOTS: Shot[] = [
 ];
 
 /** Six ways to open the same story, one per style, for choosing an opener; the episode uses `flashcuts`. */
-export const wagesHookOptions: Record<Hook["style"], Hook> = {
+export const wagesHookOptions = {
   counter: {
     style: "counter",
     seconds: 3.0,
@@ -89,7 +89,7 @@ export const wagesHookOptions: Record<Hook["style"], Hook> = {
       { src: M.lanterns.src, label: "MUA SẮM" },
     ],
   },
-};
+} satisfies Partial<Record<Hook["style"], Hook>>;
 
 /**
  * Tết bonuses and the minimum wage rise, 15 December 2026. Opens with the `flashcuts` hook
