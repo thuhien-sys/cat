@@ -1,4 +1,4 @@
-import { Episode, Hook, StoryShot } from "../NewsBrief/types";
+import { Episode, Hook } from "../NewsBrief/types";
 import { TIMING as T } from "./2026-12-16-trade.timing";
 
 /**
@@ -85,11 +85,9 @@ export const tradeHookOptions = {
   },
 } satisfies Record<string, Hook>;
 
-const shot = (src: string, at: number, extra: Partial<StoryShot> = {}): StoryShot => ({ src, at, ...extra });
-
 /**
- * Vietnam and the US close their trade talks, 16 December 2026: the first episode in the
- * full-screen "story" edit (src/NewsBrief/Story.tsx) instead of the news screen.
+ * Vietnam and the US close their trade talks, 16 December 2026, in the classic news form (as
+ * the Fed episode), opened by the handshake "moment" hook.
  * Facts: joint statement signed in Miami on December 14 (US time) at the G20, ending talks on
  * the Agreement on Reciprocal, Fair and Balanced Trade; not yet signed or in force. Per USTR
  * and the White House, Vietnam cuts tariffs to 0% on all US industrial goods and most farm
@@ -100,182 +98,134 @@ const shot = (src: string, at: number, extra: Partial<StoryShot> = {}): StorySho
  */
 export const trade20261216: Episode = {
   channel: "THE ECONOMIC ENGLISH BRIEF",
-  source: "Trade",
+  source: "Trade & economy",
   date: "December 16, 2026",
   // Kokoro af_heart at 1.2x.
   audio: "audio/trade-2026-12-16-voice.wav",
   music: "audio/trade-2026-12-16-music.wav",
   musicVolume: 0.1,
-  tickers: [],
+  tickers: [
+    "Vietnam and the US sign a joint statement ending talks on a reciprocal trade agreement",
+    "Vietnam's exports to the US: $179 billion in January–November, up 29%",
+    "Vietnam's total exports: $564.7 billion in 11 months, up 31%",
+    "Vietnam–US two-way trade passes $200 billion for the first time",
+    "US tariff rate on Vietnamese goods: not announced yet",
+  ],
   scenes: [
     {
-      type: "story",
+      type: "news",
       seconds: T.intro.seconds,
       voice: T.intro.voice,
+      opener: "none",
       hook: tradeHookOptions.moment,
-      chapter: "THE NUMBER",
-      layout: "panel",
-      shots: [shot(M.garmentWorkers, 0, { focus: "45% 50%" }), shot(M.portAerial, T.intro.cues.s2, { zoom: "out" })],
-      lines: [
-        {
-          en: "Vietnam and America have just closed a **trade deal**.",
-          vi: "Việt Nam và Mỹ vừa chốt một **thỏa thuận thương mại**.",
-          at: T.intro.cues.s0,
-        },
-        {
-          en: "$179 billion. That's how much Vietnam sold to America in just 11 months.",
-          vi: "179 tỷ USD: đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
-          at: T.intro.cues.s1,
-        },
-      ],
-      stickers: [
-        {
-          type: "route",
-          at: T.intro.cues.s1,
-          from: "VIỆT NAM",
-          to: "HOA KỲ",
-          label: "179 tỷ USD",
-          note: "hàng Việt bán sang Mỹ · 11 tháng 2026",
-        },
-      ],
-      vocab: [
-        // Shown once the hook has gone.
-        { word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại", at: MOMENT_SECONDS },
-      ],
+      category: "TRADE",
+      location: "TRADE DEAL",
+      headline: "Vietnam and the US close their trade talks",
+      visual: {
+        type: "title",
+        kicker: "VIETNAM'S SALES TO THE US",
+        title: "$179 BILLION",
+        subtitle: "January–November 2026 · up 29%",
+        direction: "up",
+      },
+      photos: [{ src: M.portAerial, credit: "", mode: "backdrop", dim: 0.55, zoom: "out" }],
+      english:
+        "Vietnam and America have just closed a **trade deal**. $179 billion: that's how much Vietnam sold to America in just 11 months.",
+      vietnamese:
+        "Việt Nam và Mỹ vừa chốt một **thỏa thuận thương mại**. 179 tỷ USD: đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
+      vocab: [{ word: "Trade deal", pos: "n", ipa: "/ˈtreɪd diːl/", meaning: "thỏa thuận thương mại" }],
     },
     {
-      type: "story",
+      type: "news",
       seconds: T.deal.seconds,
       voice: T.deal.voice,
-      chapter: "THE DEAL",
-      layout: "panel",
-      shots: [shot(M.miamiPort, 0, { pan: 60 }), shot(M.containerYard, T.deal.cues.s2, { zoom: "out" })],
-      lines: [
-        {
-          en: "On December 14, in Miami, their leaders signed a joint statement.",
-          vi: "Ngày 14/12 tại Miami (Mỹ), lãnh đạo hai nước ký Tuyên bố chung.",
-          at: T.deal.cues.s0,
-        },
-        {
-          en: "It ends the **negotiation** of a new trade agreement.",
-          vi: "Văn kiện này kết thúc **đàm phán** một hiệp định thương mại mới.",
-          at: T.deal.cues.s1,
-        },
-        {
-          en: "But it is not final yet. Both sides must still sign the agreement officially.",
-          vi: "Nhưng đây chưa phải bản cuối cùng. Hai bên vẫn phải ký chính thức hiệp định.",
-          at: T.deal.cues.s2,
-        },
+      category: "TRADE",
+      location: "THE DEAL",
+      headline: "A joint statement, signed in Miami",
+      visual: {
+        type: "flow",
+        kicker: "THE PROCESS",
+        title: "NOT FINAL YET",
+        nodes: [
+          { label: "Joint statement", note: "Dec 14 · Miami", icon: "fileText", at: T.deal.cues.s0 + 0.6 },
+          { label: "Talks concluded", note: "Negotiation ends", icon: "handshake", at: T.deal.cues.neg },
+          { label: "Official signing", note: "Not yet", icon: "flag", at: T.deal.cues.s3 },
+        ],
+        arrows: ["ends talks", "next step"],
+      },
+      photos: [
+        { src: M.miamiPort, credit: "", until: T.deal.cues.s1, pan: 60 },
+        { src: M.containerYard, credit: "", mode: "backdrop", at: T.deal.cues.s1, dim: 0.75, zoom: "out" },
       ],
-      stickers: [
-        {
-          type: "document",
-          at: T.deal.cues.s0,
-          kicker: "TUYÊN BỐ CHUNG",
-          title: "JOINT STATEMENT",
-          meta: "14/12/2026 · Miami, Mỹ · bên lề G20",
-          stamp: { text: "KẾT THÚC ĐÀM PHÁN", at: T.deal.cues.neg },
-          note: { text: "Chưa ký chính thức", at: T.deal.cues.s2 },
-        },
-      ],
-      vocab: [
-        { word: "Negotiation", pos: "n", ipa: "/nɪˌɡoʊʃiˈeɪʃən/", meaning: "cuộc đàm phán", at: T.deal.cues.neg },
-      ],
+      english:
+        "On December 14, in Miami, their leaders signed a joint statement. It ends the **negotiation** of a new trade agreement. But it is not final yet. Both sides must still sign the agreement officially.",
+      vietnamese:
+        "Ngày 14/12 tại Miami (Mỹ), lãnh đạo hai nước ký Tuyên bố chung. Văn kiện này kết thúc **đàm phán** một hiệp định thương mại mới. Nhưng đây chưa phải bản cuối cùng: hai bên vẫn phải ký chính thức hiệp định.",
+      vocab: [{ word: "Negotiation", pos: "n", ipa: "/nɪˌɡoʊʃiˈeɪʃən/", meaning: "cuộc đàm phán" }],
     },
     {
-      type: "story",
+      type: "news",
       seconds: T.offer.seconds,
       voice: T.offer.voice,
-      chapter: "VIETNAM'S OFFER",
-      layout: "panel",
-      shots: [shot(M.containers, 0, { pan: -60 }), shot(M.portAerial, T.offer.cues.s3, { zoom: "in" })],
-      lines: [
-        { en: "What does Vietnam offer?", vi: "Việt Nam cam kết những gì?", at: T.offer.cues.s0 },
-        {
-          en: "It will cut **tariffs** to zero on all American industrial goods and most farm products.",
-          vi: "Đưa **thuế** về 0% với mọi hàng công nghiệp và phần lớn nông sản Mỹ.",
-          at: T.offer.cues.s1,
-        },
-        {
-          en: "It will also accept cars built to American standards.",
-          vi: "Công nhận ô tô sản xuất theo tiêu chuẩn Mỹ.",
-          at: T.offer.cues.s2,
-        },
-        {
-          en: "And companies signed deals worth about $140 billion, mostly for Boeing planes.",
-          vi: "Doanh nghiệp hai nước ký hợp đồng khoảng 140 tỷ USD, phần lớn là máy bay Boeing.",
-          at: T.offer.cues.s3,
-        },
+      category: "TRADE",
+      location: "VIETNAM'S OFFER",
+      headline: "Zero tariffs on US industrial goods",
+      visual: {
+        type: "points",
+        label: "VIETNAM WILL",
+        points: [
+          "Cut tariffs to 0% on all US industrial goods",
+          "...and on most US farm products",
+          "Accept cars built to US standards",
+          "Deals of about $140 billion, mostly Boeing planes",
+        ],
+        icons: ["factory", "wheat", "car", "plane"],
+        pointsAt: [T.offer.cues.tariff, T.offer.cues.farm, T.offer.cues.s2, T.offer.cues.s3],
+      },
+      photos: [
+        { src: M.containers, credit: "", until: T.offer.cues.tariff, pan: -50 },
+        { src: M.containers, credit: "", mode: "backdrop", at: T.offer.cues.tariff, dim: 0.78, zoom: "out" },
       ],
-      stickers: [
-        {
-          type: "checklist",
-          at: T.offer.cues.s0,
-          kicker: "VIỆT NAM CAM KẾT",
-          items: [
-            { text: "Thuế **0%** với mọi hàng công nghiệp Mỹ", icon: "factory", at: T.offer.cues.tariff },
-            { text: "và phần lớn nông sản Mỹ", icon: "wheat", at: T.offer.cues.farm },
-            { text: "Công nhận ô tô đạt **chuẩn Mỹ**", icon: "car", at: T.offer.cues.s2 },
-            { text: "Hợp đồng **~140 tỷ USD**, phần lớn là máy bay Boeing", icon: "plane", at: T.offer.cues.s3 },
-          ],
-        },
-      ],
-      vocab: [{ word: "Tariff", pos: "n", ipa: "/ˈtærɪf/", meaning: "thuế quan", at: T.offer.cues.tariff }],
+      english:
+        "What does Vietnam offer? It will cut **tariffs** to zero on all American industrial goods and most farm products. It will also accept cars built to American standards. And companies signed deals worth about $140 billion, mostly for Boeing planes.",
+      vietnamese:
+        "Việt Nam cam kết những gì? Đưa **thuế** về 0% với mọi hàng công nghiệp và phần lớn nông sản Mỹ. Công nhận ô tô sản xuất theo tiêu chuẩn Mỹ. Doanh nghiệp hai nước ký hợp đồng khoảng 140 tỷ USD, phần lớn là máy bay Boeing.",
+      vocab: [{ word: "Tariff", pos: "n", ipa: "/ˈtærɪf/", meaning: "thuế quan" }],
     },
     {
-      type: "story",
+      type: "news",
       seconds: T.open.seconds,
       voice: T.open.voice,
-      chapter: "WHAT'S NEXT",
-      layout: "panel",
-      shots: [
-        shot(M.factoryGate, 0, { pan: 50 }),
-        shot(M.garmentWorkers, T.open.cues.s2, { zoom: "out" }),
-        shot(M.portAerial, T.open.cues.s3, { pan: -60 }),
+      category: "TRADE",
+      location: "WHAT'S NEXT",
+      headline: "The US tariff rate: not announced yet",
+      visual: {
+        type: "board",
+        kicker: "TRADE WATCH",
+        title: "VIETNAM AND THE US",
+        rows: [
+          { label: "US tariff on Vietnamese goods", icon: "percent", value: "?", note: "Not announced yet", at: T.open.cues.s1 },
+          { label: "US share of Vietnam's exports", icon: "ship", value: "31.7%", note: "The biggest market", at: T.open.cues.export },
+          {
+            label: "Vietnam's exports, Jan–Nov",
+            icon: "trendingUp",
+            value: "$564.7bn",
+            change: "+31%",
+            direction: "up",
+            note: "Heading for $600bn",
+            at: T.open.cues.s3,
+          },
+        ],
+      },
+      photos: [
+        { src: M.factoryGate, credit: "", until: T.open.cues.s1, pan: 40 },
+        { src: M.portAerial, credit: "", mode: "backdrop", at: T.open.cues.s1, dim: 0.8, zoom: "in" },
       ],
-      lines: [
-        { en: "What about American tariffs on Vietnamese goods?", vi: "Còn thuế Mỹ áp lên hàng Việt Nam thì sao?", at: T.open.cues.s0 },
-        { en: "That rate has not been announced yet.", vi: "Mức thuế này chưa được công bố.", at: T.open.cues.s1 },
-        {
-          en: "It matters, because America is Vietnam's biggest **export** market.",
-          vi: "Điều này quan trọng, vì Mỹ là thị trường **xuất khẩu** lớn nhất của Việt Nam.",
-          at: T.open.cues.s2,
-        },
-        {
-          en: "And this year, Vietnam's exports are heading for a record of $600 billion.",
-          vi: "Năm nay, xuất khẩu của Việt Nam đang hướng tới kỷ lục 600 tỷ USD.",
-          at: T.open.cues.s3,
-        },
-      ],
-      stickers: [
-        {
-          type: "unknown",
-          at: T.open.cues.s0,
-          kicker: "THUẾ MỸ ÁP LÊN HÀNG VIỆT",
-          value: "?%",
-          badge: { text: "CHƯA CÔNG BỐ", at: T.open.cues.s1 },
-        },
-        {
-          type: "figure",
-          at: T.open.cues.s2,
-          kicker: "MỸ: THỊ TRƯỜNG XUẤT KHẨU SỐ 1",
-          value: 31.7,
-          decimals: 1,
-          suffix: "%",
-          note: "xuất khẩu của Việt Nam đi Mỹ · 179 tỷ USD trong 11 tháng",
-        },
-        {
-          type: "goal",
-          at: T.open.cues.s3,
-          kicker: "XUẤT KHẨU CẢ NƯỚC 2026",
-          current: 564.7,
-          goal: 600,
-          unit: "tỷ USD",
-          currentLabel: "sau 11 tháng",
-          goalLabel: "600 tỷ · KỶ LỤC?",
-        },
-      ],
-      vocab: [{ word: "Export", pos: "n", ipa: "/ˈekspɔːrt/", meaning: "xuất khẩu", at: T.open.cues.export }],
+      english:
+        "What about American tariffs on Vietnamese goods? That rate has not been announced yet. It matters, because America is Vietnam's biggest **export** market. And this year, Vietnam's exports are heading for a record of $600 billion.",
+      vietnamese:
+        "Còn thuế Mỹ áp lên hàng Việt Nam thì sao? Mức thuế này chưa được công bố. Điều này quan trọng, vì Mỹ là thị trường **xuất khẩu** lớn nhất của Việt Nam. Năm nay, xuất khẩu của Việt Nam đang hướng tới kỷ lục 600 tỷ USD.",
+      vocab: [{ word: "Export", pos: "n", ipa: "/ˈekspɔːrt/", meaning: "xuất khẩu" }],
     },
     {
       type: "review",
@@ -328,21 +278,16 @@ export const trade20261216: Episode = {
       cta: { text: "Lưu video để ôn lại", at: T.review.cues.cta },
     },
     {
-      type: "story",
+      type: "card",
       seconds: T.card.seconds,
       voice: T.card.voice,
-      chapter: "YOUR VIEW",
-      shots: [shot(M.portAerial, 0, { zoom: "out" })],
-      lines: [],
-      stickers: [
-        {
-          type: "question",
-          at: T.card.cues.question - 0.2,
-          kicker: "BẠN NGHĨ SAO?",
-          english: "Which Vietnamese **industry** will gain the most from this deal?",
-          text: "Ngành nào của Việt Nam hưởng lợi nhiều nhất từ thỏa thuận này?",
-        },
-      ],
+      category: "TRADE",
+      location: "YOUR VIEW",
+      headline: "Who gains the most?",
+      visual: { type: "title", kicker: "YOUR VIEW", title: "WHO GAINS MOST?", subtitle: "Tell us in the comments" },
+      art: { icon: "question", satellites: ["factory", "cpu", "wheat"] },
+      photos: [{ src: M.portAerial, credit: "", mode: "backdrop", dim: 0.62, zoom: "out" }],
+      lines: [{ text: "Which Vietnamese **industry** will gain the most from this deal?", size: "md", at: T.card.cues.question }],
     },
     {
       type: "brand",
