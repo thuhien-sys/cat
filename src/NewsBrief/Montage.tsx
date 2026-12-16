@@ -224,7 +224,7 @@ export const HookMontage: React.FC<{ montage: Montage; channel: string; duration
                 fontFamily: FONT_DISPLAY,
                 fontWeight: 900,
                 // Longer headlines such as "1,8 TỶ" stay on one line.
-                fontSize: montage.title.length > 5 ? 200 : 270,
+                fontSize: montage.title.length > 8 ? Math.floor(1300 / montage.title.length) : montage.title.length > 5 ? 200 : 270,
                 lineHeight: 1.05,
                 whiteSpace: "nowrap",
                 color: COLORS.gold,

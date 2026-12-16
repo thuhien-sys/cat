@@ -459,11 +459,111 @@ export type QuizScene = Omit<SceneBase, "visual"> & {
 /** Scenes drawn as a news screen above a text panel. */
 export type ScreenScene = NewsScene | VerbListScene | PatternScene | CardScene | QuizScene;
 
-export type Scene = ScreenScene | BrandScene | ReviewScene;
+/** One full-bleed shot of a story scene: a photo or a muted clip, from `at` seconds into the scene. */
+export type StoryShot = {
+  src: string;
+  at: number;
+  focus?: string;
+  zoom?: "in" | "out";
+  /** Horizontal drift in pixels across the shot. */
+  pan?: number;
+  clipFrom?: number;
+};
+
+/**
+ * One caption, normally one sentence of the narration, from `at` seconds into the scene until
+ * the next caption (or the scene) ends. `en` marks vocabulary with **double asterisks**.
+ */
+export type StoryLine = { en: string; vi: string; at: number };
+
+/** A graphic in the middle of a story scene, from `at` until `until` (or the scene's end). */
+export type StorySticker = { at: number; until?: number } & (
+  | {
+      /** A big figure that counts up, e.g. 31.7 with suffix "%". */
+      type: "figure";
+      kicker: string;
+      prefix?: string;
+      value: number;
+      decimals?: number;
+      suffix?: string;
+      unit?: string;
+      note?: string;
+    }
+  | {
+      /** Goods flowing from one country to another, with a badge that lands on the route. */
+      type: "route";
+      from: string;
+      to: string;
+      label: string;
+      note?: string;
+      badge?: { text: string; at: number };
+    }
+  | {
+      /** A signed document: a stamp lands on it at `stamp.at`, then an optional note. */
+      type: "document";
+      kicker: string;
+      title: string;
+      meta: string;
+      stamp: { text: string; at: number };
+      note?: { text: string; at: number };
+    }
+  | {
+      /** A list that ticks itself off as each item is read out. */
+      type: "checklist";
+      kicker: string;
+      items: { text: string; icon: IconName; at: number }[];
+    }
+  | {
+      /** An unknown figure, e.g. "?%", with a badge saying why. */
+      type: "unknown";
+      kicker: string;
+      value: string;
+      badge: { text: string; at: number };
+    }
+  | {
+      /** Progress towards a goal: the bar fills to `current` out of `goal`. */
+      type: "goal";
+      kicker: string;
+      current: number;
+      goal: number;
+      unit: string;
+      currentLabel: string;
+      goalLabel: string;
+    }
+  | {
+      /** The closing question to the viewer. */
+      type: "question";
+      kicker: string;
+      text: string;
+      english: string;
+    }
+);
+
+/**
+ * A full-screen "story" scene: a full-bleed photo cut on the narration, a big English caption
+ * over its Vietnamese translation, a graphic in the middle, and a word tag for each new word.
+ * A chapter label and a segmented progress bar at the top show where the viewer is.
+ */
+export type StoryScene = {
+  type: "story";
+  seconds: number;
+  /** e.g. "THE DEAL"; numbered automatically. */
+  chapter: string;
+  shots: StoryShot[];
+  lines: StoryLine[];
+  stickers?: StorySticker[];
+  /** Each word's tag appears at `at` and stays until the next one, or the scene's end. */
+  vocab?: (VocabItem & { at: number })[];
+  /** The opening hook over the whole frame. */
+  hook?: Hook;
+  voice?: { from: number; to: number; at?: number };
+};
+
+export type Scene = ScreenScene | BrandScene | ReviewScene | StoryScene;
 
 /** Scenes drawn over the whole frame, without the news screen and text panel. */
-export const isFullScreen = (scene: Scene): scene is BrandScene | ReviewScene =>
-  scene.type === "brand" || scene.type === "review";
+export const isFullScreen = (scene: Scene): scene is BrandScene | ReviewScene | StoryScene =>
+  scene.type === "brand" || scene.type === "review" || scene.type === "story";
 
 export type Episode = {
   channel: string;

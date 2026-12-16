@@ -26,7 +26,11 @@ const Example: React.FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-const wordSize = (word: string) => Math.max(84, Math.min(132, Math.round(1250 / Math.max(...word.split(" ").map((w) => w.length), 6))));
+/** Big enough to read at a glance, small enough that the longest word (e.g. NEGOTIATION) fits the card. */
+const wordSize = (word: string) => {
+  const longest = Math.max(...word.split(" ").map((w) => w.length), 6);
+  return Math.max(72, Math.min(132, Math.round(1000 / longest)));
+};
 
 const Card: React.FC<{ card: ReviewCard; next?: ReviewCard; index: number; total: number }> = ({ card, next, index, total }) => {
   const frame = useCurrentFrame();

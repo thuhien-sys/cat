@@ -53,6 +53,11 @@ import {
   Wallet,
   Zap,
   Banknote,
+  Car,
+  Container,
+  Factory,
+  Plane,
+  Wheat,
 } from "lucide-react";
 
 /** Icons available to episodes, by short name. */
@@ -110,6 +115,11 @@ export const ICONS = {
   users: Users,
   wallet: Wallet,
   zap: Zap,
+  car: Car,
+  container: Container,
+  factory: Factory,
+  plane: Plane,
+  wheat: Wheat,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
