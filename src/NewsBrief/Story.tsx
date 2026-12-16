@@ -1,10 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { FONT_BODY, FONT_DISPLAY, FONT_IPA } from "../fonts";
-import { COLORS, SAFE, VIDEO } from "../theme";
+import { COLORS, LAYOUT, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { ICONS, IconName } from "./Icons";
 import { Media } from "./Media";
+import { RichText } from "./RichText";
+import { Vocab } from "./Panels";
 import { StoryLine, StoryScene, StoryShot, StorySticker, VocabItem } from "./types";
 
 /**
@@ -74,18 +76,19 @@ const Shot: React.FC<{ shot: StoryShot; start: number; end: number }> = ({ shot,
   );
 };
 
-const Background: React.FC<{ shots: StoryShot[]; total: number }> = ({ shots, total }) => {
+const Background: React.FC<{ shots: StoryShot[]; total: number; height?: number }> = ({ shots, total, height }) => {
   const frame = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: COLORS.navyDeep }}>
+    <AbsoluteFill style={{ background: COLORS.navyDeep, ...(height ? { bottom: "auto", height, overflow: "hidden" } : {}) }}>
       {windows(shots, total + 1).map(({ item, start, end }, i) =>
         frame >= start && frame < end + 6 ? <Shot key={i} shot={item} start={start} end={end + 6} /> : null,
       )}
       {/* Darker at the top and bottom, where the text sits. */}
       <AbsoluteFill
         style={{
-          background:
-            "linear-gradient(180deg, rgba(5,12,24,0.78) 0%, rgba(5,12,24,0.25) 22%, rgba(5,12,24,0.18) 45%, rgba(5,12,24,0.7) 62%, rgba(5,12,24,0.92) 100%)",
+          background: height
+            ? "linear-gradient(180deg, rgba(5,12,24,0.8) 0%, rgba(5,12,24,0.3) 30%, rgba(5,12,24,0.22) 70%, rgba(5,12,24,0.55) 100%)"
+            : "linear-gradient(180deg, rgba(5,12,24,0.78) 0%, rgba(5,12,24,0.25) 22%, rgba(5,12,24,0.18) 45%, rgba(5,12,24,0.7) 62%, rgba(5,12,24,0.92) 100%)",
         }}
       />
     </AbsoluteFill>
@@ -789,7 +792,7 @@ const QuestionSticker: React.FC<{ s: Extract<StorySticker, { type: "question" }>
   </Card>
 );
 
-const Sticker: React.FC<{ s: StorySticker; start: number; end: number }> = ({ s, start, end }) => {
+const Sticker: React.FC<{ s: StorySticker; start: number; end: number; top?: number }> = ({ s, start, end, top = STICKER_TOP }) => {
   const frame = useCurrentFrame();
   const enter = ease(frame, start, 10);
   const leave = interpolate(frame, [end - 6, end], [1, 0], clamp);
@@ -817,7 +820,7 @@ const Sticker: React.FC<{ s: StorySticker; start: number; end: number }> = ({ s,
         position: "absolute",
         left: LEFT,
         width: WIDTH,
-        top: STICKER_TOP,
+        top,
         display: "flex",
         justifyContent: "center",
         opacity: Math.min(enter, leave),
@@ -831,6 +834,63 @@ const Sticker: React.FC<{ s: StorySticker; start: number; end: number }> = ({ s,
 };
 
 // ---------------------------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------------------------
+// The classic text panel: English and Vietnamese on the left, the vocabulary on the right
+
+const PANEL_TOP = LAYOUT.panelTop;
+const DIVIDER_X = 730;
+/** English size for a page: long sentences step down so a page never takes more than three lines. */
+const pageSize = (en: string) => {
+  const n = en.replace(/\*\*/g, "").length;
+  return n <= 70 ? 44 : n <= 80 ? 41 : 39;
+};
+/** In the panel layout the stickers sit higher, so they end above the panel. */
+const PANEL_STICKER_TOP = 262;
+
+/** One page of text: it fades in, holds still, and fades out just before the next page. */
+const Page: React.FC<{ line: StoryLine; start: number; end: number; last: boolean }> = ({ line, start, end, last }) => {
+  const frame = useCurrentFrame();
+  const opacity = Math.min(
+    interpolate(frame, [start, start + 6], [0, 1], clamp),
+    last ? 1 : interpolate(frame, [end - 4, end], [1, 0], clamp),
+  );
+  return (
+    <div style={{ position: "absolute", top: 0, left: 0, right: 0, opacity }}>
+      <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: pageSize(line.en), lineHeight: 1.32, color: COLORS.white }}>
+        <RichText text={line.en} />
+      </div>
+      <div style={{ marginTop: 36, fontFamily: FONT_BODY, fontWeight: 400, fontSize: 35, lineHeight: 1.4, color: COLORS.textSoft }}>
+        <RichText text={line.vi} variant="bold" />
+      </div>
+    </div>
+  );
+};
+
+const TextPanel: React.FC<{ scene: StoryScene; total: number }> = ({ scene, total }) => {
+  const frame = useCurrentFrame();
+  const pages = windows(scene.lines, total);
+  const vocab = scene.vocab ?? [];
+  return (
+    <div style={{ position: "absolute", top: PANEL_TOP, left: 0, right: 0, bottom: 0, background: COLORS.navy }}>
+      <div style={{ position: "absolute", top: 48, left: SAFE.left, width: (vocab.length ? DIVIDER_X - 24 : SAFE.right) - SAFE.left }}>
+        {pages.map((w, i) =>
+          frame >= w.start && frame < w.end ? <Page key={i} line={w.item} start={w.start} end={w.end} last={i === pages.length - 1} /> : null,
+        )}
+      </div>
+      {vocab.length ? (
+        <>
+          <div style={{ position: "absolute", left: DIVIDER_X, top: 48, width: 3, height: 560, background: COLORS.divider }} />
+          <div style={{ position: "absolute", top: 52, left: DIVIDER_X + 24, width: SAFE.right - DIVIDER_X - 24, display: "flex", flexDirection: "column", gap: 28 }}>
+            {vocab.map((item, i) => (
+              <Vocab key={item.word} item={item} delay={6 + i * 8} density={0} />
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+};
 
 export const StoryView: React.FC<{
   scene: StoryScene;
@@ -846,12 +906,21 @@ export const StoryView: React.FC<{
   const vocab = windows(scene.vocab ?? [], total);
   const stickers = windows(scene.stickers ?? [], total);
   const live = <T,>(w: { start: number; end: number; item: T }) => frame >= w.start && frame < w.end;
+  const panel = scene.layout === "panel";
   return (
     <AbsoluteFill>
-      <Background shots={scene.shots} total={total} />
-      {stickers.map((w, i) => (live(w) ? <Sticker key={i} s={w.item} start={w.start} end={w.end} /> : null))}
-      {lines.map((w, i) => (live(w) ? <Caption key={i} line={w.item} start={w.start} /> : null))}
-      {vocab.map((w, i) => (live(w) ? <VocabTag key={i} item={w.item} start={w.start} /> : null))}
+      <Background shots={scene.shots} total={total} height={panel ? PANEL_TOP : undefined} />
+      {stickers.map((w, i) =>
+        live(w) ? <Sticker key={i} s={w.item} start={w.start} end={w.end} top={panel ? PANEL_STICKER_TOP : undefined} /> : null,
+      )}
+      {panel ? (
+        <TextPanel scene={scene} total={total} />
+      ) : (
+        <>
+          {lines.map((w, i) => (live(w) ? <Caption key={i} line={w.item} start={w.start} /> : null))}
+          {vocab.map((w, i) => (live(w) ? <VocabTag key={i} item={w.item} start={w.start} /> : null))}
+        </>
+      )}
       <TopBar channel={channel} date={date} chapter={scene.chapter} index={index} count={count} total={total} />
     </AbsoluteFill>
   );

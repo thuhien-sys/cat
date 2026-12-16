@@ -51,11 +51,11 @@ const PanelArea: React.FC<{ durationInFrames: number; children: React.ReactNode;
 const keepIpaWords = (ipa: string) => ipa.replace(/(\S)([ˈˌ])/g, "$1\u2060$2");
 
 /** Vocabulary density: 0 normal, 1 for long entries, 2 for many entries. */
-type Density = 0 | 1 | 2;
+export type Density = 0 | 1 | 2;
 const VOCAB_SIZE = [27, 25, 21] as const;
 const VOCAB_GAP = [28, 22, 10] as const;
 
-const Vocab: React.FC<{ item: VocabItem; delay: number; density: Density }> = ({ item, delay, density }) => {
+export const Vocab: React.FC<{ item: VocabItem; delay: number; density: Density }> = ({ item, delay, density }) => {
   const frame = useCurrentFrame();
   const p = progress(frame, delay, 16);
   // Sized against the column's --fit, so a long vocabulary list shrinks to fit.

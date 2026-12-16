@@ -114,6 +114,7 @@ export const trade20261216: Episode = {
       voice: T.intro.voice,
       hook: tradeHookOptions.moment,
       chapter: "THE NUMBER",
+      layout: "panel",
       shots: [shot(M.garmentWorkers, 0, { focus: "45% 50%" }), shot(M.portAerial, T.intro.cues.s2, { zoom: "out" })],
       lines: [
         {
@@ -121,11 +122,10 @@ export const trade20261216: Episode = {
           vi: "Việt Nam và Mỹ vừa chốt một **thỏa thuận thương mại**.",
           at: T.intro.cues.s0,
         },
-        { en: "**$179 billion.**", vi: "179 tỷ USD.", at: T.intro.cues.s1 },
         {
-          en: "That's how much Vietnam sold to America in just 11 months.",
-          vi: "Đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
-          at: T.intro.cues.s2,
+          en: "$179 billion. That's how much Vietnam sold to America in just 11 months.",
+          vi: "179 tỷ USD: đó là giá trị hàng Việt Nam bán sang Mỹ chỉ trong 11 tháng.",
+          at: T.intro.cues.s1,
         },
       ],
       stickers: [
@@ -148,6 +148,7 @@ export const trade20261216: Episode = {
       seconds: T.deal.seconds,
       voice: T.deal.voice,
       chapter: "THE DEAL",
+      layout: "panel",
       shots: [shot(M.miamiPort, 0, { pan: 60 }), shot(M.containerYard, T.deal.cues.s2, { zoom: "out" })],
       lines: [
         {
@@ -160,11 +161,10 @@ export const trade20261216: Episode = {
           vi: "Văn kiện này kết thúc **đàm phán** một hiệp định thương mại mới.",
           at: T.deal.cues.s1,
         },
-        { en: "But it is not final yet.", vi: "Nhưng đây chưa phải bản cuối cùng.", at: T.deal.cues.s2 },
         {
-          en: "Both sides must still sign the agreement officially.",
-          vi: "Hai bên vẫn phải ký chính thức hiệp định.",
-          at: T.deal.cues.s3,
+          en: "But it is not final yet. Both sides must still sign the agreement officially.",
+          vi: "Nhưng đây chưa phải bản cuối cùng. Hai bên vẫn phải ký chính thức hiệp định.",
+          at: T.deal.cues.s2,
         },
       ],
       stickers: [
@@ -187,6 +187,7 @@ export const trade20261216: Episode = {
       seconds: T.offer.seconds,
       voice: T.offer.voice,
       chapter: "VIETNAM'S OFFER",
+      layout: "panel",
       shots: [shot(M.containers, 0, { pan: -60 }), shot(M.portAerial, T.offer.cues.s3, { zoom: "in" })],
       lines: [
         { en: "What does Vietnam offer?", vi: "Việt Nam cam kết những gì?", at: T.offer.cues.s0 },
@@ -226,6 +227,7 @@ export const trade20261216: Episode = {
       seconds: T.open.seconds,
       voice: T.open.voice,
       chapter: "WHAT'S NEXT",
+      layout: "panel",
       shots: [
         shot(M.factoryGate, 0, { pan: 50 }),
         shot(M.garmentWorkers, T.open.cues.s2, { zoom: "out" }),

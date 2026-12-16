@@ -581,6 +581,13 @@ export type StoryScene = {
   seconds: number;
   /** e.g. "THE DEAL"; numbered automatically. */
   chapter: string;
+  /**
+   * "panel" keeps the photo and stickers in the top half and puts the text in the classic
+   * news panel below: English, Vietnamese and, in a column on the right, the vocabulary. Each
+   * line is then a page of two or three lines that stays until the next. "captions" (the
+   * default) lays the text over a full-frame photo.
+   */
+  layout?: "captions" | "panel";
   shots: StoryShot[];
   lines: StoryLine[];
   stickers?: StorySticker[];
