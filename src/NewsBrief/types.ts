@@ -272,6 +272,8 @@ export type Hook =
       style: "counter";
       kicker: string;
       figure: HookFigure;
+      /** Where the count starts, e.g. the old price for a figure that falls; defaults to 0. */
+      from?: number;
       subtitle: string;
       english?: string;
       landAt: number;

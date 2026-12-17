@@ -469,8 +469,10 @@ const Counter: React.FC<{ hook: Extract<Hook, { style: "counter" }>; total: numb
   const cuts = [...evenCuts(5, landAt), landAt];
   const t = interpolate(frame, [0, landAt], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) });
   // Before it lands the last digits flicker like a slot machine.
-  const jitter = frame < landAt ? (rand(frame) - 0.5) * hook.figure.value * 0.04 * (1 - t) : 0;
-  const value = frame >= landAt ? hook.figure.value : Math.max(0, hook.figure.value * t + jitter);
+  const from = hook.from ?? 0;
+  const span = Math.abs(hook.figure.value - from);
+  const jitter = frame < landAt ? (rand(frame) - 0.5) * span * 0.04 * (1 - t) : 0;
+  const value = frame >= landAt ? hook.figure.value : Math.max(0, from + (hook.figure.value - from) * t + jitter);
   const landed = frame >= landAt;
   const slam = spring({ frame: frame - landAt, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
   const kick = kickAfter(frame - landAt, 9);
