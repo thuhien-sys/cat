@@ -17,28 +17,30 @@ const shot = ({ src, focus }: Shot) => ({ src, focus });
 
 /**
  * Ways to open the story. Recent episodes used flashcuts, truefalse, the handshake moment and
- * versus, so this one uses `counter`: the E5 price ticks down from last week's 17,920 dong
+ * versus, so this one uses `counter`: the E5 price ticks down from last week's 17,928 dong
  * like a pump display and lands on today's price.
  */
 export const fuelHookOptions = {
   counter: {
     style: "counter",
-    seconds: T.intro.cues.s1 - 0.05,
+    // Hold the landed price for about 1.5 s, while the narrator reads it.
+    seconds: 3.6,
     shots: [shot(M.pump), shot(M.motorbikes), shot(M.refinery), shot(M.pump)],
     kicker: "Xăng E5 từ 15h hôm nay",
-    from: 17920,
-    figure: { value: 17420, decimalMark: ",", suffix: "đ" },
-    subtitle: "Giá xăng **giảm 500đ**/lít",
+    from: 17928,
+    figure: { value: 17342, decimalMark: ",", suffix: "đ" },
+    subtitle: "Giá xăng **giảm 586đ**/lít",
     english: "Fuel prices in Vietnam go down today",
-    landAt: 2.0,
+    landAt: 2.1,
   },
 } satisfies Partial<Record<Hook["style"], Hook>>;
 
 /**
  * Vietnam's fuel price change of 3 p.m., 17 December 2026, while world oil rose.
- * Figures: Petrolimex zone-1 retail prices before (17,920 E5 RON92, 18,730 E10 RON95-III,
- * 23,800 diesel 0.05S, set on December 10) and from 3 p.m. on December 17
- * (17,420, 18,230, 22,800); Brent up 3.6% to $86.18 a barrel on December 16
+ * Figures: ceiling retail prices set by the ministries of Industry and Trade and of Finance, before (17,928 E5 RON92, 18,733 E10 RON95-III,
+ * 23,805 diesel 0.05S, set on December 10) and from 3 p.m. on December 17
+ * (17,342, 18,044, 22,188); average world RON92 down 3.73% to $92.9 a barrel and RON95
+ * down 4.48% to $96.1 between the two adjustments; 200 dong a liter set aside for diesel, no fund spending; Brent up 3.6% to $86.18 a barrel on December 16
  * after attacks on tankers in the Middle East and a fall in US crude stocks; E5 at 27,700 dong on
  * October 8 (our Oct 8 episode); November CPI −1.41% from October as petrol fell 21.5%;
  * special consumption tax on petrol at 0% from November 1, 2026 to March 31, 2027.
@@ -52,9 +54,11 @@ export const fuel20261217: Episode = {
   music: "audio/fuel-2026-12-17-music.wav",
   musicVolume: 0.1,
   tickers: [
-    "From 3 p.m. December 17: E5 RON92 17,420 VND a liter, down 500",
-    "E10 RON95-III: 18,230 VND a liter, down 500",
-    "Diesel 0.05S: 22,800 VND a liter, down 1,000",
+    "From 3 p.m. December 17: E5 RON92 17,342 VND a liter, down 586",
+    "E10 RON95-III: 18,044 VND a liter, down 689",
+    "Diesel 0.05S: 22,188 VND a liter, down 1,617",
+    "Price fund: 200 VND a liter set aside for diesel; no fund spending this time",
+    "World petrol prices used for E5 and E10 fell 3.7% to 4.5% on average over the week",
     "Brent crude rose 3.6% to $86.18 a barrel on December 16",
     "Vietnam's consumer prices fell 1.41% in November as fuel got cheaper",
     "Special consumption tax on petrol: 0% until March 31, 2027",
@@ -72,15 +76,15 @@ export const fuel20261217: Episode = {
       visual: {
         type: "title",
         kicker: "E5 RON92 · FROM 3 P.M. TODAY",
-        title: "17,420 VND",
-        subtitle: "per liter · down 500 VND",
+        title: "17,342 VND",
+        subtitle: "per liter · down 586 VND",
         direction: "down",
       },
       photos: [{ ...M.pump, mode: "backdrop", dim: 0.55, zoom: "out" }],
       english:
-        "**Fuel** prices in Vietnam go down today. From 3 p.m., a **liter** of E5 **petrol** costs 17,420 dong.",
+        "**Fuel** prices in Vietnam go down today. From 3 p.m., a **liter** of E5 **petrol** costs 17,342 dong.",
       vietnamese:
-        "Giá **xăng dầu** trong nước giảm từ hôm nay. Từ 15h, mỗi **lít** **xăng** E5 có giá 17.420 đồng.",
+        "Giá **xăng dầu** trong nước giảm từ hôm nay. Từ 15h, mỗi **lít** **xăng** E5 có giá 17.342 đồng.",
       vocab: [
         { word: "Fuel", pos: "n", ipa: "/ˈfjuːəl/", meaning: "nhiên liệu, xăng dầu" },
         { word: "Liter", pos: "n", ipa: "/ˈliːtər/", meaning: "lít" },
@@ -99,9 +103,9 @@ export const fuel20261217: Episode = {
         kicker: "FROM 3 P.M.",
         title: "PUMP PRICES (VND/LITER)",
         rows: [
-          { label: "E5 RON92", note: "Was 17,920", icon: "fuel", value: "17,420", change: "−500", direction: "down", at: T.prices.cues.s0 },
-          { label: "E10 RON95-III", note: "Was 18,730", icon: "fuel", value: "18,230", change: "−500", direction: "down", at: T.prices.cues.s1 + 0.5 },
-          { label: "Diesel 0.05S", note: "Was 23,800", icon: "fuel", value: "22,800", change: "−1,000", direction: "down", at: T.prices.cues.s2 + 0.5 },
+          { label: "E5 RON92", note: "Was 17,928", icon: "fuel", value: "17,342", change: "−586", direction: "down", at: T.prices.cues.s0 },
+          { label: "E10 RON95-III", note: "Was 18,733", icon: "fuel", value: "18,044", change: "−689", direction: "down", at: T.prices.cues.s1 + 0.5 },
+          { label: "Diesel 0.05S", note: "Was 23,805", icon: "fuel", value: "22,188", change: "−1,617", direction: "down", at: T.prices.cues.s2 + 0.5 },
         ],
       },
       photos: [
@@ -109,9 +113,9 @@ export const fuel20261217: Episode = {
         { ...M.tank, mode: "backdrop", at: T.prices.cues.s1, dim: 0.8, zoom: "out" },
       ],
       english:
-        "That's 500 dong **less** than last week. E10 petrol now **costs** 18,230 dong, down 500. And **diesel** is down 1,000 dong, to 22,800.",
+        "That's 586 dong **less** than last week. E10 petrol now **costs** 18,044 dong, down 689. And **diesel** is down 1,617 dong, to 22,188.",
       vietnamese:
-        "Tức là **ít hơn** tuần trước 500 đồng. Xăng E10 hiện **có giá** 18.230 đồng, giảm 500 đồng. Còn **dầu diesel** giảm 1.000 đồng, xuống 22.800 đồng.",
+        "Tức là **ít hơn** tuần trước 586 đồng. Xăng E10 hiện **có giá** 18.044 đồng, giảm 689 đồng. Còn **dầu diesel** giảm 1.617 đồng, xuống 22.188 đồng.",
       vocab: [
         { word: "Less", pos: "adv", ipa: "/les/", meaning: "ít hơn" },
         { word: "Cost", pos: "v", ipa: "/kɔːst/", meaning: "có giá" },
@@ -129,16 +133,16 @@ export const fuel20261217: Episode = {
         type: "versus",
         kicker: "WHY THE GAP?",
         left: { name: "World oil", note: "+3.6% yesterday · $86 a barrel", color: "#b3262e", icon: "trendingUp" },
-        right: { name: "Pump prices", note: "Follow last week's average", color: "#1f8f5a", icon: "trendingDown" },
+        right: { name: "Pump prices", note: "Last week's average: down ~4%", color: "#1f8f5a", icon: "trendingDown" },
       },
       photos: [
         { ...M.tanker, until: T.world.cues.s2, pan: -50 },
         { ...M.refinery, mode: "backdrop", at: T.world.cues.s2, dim: 0.78, zoom: "out" },
       ],
       english:
-        "But wait. World oil jumped 3.6% yesterday, to $86 a **barrel**, after attacks on oil **tankers** in the Middle East. So why are prices here going down? Vietnam sets fuel prices every Thursday, using the **average** world price of the past week. And that average was lower.",
+        "But wait. World oil jumped 3.6% yesterday, to $86 a **barrel**, after attacks on oil **tankers** in the Middle East. So why are prices here going down? Vietnam sets fuel prices every Thursday, using the **average** world price of the past week. And over the past week, that average fell almost 4%.",
       vietnamese:
-        "Nhưng khoan đã. Hôm qua giá dầu thế giới tăng 3,6%, lên 86 USD/**thùng**, sau các vụ tấn công **tàu chở dầu** ở Trung Đông. Vậy sao giá trong nước lại giảm? Việt Nam điều chỉnh giá xăng dầu mỗi thứ Năm, dựa trên giá thế giới **bình quân** của tuần trước, và mức bình quân này thấp hơn.",
+        "Nhưng khoan đã. Hôm qua giá dầu thế giới tăng 3,6%, lên 86 USD/**thùng**, sau các vụ tấn công **tàu chở dầu** ở Trung Đông. Vậy sao giá trong nước lại giảm? Việt Nam điều chỉnh giá xăng dầu mỗi thứ Năm, dựa trên giá thế giới **bình quân** của tuần trước, và mức bình quân này đã giảm gần 4%.",
       vocab: [
         { word: "Barrel", pos: "n", ipa: "/ˈbærəl/", meaning: "thùng (dầu)" },
         { word: "Tanker", pos: "n", ipa: "/ˈtæŋkər/", meaning: "tàu chở dầu" },
@@ -158,7 +162,7 @@ export const fuel20261217: Episode = {
         title: "E5 AND PRICES",
         rows: [
           { label: "E5, early October", note: "October 8, 2026", icon: "fuel", value: "27,700", at: T.you.cues.s1 + 0.6 },
-          { label: "E5, today", note: "VND per liter", icon: "fuel", value: "17,420", change: "−10,280", direction: "down", at: T.you.cues.s2 },
+          { label: "E5, today", note: "VND per liter", icon: "fuel", value: "17,342", change: "−10,358", direction: "down", at: T.you.cues.s2 },
           { label: "Consumer prices, November", note: "Versus October", icon: "basket", value: "−1.41%", direction: "down", at: T.you.cues.s3 + 0.6 },
         ],
       },

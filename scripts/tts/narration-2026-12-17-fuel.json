@@ -7,7 +7,7 @@
       "tail": 0.7,
       "sentences": [
         "Fuel prices in Vietnam go down today.",
-        "From three p.m., a liter of E five petrol costs seventeen thousand four hundred twenty dong."
+        "From three p.m., a liter of E five petrol costs seventeen thousand three hundred forty two dong."
       ],
       "cues": {
         "s0": [
@@ -25,9 +25,9 @@
       "lead": 0.4,
       "tail": 0.7,
       "sentences": [
-        "That's five hundred dong less than last week.",
-        "E ten petrol now costs eighteen thousand two hundred thirty dong, down five hundred.",
-        "And diesel is down one thousand dong, to twenty two thousand eight hundred."
+        "That's five hundred eighty six dong less than last week.",
+        "E ten petrol now costs eighteen thousand forty four dong, down six hundred eighty nine.",
+        "And diesel is down one thousand six hundred seventeen dong, to twenty two thousand one hundred eighty eight."
       ],
       "cues": {
         "s0": [
@@ -52,7 +52,8 @@
         "But wait.",
         "World oil jumped three point six percent yesterday, to eighty six dollars a barrel, after attacks on oil tankers in the Middle East.",
         "So why are prices here going down?",
-        "Vietnam sets fuel prices every Thursday, using the average world price of the past week. And that average was lower."
+        "Vietnam sets fuel prices every Thursday, using the average world price of the past week.",
+        "And over the past week, that average fell almost four percent."
       ],
       "cues": {
         "s0": [
@@ -76,8 +77,8 @@
           "Vietnam"
         ],
         "avg": [
-          3,
-          "And that"
+          4,
+          "And over"
         ]
       }
     },
