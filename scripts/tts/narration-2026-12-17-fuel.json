@@ -1,0 +1,207 @@
+{
+  "name": "fuel-2026-12-17",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Fuel prices in Vietnam go down today.",
+        "From three p.m., a liter of E five petrol costs seventeen thousand four hundred twenty dong."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "Fuel"
+        ],
+        "s1": [
+          1,
+          "From"
+        ]
+      }
+    },
+    {
+      "id": "prices",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "That's five hundred dong less than last week.",
+        "E ten petrol now costs eighteen thousand two hundred thirty dong, down five hundred.",
+        "And diesel is down one thousand dong, to twenty two thousand eight hundred."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "That's"
+        ],
+        "s1": [
+          1,
+          "E ten"
+        ],
+        "s2": [
+          2,
+          "And diesel"
+        ]
+      }
+    },
+    {
+      "id": "world",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "But wait.",
+        "World oil jumped three point six percent yesterday, to eighty six dollars a barrel, after attacks on oil tankers in the Middle East.",
+        "So why are prices here going down?",
+        "Vietnam sets fuel prices every Thursday, using the average world price of the past week. And that average was lower."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "But"
+        ],
+        "s1": [
+          1,
+          "World"
+        ],
+        "tanker": [
+          1,
+          "after attacks"
+        ],
+        "s2": [
+          2,
+          "So why"
+        ],
+        "s3": [
+          3,
+          "Vietnam"
+        ],
+        "avg": [
+          3,
+          "And that"
+        ]
+      }
+    },
+    {
+      "id": "you",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "What does it mean for you?",
+        "In early October, E five cost twenty seven thousand seven hundred dong a liter.",
+        "Today it is more than ten thousand dong cheaper.",
+        "Cheaper fuel also pulled consumer prices down one point four one percent in November.",
+        "But oil is rising again, so next week is hard to predict."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "What"
+        ],
+        "s1": [
+          1,
+          "In early"
+        ],
+        "s2": [
+          2,
+          "Today"
+        ],
+        "s3": [
+          3,
+          "Cheaper"
+        ],
+        "s4": [
+          4,
+          "But"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Fuel.",
+        "<pause 1.0>",
+        "Fuel prices in Vietnam go down today.",
+        "Tanker.",
+        "<pause 1.0>",
+        "There were attacks on oil tankers.",
+        "Average.",
+        "<pause 1.0>",
+        "Prices follow the average of the past week.",
+        "Predict.",
+        "<pause 1.0>",
+        "Next week is hard to predict.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [
+          0,
+          "Fuel"
+        ],
+        "f1": [
+          2,
+          "Fuel"
+        ],
+        "c2": [
+          3,
+          "Tanker"
+        ],
+        "f2": [
+          5,
+          "There"
+        ],
+        "c3": [
+          6,
+          "Average"
+        ],
+        "f3": [
+          8,
+          "Prices"
+        ],
+        "c4": [
+          9,
+          "Predict"
+        ],
+        "f4": [
+          11,
+          "Next"
+        ],
+        "cta": [
+          12,
+          "Save"
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "Next Thursday, will fuel go up or down?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [
+          0,
+          "Next"
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [
+          0,
+          "Understand"
+        ]
+      }
+    }
+  ]
+}
