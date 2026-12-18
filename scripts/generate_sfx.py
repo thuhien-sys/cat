@@ -1,6 +1,6 @@
 """Generate the sound effects: a soft clock tick/tock and a reveal chime for quizzes, a
 camera-style snap and a whoosh for the opening photo montage, and an impact boom, a word pop
-and a riser for the opening hooks.
+and a riser for the opening hooks, and a paper tear for the calendar hook.
 
 Everything is synthesized here, so the sounds can be used without any licence concerns.
 
@@ -108,6 +108,22 @@ def riser() -> np.ndarray:
     return out / np.abs(out).max() * 0.6
 
 
+def tear() -> np.ndarray:
+    """A calendar page torn off: a fast run of paper crackles that swells and fades."""
+    n = int(0.32 * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(17)
+    noise = np.diff(rng.standard_normal(n), prepend=0)  # bright, papery
+    grains = np.zeros(n)
+    for start in np.sort(rng.uniform(0, 0.28, 46)):
+        i = int(start * SR)
+        m = min(n - i, int(0.006 * SR))
+        grains[i:i + m] += rng.uniform(0.4, 1.0) * np.exp(-np.arange(m) / (0.0015 * SR))
+    env = np.sin(np.pi * np.clip(t / 0.3, 0, 1)) ** 0.6
+    out = noise * (0.25 + grains) * env
+    return out / np.abs(out).max() * 0.6
+
+
 def main(out_dir: str) -> None:
     os.makedirs(out_dir, exist_ok=True)
     sf.write(os.path.join(out_dir, "tick.wav"), tick(2100).astype(np.float32), SR)
@@ -118,6 +134,7 @@ def main(out_dir: str) -> None:
     sf.write(os.path.join(out_dir, "boom.wav"), boom().astype(np.float32), SR)
     sf.write(os.path.join(out_dir, "pop.wav"), pop().astype(np.float32), SR)
     sf.write(os.path.join(out_dir, "riser.wav"), riser().astype(np.float32), SR)
+    sf.write(os.path.join(out_dir, "tear.wav"), tear().astype(np.float32), SR)
 
 
 if __name__ == "__main__":

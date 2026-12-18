@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, Plane } from "lucide-react";
 import React from "react";
 import {
   AbsoluteFill,
@@ -16,7 +16,7 @@ import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { Hook, HookFigure, HookShot } from "./types";
+import { CalendarTicket, Hook, HookFigure, HookShot } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -30,7 +30,8 @@ const sec = (s: number) => Math.round(s * fps);
 /** Frames over which the hook zooms out of the way at its end. */
 const EXIT = 9;
 
-export const hookFrames = (hook: Hook) => (hook.style === "collage" ? montageFrames(hook) : sec(hook.seconds));
+export const hookFrames = (hook: Hook) =>
+  hook.style === "collage" ? montageFrames(hook) : sec(hook.seconds);
 
 /** Repeatable pseudo-random number in [0, 1), so every render shakes the same way. */
 const rand = (n: number) => {
@@ -43,20 +44,28 @@ const outline = (width: number, blur = 0.5) => {
   const shadows: string[] = [];
   for (let a = 0; a < 360; a += 30) {
     const r = (a * Math.PI) / 180;
-    shadows.push(`${(Math.cos(r) * width).toFixed(1)}px ${(Math.sin(r) * width).toFixed(1)}px ${blur}px #000`);
+    shadows.push(
+      `${(Math.cos(r) * width).toFixed(1)}px ${(Math.sin(r) * width).toFixed(1)}px ${blur}px #000`,
+    );
   }
   shadows.push(`0 ${width * 1.6}px ${width * 4}px rgba(0,0,0,0.65)`);
   return shadows.join(", ");
 };
 
-const Sfx: React.FC<{ at: number; name: string; volume?: number; seconds?: number }> = ({ at, name, volume = 0.4, seconds = 1.6 }) => (
+const Sfx: React.FC<{
+  at: number;
+  name: string;
+  volume?: number;
+  seconds?: number;
+}> = ({ at, name, volume = 0.4, seconds = 1.6 }) => (
   <Sequence from={at} durationInFrames={sec(seconds)}>
     <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
   </Sequence>
 );
 
 /** How hard the frame is still shaking `since` frames after a hit. */
-const kickAfter = (since: number, frames = 6) => (since >= 0 ? Math.max(0, 1 - since / frames) : 0);
+const kickAfter = (since: number, frames = 6) =>
+  since >= 0 ? Math.max(0, 1 - since / frames) : 0;
 
 /**
  * Full-screen shots with hard cuts: shot k % shots.length appears at cuts[k]. Each cut punches
@@ -76,13 +85,20 @@ const ShotReel: React.FC<{
   while (k + 1 < cuts.length && frame >= cuts[k + 1]) k++;
   const shot = shots[k % shots.length];
   const since = frame - cuts[k];
-  const punch = spring({ frame: since, fps, config: { damping: 14, stiffness: 260, mass: 0.5 } });
-  const scale = interpolate(punch, [0, 1], [soft ? 1.12 : 1.3, 1.04]) + since * 0.0025;
+  const punch = spring({
+    frame: since,
+    fps,
+    config: { damping: 14, stiffness: 260, mass: 0.5 },
+  });
+  const scale =
+    interpolate(punch, [0, 1], [soft ? 1.12 : 1.3, 1.04]) + since * 0.0025;
   const kick = kickAfter(since, 5) * (soft ? 0.4 : 1);
   const tilt = (k % 2 ? 1 : -1) * (soft ? 0.4 : 1.6) * kickAfter(since, 8);
   const flash = interpolate(since, [0, 3], [soft ? 0.25 : 0.6, 0], clamp);
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: COLORS.navyDeep, ...style }}>
+    <AbsoluteFill
+      style={{ overflow: "hidden", background: COLORS.navyDeep, ...style }}
+    >
       <div
         key={k}
         style={{
@@ -164,12 +180,23 @@ const Caption: React.FC<{
     >
       {words.map((t, i) => {
         const at = start + i * perWord;
-        if (frame < at) return <span key={i} style={{ visibility: "hidden" }}>{t.word}</span>;
-        const pop = spring({ frame: frame - at, fps, config: { damping: 11, stiffness: 320, mass: 0.5 } });
+        if (frame < at)
+          return (
+            <span key={i} style={{ visibility: "hidden" }}>
+              {t.word}
+            </span>
+          );
+        const pop = spring({
+          frame: frame - at,
+          fps,
+          config: { damping: 11, stiffness: 320, mass: 0.5 },
+        });
         const scale = perWord || start ? interpolate(pop, [0, 1], [1.6, 1]) : 1;
         if (t.hidden) {
           const shown = revealAt !== undefined && frame >= revealAt;
-          const flip = shown ? spring({ frame: frame - revealAt, fps, config: { damping: 12 } }) : 0;
+          const flip = shown
+            ? spring({ frame: frame - revealAt, fps, config: { damping: 12 } })
+            : 0;
           const shimmer = 0.75 + 0.25 * Math.sin(frame / 2.2);
           return (
             <span
@@ -188,9 +215,19 @@ const Caption: React.FC<{
               }}
             >
               {/* The box keeps the answer's width, so nothing moves when it is revealed. */}
-              <span style={{ visibility: shown ? "visible" : "hidden" }}>{t.word}</span>
+              <span style={{ visibility: shown ? "visible" : "hidden" }}>
+                {t.word}
+              </span>
               {shown ? null : (
-                <span style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", alignItems: "center" }}>
+                <span
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
                   ???
                 </span>
               )}
@@ -223,7 +260,10 @@ const Caption: React.FC<{
 };
 
 /** The small English line under a Vietnamese caption. */
-const English: React.FC<{ text?: string; at?: number }> = ({ text, at = 0 }) => {
+const English: React.FC<{ text?: string; at?: number }> = ({
+  text,
+  at = 0,
+}) => {
   const frame = useCurrentFrame();
   if (!text) return null;
   const p = interpolate(frame, [at, at + 8], [0, 1], clamp);
@@ -247,7 +287,10 @@ const English: React.FC<{ text?: string; at?: number }> = ({ text, at = 0 }) => 
 };
 
 /** Channel name at the top and the photo credit at the bottom, both small. */
-const Frame: React.FC<{ channel: string; credit?: string }> = ({ channel, credit }) => (
+const Frame: React.FC<{ channel: string; credit?: string }> = ({
+  channel,
+  credit,
+}) => (
   <>
     <div
       style={{
@@ -267,7 +310,14 @@ const Frame: React.FC<{ channel: string; credit?: string }> = ({ channel, credit
         textShadow: outline(2.5),
       }}
     >
-      <div style={{ width: 14, height: 14, borderRadius: 7, background: COLORS.red }} />
+      <div
+        style={{
+          width: 14,
+          height: 14,
+          borderRadius: 7,
+          background: COLORS.red,
+        }}
+      />
       {channel}
     </div>
     {credit ? (
@@ -292,7 +342,10 @@ const Frame: React.FC<{ channel: string; credit?: string }> = ({ channel, credit
 );
 
 /** A red label box, e.g. above a figure. */
-const Kicker: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => (
+const Kicker: React.FC<{ text: string; style?: React.CSSProperties }> = ({
+  text,
+  style,
+}) => (
   <div
     style={{
       padding: "8px 26px",
@@ -318,13 +371,21 @@ const evenCuts = (every: number, until: number) => {
   return cuts;
 };
 
-const BigFigure: React.FC<{ text: string; size: number; direction?: "up" | "down"; style?: React.CSSProperties }> = ({
-  text,
-  size,
-  direction,
-  style,
-}) => (
-  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: size * 0.1, ...style }}>
+const BigFigure: React.FC<{
+  text: string;
+  size: number;
+  direction?: "up" | "down";
+  style?: React.CSSProperties;
+}> = ({ text, size, direction, style }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: size * 0.1,
+      ...style,
+    }}
+  >
     <div
       style={{
         fontFamily: FONT_DISPLAY,
@@ -345,9 +406,10 @@ const BigFigure: React.FC<{ text: string; size: number; direction?: "up" | "down
           height: 0,
           borderLeft: `${size * 0.19}px solid transparent`,
           borderRight: `${size * 0.19}px solid transparent`,
-          [direction === "up" ? "borderBottom" : "borderTop"]: `${size * 0.33}px solid ${
-            direction === "up" ? COLORS.up : COLORS.down
-          }`,
+          [direction === "up" ? "borderBottom" : "borderTop"]:
+            `${size * 0.33}px solid ${
+              direction === "up" ? COLORS.up : COLORS.down
+            }`,
           filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.7))",
         }}
       />
@@ -364,18 +426,32 @@ const formatFigure = (f: HookFigure, value: number) => {
   return `${f.prefix ?? ""}${frac ? `${grouped}${f.decimalMark ?? "."}${frac}` : grouped}${f.suffix ?? ""}`;
 };
 
-const FlashCuts: React.FC<{ hook: Extract<Hook, { style: "flashcuts" }>; total: number }> = ({ hook, total }) => {
+const FlashCuts: React.FC<{
+  hook: Extract<Hook, { style: "flashcuts" }>;
+  total: number;
+}> = ({ hook, total }) => {
   const frame = useCurrentFrame();
   const revealAt = sec(hook.reveal.at);
   const cuts = [...evenCuts(hook.cutEvery ?? 9, revealAt), revealAt];
   const after = frame >= revealAt;
-  const slam = spring({ frame: frame - revealAt, fps, config: { damping: 12, stiffness: 200, mass: 0.7 } });
+  const slam = spring({
+    frame: frame - revealAt,
+    fps,
+    config: { damping: 12, stiffness: 200, mass: 0.7 },
+  });
   const kick = kickAfter(frame - revealAt, 8);
-  const lift = interpolate(frame, [revealAt, revealAt + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const lift = interpolate(frame, [revealAt, revealAt + 8], [0, 1], {
+    ...clamp,
+    easing: Easing.out(Easing.cubic),
+  });
   return (
     <>
       <ShotReel shots={hook.shots} cuts={cuts} dim={after ? 0.55 : 0.3} />
-      <AbsoluteFill style={{ transform: `translate(${(rand(3) * 2 - 1) * 26 * kick}px, ${(rand(4) * 2 - 1) * 26 * kick}px)` }}>
+      <AbsoluteFill
+        style={{
+          transform: `translate(${(rand(3) * 2 - 1) * 26 * kick}px, ${(rand(4) * 2 - 1) * 26 * kick}px)`,
+        }}
+      >
         <div
           style={{
             position: "absolute",
@@ -402,7 +478,11 @@ const FlashCuts: React.FC<{ hook: Extract<Hook, { style: "flashcuts" }>; total: 
               opacity: Math.min(1, slam * 3),
             }}
           >
-            <BigFigure text={hook.reveal.title} size={hook.reveal.title.length > 7 ? 170 : 230} direction={hook.reveal.direction} />
+            <BigFigure
+              text={hook.reveal.title}
+              size={hook.reveal.title.length > 7 ? 170 : 230}
+              direction={hook.reveal.direction}
+            />
             {hook.reveal.subtitle ? (
               <div
                 style={{
@@ -429,7 +509,10 @@ const FlashCuts: React.FC<{ hook: Extract<Hook, { style: "flashcuts" }>; total: 
   );
 };
 
-const Question: React.FC<{ hook: Extract<Hook, { style: "question" }>; total: number }> = ({ hook, total }) => {
+const Question: React.FC<{
+  hook: Extract<Hook, { style: "question" }>;
+  total: number;
+}> = ({ hook, total }) => {
   const perWord = 3;
   const words = tokens(hook.question).length;
   const revealAt = hook.revealAt !== undefined ? sec(hook.revealAt) : undefined;
@@ -449,7 +532,12 @@ const Question: React.FC<{ hook: Extract<Hook, { style: "question" }>; total: nu
           justifyContent: "center",
         }}
       >
-        <Caption text={hook.question} size={100} perWord={perWord} revealAt={revealAt} />
+        <Caption
+          text={hook.question}
+          size={100}
+          perWord={perWord}
+          revealAt={revealAt}
+        />
         <English text={hook.english} at={words * perWord + 4} />
       </div>
       {Array.from({ length: words }).map((_, i) => (
@@ -458,23 +546,39 @@ const Question: React.FC<{ hook: Extract<Hook, { style: "question" }>; total: nu
       {cuts.slice(1).map((c, i) => (
         <Sfx key={`c${i}`} at={c} name="snap" volume={0.18} />
       ))}
-      {revealAt !== undefined ? <Sfx at={revealAt} name="chime" volume={0.4} /> : null}
+      {revealAt !== undefined ? (
+        <Sfx at={revealAt} name="chime" volume={0.4} />
+      ) : null}
     </>
   );
 };
 
-const Counter: React.FC<{ hook: Extract<Hook, { style: "counter" }>; total: number }> = ({ hook, total }) => {
+const Counter: React.FC<{
+  hook: Extract<Hook, { style: "counter" }>;
+  total: number;
+}> = ({ hook, total }) => {
   const frame = useCurrentFrame();
   const landAt = sec(hook.landAt);
   const cuts = [...evenCuts(5, landAt), landAt];
-  const t = interpolate(frame, [0, landAt], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) });
+  const t = interpolate(frame, [0, landAt], [0, 1], {
+    ...clamp,
+    easing: Easing.out(Easing.exp),
+  });
   // Before it lands the last digits flicker like a slot machine.
   const from = hook.from ?? 0;
   const span = Math.abs(hook.figure.value - from);
-  const jitter = frame < landAt ? (rand(frame) - 0.5) * span * 0.04 * (1 - t) : 0;
-  const value = frame >= landAt ? hook.figure.value : Math.max(0, from + (hook.figure.value - from) * t + jitter);
+  const jitter =
+    frame < landAt ? (rand(frame) - 0.5) * span * 0.04 * (1 - t) : 0;
+  const value =
+    frame >= landAt
+      ? hook.figure.value
+      : Math.max(0, from + (hook.figure.value - from) * t + jitter);
   const landed = frame >= landAt;
-  const slam = spring({ frame: frame - landAt, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const slam = spring({
+    frame: frame - landAt,
+    fps,
+    config: { damping: 10, stiffness: 240, mass: 0.6 },
+  });
   const kick = kickAfter(frame - landAt, 9);
   const text = formatFigure(hook.figure, value);
   const sub = interpolate(frame, [landAt + 2, landAt + 10], [0, 1], clamp);
@@ -495,17 +599,25 @@ const Counter: React.FC<{ hook: Extract<Hook, { style: "counter" }>; total: numb
         <BigFigure
           text={text}
           size={text.length > 8 ? 168 : 220}
-          style={{ marginTop: 26, transform: `scale(${landed ? interpolate(slam, [0, 1], [1.35, 1]) : 1})` }}
+          style={{
+            marginTop: 26,
+            transform: `scale(${landed ? interpolate(slam, [0, 1], [1.35, 1]) : 1})`,
+          }}
         />
-        <div style={{ opacity: sub, transform: `translateY(${(1 - sub) * 30}px)` }}>
+        <div
+          style={{ opacity: sub, transform: `translateY(${(1 - sub) * 30}px)` }}
+        >
           <Caption text={hook.subtitle} size={66} style={{ marginTop: 26 }} />
           <English text={hook.english} at={landAt + 6} />
         </div>
       </AbsoluteFill>
       <Sfx at={0} name="riser" volume={0.35} />
-      {cuts.slice(0, -1).filter((_, i) => i % 2 === 0).map((c, i) => (
-        <Sfx key={i} at={c} name="tick" volume={0.18} />
-      ))}
+      {cuts
+        .slice(0, -1)
+        .filter((_, i) => i % 2 === 0)
+        .map((c, i) => (
+          <Sfx key={i} at={c} name="tick" volume={0.18} />
+        ))}
       <Sfx at={landAt} name="boom" volume={0.6} />
     </>
   );
@@ -520,8 +632,16 @@ const Half: React.FC<{
   start: number;
 }> = ({ shot, top, label, value, at, start }) => {
   const frame = useCurrentFrame();
-  const slide = spring({ frame: frame - start, fps, config: { damping: 15, stiffness: 220 } });
-  const pop = spring({ frame: frame - at, fps, config: { damping: 11, stiffness: 300, mass: 0.5 } });
+  const slide = spring({
+    frame: frame - start,
+    fps,
+    config: { damping: 15, stiffness: 220 },
+  });
+  const pop = spring({
+    frame: frame - at,
+    fps,
+    config: { damping: 11, stiffness: 300, mass: 0.5 },
+  });
   const shown = frame >= at;
   return (
     <div
@@ -550,7 +670,13 @@ const Half: React.FC<{
           transform: `scale(${interpolate(pop, [0, 1], [1.5, 1])})`,
         }}
       >
-        <Kicker text={label} style={{ background: top ? "rgba(8,22,39,0.85)" : COLORS.red, fontSize: 40 }} />
+        <Kicker
+          text={label}
+          style={{
+            background: top ? "rgba(8,22,39,0.85)" : COLORS.red,
+            fontSize: 40,
+          }}
+        />
         <div
           style={{
             marginTop: 18,
@@ -570,17 +696,35 @@ const Half: React.FC<{
   );
 };
 
-const Versus: React.FC<{ hook: Extract<Hook, { style: "versus" }>; total: number }> = ({ hook }) => {
+const Versus: React.FC<{
+  hook: Extract<Hook, { style: "versus" }>;
+  total: number;
+}> = ({ hook }) => {
   const frame = useCurrentFrame();
   const afterAt = sec(hook.after.at ?? 0.9);
   const changeAt = sec(hook.change.at ?? 1.8);
-  const slam = spring({ frame: frame - changeAt, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const slam = spring({
+    frame: frame - changeAt,
+    fps,
+    config: { damping: 10, stiffness: 240, mass: 0.6 },
+  });
   const kick = kickAfter(frame - changeAt, 9);
   const up = (hook.change.direction ?? "up") === "up";
   return (
     <>
-      <AbsoluteFill style={{ transform: `translate(${(rand(9) * 2 - 1) * 26 * kick}px, ${(rand(10) * 2 - 1) * 26 * kick}px)` }}>
-        <Half shot={hook.shots[0]} top label={hook.before.label} value={hook.before.value} at={0} start={-4} />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${(rand(9) * 2 - 1) * 26 * kick}px, ${(rand(10) * 2 - 1) * 26 * kick}px)`,
+        }}
+      >
+        <Half
+          shot={hook.shots[0]}
+          top
+          label={hook.before.label}
+          value={hook.before.value}
+          at={0}
+          start={-4}
+        />
         <Half
           shot={hook.shots[1] ?? hook.shots[0]}
           top={false}
@@ -616,7 +760,12 @@ const Versus: React.FC<{ hook: Extract<Hook, { style: "versus" }>; total: number
               minWidth: 144,
               padding: frame >= changeAt ? "0 44px" : 0,
               borderRadius: 72,
-              background: frame >= changeAt ? (up ? COLORS.up : COLORS.down) : COLORS.navyDeep,
+              background:
+                frame >= changeAt
+                  ? up
+                    ? COLORS.up
+                    : COLORS.down
+                  : COLORS.navyDeep,
               border: `6px solid ${COLORS.gold}`,
               display: "flex",
               alignItems: "center",
@@ -630,11 +779,24 @@ const Versus: React.FC<{ hook: Extract<Hook, { style: "versus" }>; total: number
               transform: `scale(${frame >= changeAt ? interpolate(slam, [0, 1], [1.8, 1]) : 1})`,
             }}
           >
-            {frame >= changeAt ? hook.change.text : <ArrowDown size={84} strokeWidth={3.5} color={COLORS.gold} />}
+            {frame >= changeAt ? (
+              hook.change.text
+            ) : (
+              <ArrowDown size={84} strokeWidth={3.5} color={COLORS.gold} />
+            )}
           </div>
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE.top + 74, display: "flex", justifyContent: "center" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: SAFE.top + 74,
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
         <Kicker text={hook.kicker} style={{ fontSize: 40 }} />
       </div>
       <Sfx at={0} name="whoosh" volume={0.3} />
@@ -657,9 +819,16 @@ const selectorSteps = (until: number) => {
   return steps.map(Math.round);
 };
 
-const TrueFalse: React.FC<{ hook: Extract<Hook, { style: "truefalse" }>; total: number }> = ({ hook, total }) => {
+const TrueFalse: React.FC<{
+  hook: Extract<Hook, { style: "truefalse" }>;
+  total: number;
+}> = ({ hook, total }) => {
   const frame = useCurrentFrame();
-  const labels = hook.labels ?? { question: "ĐÚNG HAY SAI?", yes: "ĐÚNG", no: "SAI" };
+  const labels = hook.labels ?? {
+    question: "ĐÚNG HAY SAI?",
+    yes: "ĐÚNG",
+    no: "SAI",
+  };
   const perWord = 2;
   const words = tokens(hook.statement).length;
   const steps = selectorSteps(total - 14);
@@ -702,11 +871,30 @@ const TrueFalse: React.FC<{ hook: Extract<Hook, { style: "truefalse" }>; total: 
           alignItems: "center",
         }}
       >
-        <Kicker text={labels.question} style={{ fontSize: 52, transform: "rotate(-2deg)" }} />
-        <Caption text={hook.statement} size={92} perWord={perWord} start={4} style={{ marginTop: 60 }} />
+        <Kicker
+          text={labels.question}
+          style={{ fontSize: 52, transform: "rotate(-2deg)" }}
+        />
+        <Caption
+          text={hook.statement}
+          size={92}
+          perWord={perWord}
+          start={4}
+          style={{ marginTop: 60 }}
+        />
         <English text={hook.english} at={4 + words * perWord + 4} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1300, display: "flex", justifyContent: "center", gap: 60 }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 1300,
+          display: "flex",
+          justifyContent: "center",
+          gap: 60,
+        }}
+      >
         {pill(labels.yes, COLORS.up, !settled && step > 0 && step % 2 === 1)}
         {pill(labels.no, COLORS.down, !settled && step > 0 && step % 2 === 0)}
       </div>
@@ -720,38 +908,73 @@ const TrueFalse: React.FC<{ hook: Extract<Hook, { style: "truefalse" }>; total: 
 
 /** Where a cut-out graphic sits in the moment hook: under the channel name, above the headline. */
 const BOX = { top: 250, height: 640 };
-const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" };
+const fill: React.CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  objectFit: "contain",
+};
 
 /**
  * A press moment: the shot creeps closer while camera flashes go off round the room and the
  * crowd murmurs; at `at` one big flash, the shot freezes with a jolt and the headline stamps in
  * between the two flags. A figure, if any, then counts up under it.
  */
-const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }) => {
+const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({
+  hook,
+}) => {
   const frame = useCurrentFrame();
   const at = sec(hook.at);
   const shot = hook.shots[0];
   const landed = frame >= at;
   // Camera flashes from the crowd before the moment, a little uneven like real ones.
-  const flashes = Array.from({ length: 7 }, (_, k) => Math.round(((k + 0.3 + rand(k + 40) * 0.5) * at) / 7.4));
+  const flashes = Array.from({ length: 7 }, (_, k) =>
+    Math.round(((k + 0.3 + rand(k + 40) * 0.5) * at) / 7.4),
+  );
   const last = [...flashes].reverse().find((f) => f <= frame);
-  const pop = last !== undefined && !landed ? interpolate(frame - last, [0, 3], [0.55, 0], clamp) : 0;
+  const pop =
+    last !== undefined && !landed
+      ? interpolate(frame - last, [0, 3], [0.55, 0], clamp)
+      : 0;
   const bloom = last !== undefined ? flashes.indexOf(last) : 0;
   const big = landed ? interpolate(frame - at, [0, 10], [1, 0], clamp) : 0;
-  const jolt = spring({ frame: frame - at, fps, config: { damping: 12, stiffness: 260, mass: 0.5 } });
+  const jolt = spring({
+    frame: frame - at,
+    fps,
+    config: { damping: 12, stiffness: 260, mass: 0.5 },
+  });
   const creep = Math.min(frame, at) / Math.max(1, at);
   const contain = shot.fit === "contain";
   const approach = hook.approach;
-  const gap = interpolate(frame, [0, at], [250, 0], { ...clamp, easing: Easing.in(Easing.quad) });
-  const scale = contain ? 0.92 + 0.04 * creep + (landed ? 0.05 * jolt : 0) : 1.22 - 0.1 * creep + (landed ? 0.06 * jolt : 0);
+  const gap = interpolate(frame, [0, at], [250, 0], {
+    ...clamp,
+    easing: Easing.in(Easing.quad),
+  });
+  const scale = contain
+    ? 0.92 + 0.04 * creep + (landed ? 0.05 * jolt : 0)
+    : 1.22 - 0.1 * creep + (landed ? 0.06 * jolt : 0);
   const kick = kickAfter(frame - at, 9);
   const drift = landed ? 0 : Math.sin(frame / 9) * 6;
-  const flagIn = spring({ frame: frame - at, fps, config: { damping: 13, stiffness: 220 } });
+  const flagIn = spring({
+    frame: frame - at,
+    fps,
+    config: { damping: 13, stiffness: 220 },
+  });
   const fig = hook.figure;
   const figAt = fig ? sec(fig.at) : 0;
-  const count = fig ? interpolate(frame, [figAt, figAt + 16], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
+  const count = fig
+    ? interpolate(frame, [figAt, figAt + 16], [0, 1], {
+        ...clamp,
+        easing: Easing.out(Easing.cubic),
+      })
+    : 0;
   const figLanded = fig !== undefined && frame >= figAt + 16;
-  const figPop = spring({ frame: frame - figAt - 16, fps, config: { damping: 10, stiffness: 240, mass: 0.6 } });
+  const figPop = spring({
+    frame: frame - figAt - 16,
+    fps,
+    config: { damping: 10, stiffness: 240, mass: 0.6 },
+  });
   const figIn = interpolate(frame, [figAt, figAt + 5], [0, 1], clamp);
   return (
     <>
@@ -792,11 +1015,32 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
               {approach && !landed ? (
                 <>
                   {/* The two sides reach for each other, faster and faster, and meet on the flash. */}
-                  <Media src={shot.src} start={0} style={{ ...fill, clipPath: `polygon(0% 0%, ${approach.left[0] * 100}% 0%, ${approach.left[1] * 100}% 100%, 0% 100%)`, transform: `translateX(${-gap}px)` }} />
-                  <Media src={shot.src} start={0} style={{ ...fill, clipPath: `polygon(${approach.right[0] * 100}% 0%, 100% 0%, 100% 100%, ${approach.right[1] * 100}% 100%)`, transform: `translateX(${gap}px)` }} />
+                  <Media
+                    src={shot.src}
+                    start={0}
+                    style={{
+                      ...fill,
+                      clipPath: `polygon(0% 0%, ${approach.left[0] * 100}% 0%, ${approach.left[1] * 100}% 100%, 0% 100%)`,
+                      transform: `translateX(${-gap}px)`,
+                    }}
+                  />
+                  <Media
+                    src={shot.src}
+                    start={0}
+                    style={{
+                      ...fill,
+                      clipPath: `polygon(${approach.right[0] * 100}% 0%, 100% 0%, 100% 100%, ${approach.right[1] * 100}% 100%)`,
+                      transform: `translateX(${gap}px)`,
+                    }}
+                  />
                 </>
               ) : (
-                <Media src={shot.src} start={0} clipFrom={shot.clipFrom} style={fill} />
+                <Media
+                  src={shot.src}
+                  start={0}
+                  clipFrom={shot.clipFrom}
+                  style={fill}
+                />
               )}
             </div>
           </>
@@ -812,7 +1056,12 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
               src={shot.src}
               start={0}
               clipFrom={shot.clipFrom}
-              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: shot.focus ?? "50% 50%" }}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: shot.focus ?? "50% 50%",
+              }}
             />
           </div>
         )}
@@ -821,8 +1070,8 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
             background: contain
               ? "transparent"
               : landed
-              ? `linear-gradient(180deg, rgba(8,22,39,0.35) 0%, rgba(8,22,39,${0.62 * Math.min(1, (frame - at) / 6)}) 45%, rgba(8,22,39,0.7) 100%)`
-              : "rgba(8,22,39,0.12)",
+                ? `linear-gradient(180deg, rgba(8,22,39,0.35) 0%, rgba(8,22,39,${0.62 * Math.min(1, (frame - at) / 6)}) 45%, rgba(8,22,39,0.7) 100%)`
+                : "rgba(8,22,39,0.12)",
           }}
         />
         {/* A flashgun going off somewhere in the crowd, then the whole frame catching it. */}
@@ -832,10 +1081,24 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
             opacity: pop * 1.6,
           }}
         />
-        <AbsoluteFill style={{ background: COLORS.white, opacity: Math.max(pop * 0.6, big) }} />
+        <AbsoluteFill
+          style={{
+            background: COLORS.white,
+            opacity: Math.max(pop * 0.6, big),
+          }}
+        />
       </AbsoluteFill>
       {hook.dateline ? (
-        <div style={{ position: "absolute", top: SAFE.top + 62, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            position: "absolute",
+            top: SAFE.top + 62,
+            left: 0,
+            right: 0,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
           <div
             style={{
               display: "flex",
@@ -851,7 +1114,14 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
               boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
             }}
           >
-            <div style={{ width: 14, height: 14, borderRadius: 7, background: COLORS.white }} />
+            <div
+              style={{
+                width: 14,
+                height: 14,
+                borderRadius: 7,
+                background: COLORS.white,
+              }}
+            />
             {hook.dateline}
           </div>
         </div>
@@ -868,11 +1138,27 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
         }}
       >
         {hook.flags ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 34, opacity: landed ? 1 : 0 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 34,
+              opacity: landed ? 1 : 0,
+            }}
+          >
             <div style={{ transform: `translateX(${(1 - flagIn) * -260}px)` }}>
               <FlagDisc country={hook.flags[0]} size={130} />
             </div>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 64, color: COLORS.gold, textShadow: outline(3), opacity: flagIn }}>
+            <div
+              style={{
+                fontFamily: FONT_DISPLAY,
+                fontWeight: 900,
+                fontSize: 64,
+                color: COLORS.gold,
+                textShadow: outline(3),
+                opacity: flagIn,
+              }}
+            >
               ×
             </div>
             <div style={{ transform: `translateX(${(1 - flagIn) * 260}px)` }}>
@@ -882,19 +1168,42 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
         ) : null}
         {hook.teaser && !landed ? (
           // Until the moment, a question in the headline's place; the headline answers it.
-          <div style={{ position: "absolute", left: SAFE.left - 30, right: VIDEO.width - SAFE.right + 30, top: contain ? BOX.top + BOX.height + 10 : 760 }}>
+          <div
+            style={{
+              position: "absolute",
+              left: SAFE.left - 30,
+              right: VIDEO.width - SAFE.right + 30,
+              top: contain ? BOX.top + BOX.height + 10 : 760,
+            }}
+          >
             <Caption text={hook.teaser} size={84} />
           </div>
         ) : null}
-        <Caption text={hook.headline} size={hook.headline.length > 34 ? 88 : 100} start={at + 2} style={{ marginTop: hook.flags ? 34 : 0 }} />
+        <Caption
+          text={hook.headline}
+          size={hook.headline.length > 34 ? 88 : 100}
+          start={at + 2}
+          style={{ marginTop: hook.flags ? 34 : 0 }}
+        />
         <English text={hook.english} at={at + 10} />
         {fig ? (
-          <div style={{ marginTop: contain ? 40 : 56, display: "flex", flexDirection: "column", alignItems: "center", opacity: figIn }}>
+          <div
+            style={{
+              marginTop: contain ? 40 : 56,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              opacity: figIn,
+            }}
+          >
             <Kicker text={fig.kicker} style={{ fontSize: 38 }} />
             <BigFigure
               text={formatFigure(fig.value, fig.value.value * count)}
               size={176}
-              style={{ marginTop: 18, transform: `scale(${figLanded ? interpolate(figPop, [0, 1], [1.25, 1]) : 1})` }}
+              style={{
+                marginTop: 18,
+                transform: `scale(${figLanded ? interpolate(figPop, [0, 1], [1.25, 1]) : 1})`,
+              }}
             />
             {fig.note ? (
               <div
@@ -905,7 +1214,12 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
                   fontSize: 40,
                   color: COLORS.white,
                   textShadow: outline(3),
-                  opacity: interpolate(frame, [figAt + 16, figAt + 24], [0, 1], clamp),
+                  opacity: interpolate(
+                    frame,
+                    [figAt + 16, figAt + 24],
+                    [0, 1],
+                    clamp,
+                  ),
                 }}
               >
                 {fig.note}
@@ -937,12 +1251,511 @@ const Moment: React.FC<{ hook: Extract<Hook, { style: "moment" }> }> = ({ hook }
   );
 };
 
+const VI_WEEKDAYS = [
+  "Chủ Nhật",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+];
+const DAY_MS = 86400000;
+const utcDay = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+
+/** One page of the tear-off calendar: month, big day number, weekday and the countdown line. */
+const CalendarPage: React.FC<{
+  time: number;
+  to: number;
+  note: string;
+  style?: React.CSSProperties;
+}> = ({ time, to, note, style }) => {
+  const d = new Date(time);
+  const left = Math.round((to - time) / DAY_MS);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        background: COLORS.white,
+        borderRadius: "0 0 22px 22px",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        boxShadow: "0 2px 0 #d9dde3, 0 4px 0 #c9ced6",
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          alignSelf: "stretch",
+          background: COLORS.red,
+          color: COLORS.white,
+          textAlign: "center",
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: 50,
+          letterSpacing: 3,
+          padding: "18px 0",
+        }}
+      >
+        THÁNG {d.getUTCMonth() + 1} · {d.getUTCFullYear()}
+      </div>
+      <div
+        style={{
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: 360,
+          lineHeight: 1.04,
+          color: COLORS.red,
+          marginTop: 6,
+        }}
+      >
+        {d.getUTCDate()}
+      </div>
+      <div
+        style={{
+          fontFamily: FONT_BODY,
+          fontWeight: 800,
+          fontSize: 58,
+          color: COLORS.navyDeep,
+        }}
+      >
+        {VI_WEEKDAYS[d.getUTCDay()]}
+      </div>
+      <div
+        style={{
+          marginTop: 20,
+          fontFamily: FONT_BODY,
+          fontWeight: 700,
+          fontSize: 38,
+          color: "#5b6775",
+        }}
+      >
+        {note.replace("{n}", String(left))}
+      </div>
+    </div>
+  );
+};
+
+/** The plane ticket that slides up over the calendar: route, price, then a stamp. */
+const Ticket: React.FC<{ ticket: CalendarTicket }> = ({ ticket }) => {
+  const frame = useCurrentFrame();
+  const at = sec(ticket.at);
+  const priceAt = sec(ticket.priceAt);
+  const stampAt = ticket.stamp ? sec(ticket.stamp.at) : Infinity;
+  const enter = spring({
+    frame: frame - at,
+    fps,
+    config: { damping: 16, stiffness: 120 },
+  });
+  const priced = frame >= priceAt;
+  const slam = spring({
+    frame: frame - priceAt,
+    fps,
+    config: { damping: 10, stiffness: 240, mass: 0.6 },
+  });
+  const stamped = frame >= stampAt;
+  const thud = spring({
+    frame: frame - stampAt,
+    fps,
+    config: { damping: 11, stiffness: 300, mass: 0.7 },
+  });
+  const kick = Math.max(
+    kickAfter(frame - priceAt, 7) * 0.6,
+    kickAfter(frame - stampAt, 9),
+  );
+  const shimmer = 0.55 + 0.25 * Math.sin(frame / 2.4);
+  if (frame < at) return null;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 110,
+        right: 110,
+        top: 310,
+        height: 800,
+        borderRadius: 34,
+        background: COLORS.white,
+        color: COLORS.navyDeep,
+        overflow: "hidden",
+        boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
+        transform: `translate(${(rand(frame) * 2 - 1) * 16 * kick}px, ${(1 - enter) * 1300 + (rand(frame + 3) * 2 - 1) * 16 * kick}px) rotate(${(1 - enter) * 8}deg)`,
+      }}
+    >
+      <div
+        style={{
+          background: COLORS.navy,
+          color: COLORS.white,
+          display: "flex",
+          alignItems: "center",
+          gap: 18,
+          padding: "26px 40px",
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: 40,
+          letterSpacing: 3,
+        }}
+      >
+        <Plane size={44} color={COLORS.gold} strokeWidth={2.4} />
+        {ticket.title}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "36px 50px 0",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 900,
+            fontSize: 120,
+            lineHeight: 1,
+          }}
+        >
+          {ticket.from.code}
+        </div>
+        <ArrowLeftRight size={76} color={COLORS.gold} strokeWidth={3} />
+        <div
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 900,
+            fontSize: 120,
+            lineHeight: 1,
+          }}
+        >
+          {ticket.to.code}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          padding: "8px 54px 0",
+          fontFamily: FONT_BODY,
+          fontWeight: 700,
+          fontSize: 34,
+          color: "#5b6775",
+        }}
+      >
+        <div>{ticket.from.name}</div>
+        <div>{ticket.to.name}</div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          margin: "34px 0 26px",
+          borderTop: "6px dashed #c9ced6",
+        }}
+      >
+        {[-1, 1].map((side) => (
+          <div
+            key={side}
+            style={{
+              position: "absolute",
+              top: -30,
+              [side < 0 ? "left" : "right"]: -30,
+              width: 54,
+              height: 54,
+              borderRadius: 27,
+              background: COLORS.navyDeep,
+            }}
+          />
+        ))}
+      </div>
+      <div
+        style={{
+          textAlign: "center",
+          fontFamily: FONT_BODY,
+          fontWeight: 800,
+          fontSize: 34,
+          color: "#5b6775",
+          textTransform: "uppercase",
+        }}
+      >
+        {ticket.label}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "baseline",
+          gap: 18,
+          marginTop: 6,
+          color: priced ? COLORS.red : "#c3c9d1",
+          opacity: priced ? 1 : shimmer,
+          transform: `scale(${priced ? interpolate(slam, [0, 1], [1.5, 1]) : 1})`,
+        }}
+      >
+        {ticket.pricePrefix ? (
+          <div
+            style={{
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: 52,
+              visibility: priced ? "visible" : "hidden",
+            }}
+          >
+            {ticket.pricePrefix}
+          </div>
+        ) : null}
+        <div
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 900,
+            fontSize: 124,
+            lineHeight: 1.1,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {priced ? ticket.price : ticket.price.replace(/[0-9]/g, "?")}
+        </div>
+      </div>
+      {ticket.footnote ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 40,
+            right: 40,
+            bottom: 26,
+            textAlign: "center",
+            fontFamily: FONT_BODY,
+            fontWeight: 600,
+            fontSize: 27,
+            color: "#6b7785",
+            opacity: interpolate(
+              frame,
+              [stampAt + 6, stampAt + 14],
+              [0, 1],
+              clamp,
+            ),
+          }}
+        >
+          {ticket.footnote}
+        </div>
+      ) : null}
+      {ticket.stamp && stamped ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 600,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              padding: "8px 24px",
+              border: `9px solid ${COLORS.red}`,
+              borderRadius: 16,
+              background: "rgba(255,255,255,0.86)",
+              color: COLORS.red,
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: 50,
+              letterSpacing: 1,
+              whiteSpace: "nowrap",
+              transform: `rotate(-6deg) scale(${interpolate(thud, [0, 1], [2.4, 1])})`,
+              opacity: interpolate(thud, [0, 0.3], [0, 1], clamp),
+            }}
+          >
+            {ticket.stamp.text}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const Calendar: React.FC<{
+  hook: Extract<Hook, { style: "calendar" }>;
+  total: number;
+}> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const last = utcDay(hook.date);
+  const to = utcDay(hook.countdown.to);
+  const tears = hook.tear ?? 7;
+  const every = 3;
+  const t0 = 2;
+  const fly = 10;
+  const landAt = t0 + (tears - 1) * every;
+  // Pages torn so far; the page under them shows `tears - torn` days before the last one.
+  const torn =
+    frame < t0 ? 0 : Math.min(tears, Math.floor((frame - t0) / every) + 1);
+  const under = last - (tears - torn) * DAY_MS;
+  const ticketAt = hook.ticket ? sec(hook.ticket.at) : Infinity;
+  const away = spring({
+    frame: frame - ticketAt,
+    fps,
+    config: { damping: 18, stiffness: 140 },
+  });
+  const land = kickAfter(frame - landAt - every, 7);
+  const lineIdx = hook.lines.reduce(
+    (k, l, i) => (frame >= sec(l.at) ? i : k),
+    -1,
+  );
+  const line = lineIdx >= 0 ? hook.lines[lineIdx] : undefined;
+  const lineStart = line ? sec(line.at) : 0;
+  const perWord = 2;
+  return (
+    <>
+      <ShotReel
+        shots={hook.shots}
+        cuts={evenCuts(45, total)}
+        dim={0.62}
+        blur={5}
+        soft
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 220,
+          width: 640,
+          top: 300,
+          height: 820,
+          opacity: frame >= ticketAt ? 1 - away : 1,
+          transform: `translate(${(rand(frame) * 2 - 1) * 14 * land}px, ${-away * 260}px) scale(${1 - away * 0.2})`,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 46,
+            borderRadius: "18px 18px 0 0",
+            background: "#c9ced6",
+            display: "flex",
+            justifyContent: "space-around",
+            alignItems: "center",
+            zIndex: 3,
+          }}
+        >
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 13,
+                background: "#5d6573",
+              }}
+            />
+          ))}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 46,
+            bottom: 0,
+            boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
+            borderRadius: "0 0 22px 22px",
+          }}
+        >
+          <CalendarPage time={under} to={to} note={hook.countdown.note} />
+          {Array.from({ length: tears })
+            .map((_, k) => k)
+            .reverse()
+            .map((k) => {
+              const start = t0 + k * every;
+              const p = (frame - start) / fly;
+              if (p < 0 || p >= 1) return null;
+              const e = Easing.in(Easing.quad)(p);
+              return (
+                <CalendarPage
+                  key={k}
+                  time={last - (tears - k) * DAY_MS}
+                  to={to}
+                  note={hook.countdown.note}
+                  style={{
+                    transformOrigin: "0% 0%",
+                    transform: `translate(${-e * 420}px, ${e * 520}px) rotate(${-e * 48}deg)`,
+                    opacity: 1 - e,
+                  }}
+                />
+              );
+            })}
+        </div>
+      </div>
+      {hook.ticket ? <Ticket ticket={hook.ticket} /> : null}
+      {line ? (
+        <div
+          key={lineIdx}
+          style={{
+            position: "absolute",
+            left: SAFE.left - 30,
+            right: VIDEO.width - SAFE.right - 30,
+            top: 1140,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <Caption
+            text={line.text}
+            size={84}
+            start={lineStart}
+            perWord={perWord}
+          />
+          <English
+            text={line.english}
+            at={lineStart + tokens(line.text).length * perWord + 4}
+          />
+        </div>
+      ) : null}
+      {Array.from({ length: tears }).map((_, k) => (
+        <Sfx
+          key={k}
+          at={t0 + k * every}
+          name="tear"
+          volume={0.5}
+          seconds={0.4}
+        />
+      ))}
+      <Sfx at={landAt + every} name="pop" volume={0.3} />
+      {hook.lines.map((l, i) => (
+        <Sfx key={`l${i}`} at={sec(l.at)} name="pop" volume={0.22} />
+      ))}
+      {hook.ticket ? (
+        <>
+          <Sfx at={ticketAt} name="whoosh" volume={0.35} />
+          <Sfx at={sec(hook.ticket.priceAt)} name="boom" volume={0.45} />
+          {hook.ticket.stamp ? (
+            <Sfx at={sec(hook.ticket.stamp.at)} name="boom" volume={0.6} />
+          ) : null}
+        </>
+      ) : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
-export const HookView: React.FC<{ hook: Hook; channel: string }> = ({ hook, channel }) => {
+export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
+  hook,
+  channel,
+}) => {
   const frame = useCurrentFrame();
   const total = hookFrames(hook);
-  if (hook.style === "collage") return <HookMontage montage={hook} channel={channel} durationInFrames={total} />;
-  const exit = interpolate(frame, [total - EXIT, total], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  if (hook.style === "collage")
+    return (
+      <HookMontage montage={hook} channel={channel} durationInFrames={total} />
+    );
+  const exit = interpolate(frame, [total - EXIT, total], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.cubic),
+  });
   const body = (() => {
     switch (hook.style) {
       case "flashcuts":
@@ -957,10 +1770,18 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({ hook, chan
         return <TrueFalse hook={hook} total={total} />;
       case "moment":
         return <Moment hook={hook} />;
+      case "calendar":
+        return <Calendar hook={hook} total={total} />;
     }
   })();
   return (
-    <AbsoluteFill style={{ opacity: 1 - exit, transform: `scale(${1 + exit * 0.25})`, filter: exit ? `blur(${exit * 12}px)` : undefined }}>
+    <AbsoluteFill
+      style={{
+        opacity: 1 - exit,
+        transform: `scale(${1 + exit * 0.25})`,
+        filter: exit ? `blur(${exit * 12}px)` : undefined,
+      }}
+    >
       {body}
       <Frame channel={channel} credit={hook.credit} />
       <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />

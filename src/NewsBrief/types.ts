@@ -318,8 +318,41 @@ export type Hook =
       teaser?: string;
       approach?: { left: [number, number]; right: [number, number] };
     })
+  /**
+   * A tear-off desk calendar: pages rip off one by one until `date`, each showing how many days
+   * are left until `countdown.to`; captions change under it, then a ticket slides up over the
+   * pad, its price lands and a stamp slams onto it.
+   */
+  | (HookBase & {
+      style: "calendar";
+      /** The last page, as YYYY-MM-DD. */
+      date: string;
+      /** How many pages tear off before it; defaults to 7. */
+      tear?: number;
+      /** e.g. { to: "2027-02-06", note: "Còn {n} ngày nữa là Tết" }; {n} counts down page by page. */
+      countdown: { to: string; note: string };
+      /** Captions in turn under the pad, each from `at` seconds; `**x**` highlights words. */
+      lines: { text: string; english?: string; at: number }[];
+      ticket?: CalendarTicket;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+/** A plane ticket for the calendar hook: a route, a price and an optional stamp. */
+export type CalendarTicket = {
+  at: number;
+  title: string;
+  from: { code: string; name: string };
+  to: { code: string; name: string };
+  label: string;
+  /** A small word before the price, e.g. "hơn". */
+  pricePrefix?: string;
+  price: string;
+  priceAt: number;
+  stamp?: { text: string; at: number };
+  /** Small print at the bottom, shown with the stamp, e.g. the figure the stamp compares with. */
+  footnote?: string;
+};
 
 export type GalleryItem = {
   /** A photo or a short muted clip. */

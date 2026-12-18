@@ -15,6 +15,7 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   truefalse: "Đúng hay sai",
   collage: "Ghép ảnh",
   moment: "Khoảnh khắc",
+  calendar: "Lịch đếm ngược",
 };
 
 export const hookReelFrames = (hooks: Hook[]) => hooks.reduce((total, hook) => total + hookFrames(hook) + 15, 0);
