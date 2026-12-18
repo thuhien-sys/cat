@@ -23,9 +23,9 @@ const shot = ({ src, focus }: Shot) => ({ src, focus });
 
 /**
  * Ways to open the story. The last five hooks were flashcuts (Dec 15), truefalse and moment
- * (Dec 16), versus and counter (Dec 17), so this one uses `question`: the puzzle is typed out
- * over quick cuts with its answer hidden, and "VẪN TĂNG" flips open as the narrator says
- * "rising".
+ * (Dec 16), versus and counter (Dec 17), so this one uses `question`'s typed caption over quick
+ * cuts: the headline "Đô la ở ngân hàng chạm 26.300" pops in word by word, the price on a yellow
+ * box, and stays up whole from 0.6 s so any frame works as the cover.
  */
 export const dollarHookOptions = {
   question: {
@@ -33,9 +33,8 @@ export const dollarHookOptions = {
     // Held into the next sentence so the answer stays up for over a second.
     seconds: T.intro.cues.s2 + 0.6,
     shots: [shot(M.dollars), shot(M.boj), shot(M.hcmc), shot(M.dollarPile)],
-    question: "Đô la thế giới giảm, sao ở Việt Nam [[vẫn tăng?]]",
-    english: "The dollar is falling worldwide. Why is it rising in Vietnam?",
-    revealAt: T.intro.cues.rise - 0.25,
+    question: "Đô la ở ngân hàng chạm **26.300**",
+    english: "The dollar at Vietnam's banks hits 26,300 dong",
   },
   counter: {
     style: "counter",
