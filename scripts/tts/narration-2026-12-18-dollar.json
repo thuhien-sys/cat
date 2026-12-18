@@ -1,0 +1,133 @@
+{
+  "name": "dollar-2026-12-18",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "The US dollar is weakening around the world.",
+        "But at Vietnam's banks, it keeps rising.",
+        "Today, Vietcombank's selling price is twenty six thousand, two hundred ninety dong per dollar.",
+        "At Techcombank, it's twenty six thousand, three hundred."
+      ],
+      "cues": {
+        "s0": [0, "The US"],
+        "s1": [1, "But"],
+        "rise": [1, "rising"],
+        "s2": [2, "Today"],
+        "s3": [3, "At Techcombank"]
+      }
+    },
+    {
+      "id": "world",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "Why is the dollar weaker?",
+        "Yesterday, Europe's central bank raised its rate to two point seven five percent, its third hike this year.",
+        "This morning, Japan raised its rate to one point five percent, the highest in thirty one years.",
+        "Higher rates make the euro and the yen stronger, so the dollar slips against other currencies."
+      ],
+      "cues": {
+        "s0": [0, "Why"],
+        "s1": [1, "Yesterday"],
+        "s2": [2, "This morning"],
+        "s3": [3, "Higher"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "So why is it rising here?",
+        "Experts point to two reasons.",
+        "Vietnam is cutting interest rates while America and Europe raise theirs, and that gap puts pressure on the dong.",
+        "And at the end of the year, businesses need more dollars to pay for imports and foreign debts, so demand goes up."
+      ],
+      "cues": {
+        "s0": [0, "So why"],
+        "s1": [1, "Experts"],
+        "cut": [2, "Vietnam is"],
+        "gap": [2, "and that gap"],
+        "s3": [3, "And at"],
+        "demand": [3, "so demand"]
+      }
+    },
+    {
+      "id": "next",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "What's next?",
+        "Today, the State Bank's central rate rose eight dong, to twenty five thousand, seven hundred twenty five.",
+        "Banks can sell up to five percent above it, so the ceiling is about twenty seven thousand.",
+        "Analysts at M B S Securities forecast twenty six thousand four hundred to twenty six thousand six hundred dong by the end of the year."
+      ],
+      "cues": {
+        "s0": [0, "What's"],
+        "s1": [1, "Today"],
+        "s2": [2, "Banks"],
+        "s3": [3, "Analysts"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Weaken.",
+        "<pause 1.0>",
+        "The dollar is weakening around the world.",
+        "Hike.",
+        "<pause 1.0>",
+        "It was Europe's third rate hike this year.",
+        "Demand.",
+        "<pause 1.0>",
+        "At the end of the year, demand for dollars goes up.",
+        "Forecast.",
+        "<pause 1.0>",
+        "Analysts forecast a higher dollar by the end of the year.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Weaken"],
+        "f1": [2, "The dollar"],
+        "c2": [3, "Hike"],
+        "f2": [5, "It was"],
+        "c3": [6, "Demand"],
+        "f3": [8, "At the end"],
+        "c4": [9, "Forecast"],
+        "f4": [11, "Analysts"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "Planning to travel or study abroad?",
+        "Would you buy dollars now, or wait?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "plan": [0, "Planning"],
+        "question": [1, "Would"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

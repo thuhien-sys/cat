@@ -2,10 +2,10 @@
 // Narration sped up 1.2x. Times are seconds; cues are seconds into their scene.
 export const TIMING = {
   "intro": { seconds: 7.96, voice: { from: 0.0, to: 6.96, at: 0.3 }, cues: { "s0": 0.3, "s1": 2.17, "cut": 3.2, "s2": 3.97 } },
-  "world": { seconds: 12.22, voice: { from: 7.46, to: 18.57, at: 0.4 }, cues: { "s0": 0.4, "s1": 4.41, "s2": 8.57 } },
-  "why": { seconds: 13.79, voice: { from: 19.07, to: 31.76, at: 0.4 }, cues: { "s0": 0.4, "s1": 2.32, "deposit": 5.39, "s2": 7.85, "loans": 8.42, "s3": 9.3, "grow": 10.16 } },
-  "you": { seconds: 11.19, voice: { from: 32.26, to: 42.15, at: 0.4 }, cues: { "s0": 0.4, "s1": 1.88, "s2": 6.04, "s3": 8.03 } },
-  "review": { seconds: 17.38, voice: { from: 42.65, to: 58.93, at: 0.3 }, cues: { "c1": 0.3, "f1": 2.06, "c2": 3.85, "f2": 5.95, "c3": 7.86, "f3": 9.82, "c4": 11.28, "f4": 13.1, "cta": 14.95 } },
-  "card": { seconds: 5.35, voice: { from: 59.43, to: 63.38, at: 0.4 }, cues: { "question": 0.4 } },
-  "close": { seconds: 3.8, voice: { from: 63.88, to: 66.58, at: 0.3 }, cues: { "slogan": 0.3 } },
+  "world": { seconds: 13.01, voice: { from: 7.46, to: 19.37, at: 0.4 }, cues: { "s0": 0.4, "s1": 4.87, "s2": 9.37 } },
+  "why": { seconds: 14.22, voice: { from: 19.87, to: 32.98, at: 0.4 }, cues: { "s0": 0.4, "s1": 2.32, "deposit": 5.39, "s2": 7.85, "loans": 8.62, "s3": 9.73, "grow": 10.58 } },
+  "you": { seconds: 11.19, voice: { from: 33.48, to: 43.37, at: 0.4 }, cues: { "s0": 0.4, "s1": 1.88, "s2": 6.04, "s3": 8.03 } },
+  "review": { seconds: 17.9, voice: { from: 43.87, to: 60.67, at: 0.3 }, cues: { "c1": 0.3, "f1": 2.06, "c2": 3.85, "f2": 5.95, "c3": 7.96, "f3": 9.92, "c4": 11.81, "f4": 13.63, "cta": 15.47 } },
+  "card": { seconds: 5.35, voice: { from: 61.17, to: 65.12, at: 0.4 }, cues: { "question": 0.4 } },
+  "close": { seconds: 3.8, voice: { from: 65.62, to: 68.33, at: 0.3 }, cues: { "slogan": 0.3 } },
 } as const;
