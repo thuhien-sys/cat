@@ -55,3 +55,57 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 ## Duyệt trước khi xuất
 
 Mỗi tập gửi ảnh xem trước để duyệt trước khi xuất video, gồm các phương án mở đầu, các cảnh bản tin và phần ôn từ.
+
+## Làm từ góc nhìn người xem (đúc kết 20/12/2026)
+
+Mỗi tập phải trả lời được: người xem dừng lại vì điều gì, học được gì, và vì sao ở lại đến hết.
+
+### Trước khi làm
+
+- Viết một câu: "Xem xong, người xem biết ___ và dùng được các từ ___". Không viết được câu này thì đề tài chưa rõ.
+- Chọn góc gần với người xem: tiền của họ, Tết của họ, công việc của họ. Không chỉ đọc lại số liệu.
+- Không làm cùng một mảng (vàng, đô la, lãi suất…) quá hai tập trong một tuần.
+
+### Phần mở đầu: chỉn chu nhất trong cả video
+
+- **Một ý duy nhất.** Ưu tiên một câu hỏi hay một hình ảnh khiến người xem thấy chính mình trong đó. Không dồn nhiều con số vào phần mở đầu.
+- **Khung hình đầu tiên phải đẹp như ảnh bìa.**
+- **Chữ:**
+  - Viết hoa đầu câu, không VIẾT HOA cả câu.
+  - Tối đa 3 dòng, mỗi dòng ngắn. Tự ngắt dòng theo ý, không để một chữ lẻ rớt xuống dòng.
+  - Mỗi khung chỉ một điểm nhấn: đổi màu vàng hoặc gạch chân. Không đặt khung vàng sau nhiều chữ.
+  - Dòng tiếng Anh nhỏ, chữ thường, màu trắng nhạt.
+- **Ảnh:**
+  - Nét, chọn theo câu chuyện chứ không theo "có sẵn".
+  - Không làm mờ và tối cả khung. Chỉ phủ dải chuyển màu ở vùng có chữ.
+  - Ảnh ngang thì đặt ở nửa trên hoặc chia đôi màn hình, để không phải phóng to làm vỡ ảnh. Ưu tiên clip dọc tự quay ở Việt Nam.
+- **Chuyển động và âm thanh:**
+  - Chuyển động chậm và có lý do: đẩy ảnh vào nhẹ, chữ hiện theo dòng.
+  - Cả phần mở đầu tối đa một cú nhấn (rung, tiếng "boom").
+  - Giọng đọc là chính, tiếng động chỉ điểm xuyết.
+
+### Giữa video
+
+- Không dùng cùng một kiểu hình (ví dụ bảng số) cho ba cảnh liền nhau.
+- Cứ 10–15 giây cần một "móc" giữ chân: câu hỏi chuyển cảnh, hình đổi hẳn, thứ tự 1/3, 2/3…
+- Mỗi đoạn tiếng Anh tối đa khoảng 40 từ, để chữ không bị thu nhỏ.
+
+### Vùng TikTok che
+
+Giữ chữ quan trọng trong khoảng y 220–1540 và x 60–930 (khung 1080×1920). Các vùng TikTok che (ước lượng, tùy máy):
+
+- trên cùng: thanh tab;
+- cột phải: các nút thích, bình luận, chia sẻ;
+- phía dưới: tên kênh, mô tả, tên bài nhạc.
+
+### Sau khi xuất: xem lại như người xem
+
+Xem trọn video trên điện thoại rồi trả lời thật lòng năm câu:
+
+1. Ba giây đầu có khiến mình dừng lướt không?
+2. Đề tài có chạm đến túi tiền hay cuộc sống của người xem không?
+3. Xem xong có kể lại được một ý của tin và dùng được ba từ không?
+4. Có đoạn nào chán, chữ quá dày, hình lặp lại không?
+5. Có lý do để lưu, chia sẻ hay bình luận không?
+
+Câu nào chưa đạt thì ghi lại và sửa ngay ở tập sau.
