@@ -11,12 +11,12 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { FONT_BODY, FONT_DISPLAY } from "../fonts";
+import { FONT_BODY, FONT_DISPLAY, FONT_SERIF } from "../fonts";
 import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { CalendarTicket, Hook, HookFigure, HookShot, ScalePan } from "./types";
+import { CalendarTicket, Hook, HookFigure, HookShot, ReceiptSpec, ScalePan } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -2114,6 +2114,279 @@ const Scale: React.FC<{
   );
 };
 
+/** Sentence-case text where `**x**` is set in gold: colour is the only emphasis, no boxes. */
+const Gold: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
+      part.startsWith("**") ? (
+        <span key={i} style={{ color: COLORS.gold }}>
+          {part.slice(2, -2)}
+        </span>
+      ) : (
+        <React.Fragment key={i}>{part}</React.Fragment>
+      ),
+    )}
+  </>
+);
+
+/** A line that rises into place from behind a mask over `dur` frames from frame `at`. */
+const Rise: React.FC<{ at: number; dur?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({
+  at,
+  dur = 14,
+  style,
+  children,
+}) => {
+  const frame = useCurrentFrame();
+  if (frame < at) return null;
+  const p = interpolate(frame, [at, at + dur], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  // The padding keeps Vietnamese accents inside the mask.
+  return (
+    <div style={{ overflow: "hidden", paddingTop: 14, marginTop: -14, ...style }}>
+      <div style={{ transform: `translateY(${(1 - p) * 100}%)`, opacity: p }}>{children}</div>
+    </div>
+  );
+};
+
+/** A red pen line drawn left to right over its parent from frame `at`. */
+const Strike: React.FC<{ at: number }> = ({ at }) => {
+  const frame = useCurrentFrame();
+  if (frame < at) return null;
+  const p = interpolate(frame, [at, at + 7], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: -6,
+        top: "54%",
+        height: 5,
+        width: `calc(${p * 100}% + 12px)`,
+        background: COLORS.red,
+        borderRadius: 3,
+        transform: "rotate(-3deg)",
+      }}
+    />
+  );
+};
+
+/** A pen correction written above the struck text, from frame `at`. */
+const Correction: React.FC<{ at: number; text: string; align: "left" | "right" }> = ({ at, text, align }) => {
+  const frame = useCurrentFrame();
+  if (frame < at) return null;
+  const p = interpolate(frame, [at, at + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        [align]: -4,
+        top: -50,
+        fontFamily: FONT_SERIF,
+        fontStyle: "italic",
+        fontWeight: 700,
+        fontSize: 44,
+        color: COLORS.red,
+        whiteSpace: "nowrap",
+        opacity: p,
+        transform: `translateY(${(1 - p) * 10}px) rotate(-4deg)`,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+const RECEIPT_ROW_GAP = 6;
+
+const Receipt: React.FC<{ spec: ReceiptSpec }> = ({ spec }) => {
+  const frame = useCurrentFrame();
+  const at = sec(spec.at);
+  const enter = interpolate(frame, [at, at + 16], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const fixAt = spec.fix ? sec(spec.fix.at) : Infinity;
+  const note = spring({ frame: frame - fixAt - 14, fps, config: { damping: 14, stiffness: 160 } });
+  if (frame < at) return null;
+  const ink = "#1b2430";
+  const faint = "#7a8190";
+  return (
+    <div style={{ position: "absolute", left: 110, right: 110, top: 1000, transform: `translateY(${(1 - enter) * 140}px)`, opacity: enter }}>
+      <div style={{ background: "#fbf8f1", color: ink, borderRadius: "12px 12px 0 0", padding: "30px 48px 24px", boxShadow: "0 30px 70px rgba(0,0,0,0.5)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 26, letterSpacing: 5, color: faint }}>{spec.title}</div>
+          {spec.tag ? (
+            <div style={{ fontFamily: FONT_BODY, fontWeight: 600, fontSize: 24, color: faint, border: `2px solid ${faint}`, borderRadius: 20, padding: "2px 14px" }}>
+              {spec.tag}
+            </div>
+          ) : null}
+        </div>
+        <div style={{ borderTop: `3px dashed #c8c2b4`, margin: "20px 0 6px" }} />
+        {spec.rows.map((row, i) => {
+          const rowAt = at + 10 + i * RECEIPT_ROW_GAP;
+          const shown = interpolate(frame, [rowAt, rowAt + 6], [0, 1], clamp);
+          const fixed = row.fixLabel !== undefined || row.fixValue !== undefined;
+          const mark = row.markAt === undefined ? 0 : interpolate(frame, [sec(row.markAt), sec(row.markAt) + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+          return (
+            <div key={i} style={{ opacity: shown, position: "relative" }}>
+              {mark ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: -18,
+                    bottom: 0,
+                    height: 62,
+                    width: `calc(${mark * 100}% + 36px)`,
+                    background: "rgba(240,180,41,0.32)",
+                    borderRadius: 6,
+                  }}
+                />
+              ) : null}
+              {row.total ? <div style={{ borderTop: `3px dashed #c8c2b4`, margin: "14px 0 0" }} /> : null}
+              <div
+                style={{
+                  position: "relative",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  paddingTop: fixed ? 50 : 16,
+                  paddingBottom: 6,
+                  fontFamily: FONT_BODY,
+                  fontWeight: row.total ? 800 : 600,
+                  fontSize: row.total ? 52 : 44,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {row.fixLabel ? (
+                  <span>
+                    {row.label.slice(0, row.label.lastIndexOf(" ") + 1)}
+                    <span style={{ position: "relative" }}>
+                      {row.label.slice(row.label.lastIndexOf(" ") + 1)}
+                      <Strike at={fixAt} />
+                      <Correction at={fixAt + 6} text={row.fixLabel} align="left" />
+                    </span>
+                  </span>
+                ) : (
+                  <span>{row.label}</span>
+                )}
+                <span style={{ position: "relative" }}>
+                  {row.value}
+                  {row.fixValue ? <Strike at={fixAt + 3} /> : null}
+                  {row.fixValue ? <Correction at={fixAt + 9} text={row.fixValue} align="right" /> : null}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <svg width={860} height={22} style={{ display: "block" }}>
+        <polygon
+          points={Array.from({ length: 29 }, (_, k) => `${k * 30},0 ${k * 30 + 15},20`).join(" ") + " 860,0"}
+          fill="#fbf8f1"
+        />
+      </svg>
+      {spec.fix?.note ? (
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: -40,
+            whiteSpace: "nowrap",
+            fontFamily: FONT_BODY,
+            fontWeight: 800,
+            fontSize: 42,
+            color: COLORS.white,
+            background: COLORS.red,
+            borderRadius: 40,
+            padding: "8px 26px",
+            boxShadow: "0 14px 34px rgba(0,0,0,0.45)",
+            opacity: frame >= fixAt + 14 ? note : 0,
+            transform: `translateX(-50%) rotate(-4deg) scale(${interpolate(note, [0, 1], [0.6, 1])})`,
+          }}
+        >
+          {spec.fix.note}
+        </div>
+      ) : null}
+      {spec.footnote ? (
+        <Rise at={sec(spec.footnote.at)} style={{ marginTop: 44 }}>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 500, fontSize: 32, color: "rgba(255,255,255,0.78)", textAlign: "center" }}>
+            {spec.footnote.text}
+          </div>
+        </Rise>
+      ) : null}
+    </div>
+  );
+};
+
+/**
+ * The calm editorial opening: a sharp photo on the top half that drifts in slowly, a headline
+ * that builds line by line, and a receipt that prints itself and then gets corrected in pen.
+ */
+const ReceiptHook: React.FC<{ hook: Extract<Hook, { style: "receipt" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  // A slow push-in towards the photo's focus point, tight enough to keep shop signs at the top out.
+  const drift = interpolate(frame, [0, total], [1.12, 1.2]);
+  const fixAt = hook.receipt.fix ? sec(hook.receipt.fix.at) : Infinity;
+  return (
+    <>
+      <AbsoluteFill style={{ background: "#0b1422" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: VIDEO.width, height: 900, overflow: "hidden" }}>
+        <Media
+          src={hook.shots[0].src}
+          clipFrom={hook.shots[0].clipFrom}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: hook.shots[0].focus ?? "50% 50%",
+            transform: `scale(${drift})`,
+            transformOrigin: hook.shots[0].focus ?? "50% 50%",
+          }}
+        />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0) 24%, rgba(11,20,34,0) 40%, rgba(11,20,34,0.82) 70%, #0b1422 96%)" }} />
+      </div>
+      <div style={{ position: "absolute", left: 90, right: 150, top: 530, textShadow: "0 2px 18px rgba(0,0,0,0.45)" }}>
+        {hook.kicker ? (
+          <Rise at={-15}>
+            <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: COLORS.gold }}>{hook.kicker}</div>
+          </Rise>
+        ) : null}
+        <div style={{ marginTop: 10 }}>
+          {hook.lines.map((l, i) => (
+            <Rise key={i} at={sec(l.at)}>
+              <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 82, lineHeight: 1.14, letterSpacing: -1, color: COLORS.white }}>
+                <Gold text={l.text} />
+              </div>
+            </Rise>
+          ))}
+        </div>
+        <div style={{ position: "relative", height: 52, marginTop: 14 }}>
+          {(hook.english ?? []).map((e, i, all) => {
+            const from = sec(e.at);
+            const fadeIn = interpolate(frame, [from, from + 8], [0, 1], clamp);
+            const next = all[i + 1];
+            const o = next ? fadeIn * interpolate(frame, [sec(next.at) - 4, sec(next.at)], [1, 0], clamp) : fadeIn;
+            return (
+              <div key={i} style={{ position: "absolute", left: 0, top: 0, fontFamily: FONT_BODY, fontWeight: 500, fontSize: 34, color: "rgba(255,255,255,0.72)", opacity: o }}>
+                {e.text}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <Receipt spec={hook.receipt} />
+      {hook.lines.map((l, i) =>
+        l.at > 0 ? <Sfx key={`l${i}`} at={sec(l.at)} name="tick" volume={0.12} /> : null,
+      )}
+      {hook.receipt.rows.map((row, i) => {
+        const printAt = sec(hook.receipt.at) + 10 + i * RECEIPT_ROW_GAP;
+        return (
+          <React.Fragment key={`r${i}`}>
+            {printAt >= 0 ? <Sfx at={printAt} name="tick" volume={0.1} /> : null}
+            {row.markAt !== undefined ? <Sfx at={sec(row.markAt)} name="tick" volume={0.16} /> : null}
+          </React.Fragment>
+        );
+      })}
+      {hook.receipt.fix ? <Sfx at={fixAt + 14} name="chime" volume={0.3} /> : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -2147,19 +2420,23 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <Calendar hook={hook} total={total} />;
       case "scale":
         return <Scale hook={hook} total={total} />;
+      case "receipt":
+        return <ReceiptHook hook={hook} total={total} />;
     }
   })();
+  // The calm styles leave with a plain fade; the others zoom through with a whoosh.
+  const calm = hook.style === "receipt";
   return (
     <AbsoluteFill
       style={{
         opacity: 1 - exit,
-        transform: `scale(${1 + exit * 0.25})`,
-        filter: exit ? `blur(${exit * 12}px)` : undefined,
+        transform: calm ? undefined : `scale(${1 + exit * 0.25})`,
+        filter: exit && !calm ? `blur(${exit * 12}px)` : undefined,
       }}
     >
       {body}
       <Frame channel={channel} credit={hook.credit} />
-      <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />
+      {calm ? null : <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />}
     </AbsoluteFill>
   );
 };

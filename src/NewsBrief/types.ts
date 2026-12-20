@@ -373,8 +373,45 @@ export type Hook =
       /** Captions in turn under the scale, each from `at` seconds; `**x**` highlights words. */
       lines: { text: string; english?: string; at: number }[];
     })
+  /**
+   * A calm, editorial opening: a sharp photo on the top half, a sentence-case headline that
+   * builds line by line, and a shop receipt that prints itself; at `fix.at` a pen strikes one
+   * figure and writes the new one beside it. One accent only, no shakes.
+   */
+  | (HookBase & {
+      style: "receipt";
+      /** shots[0] fills the top half and drifts in slowly. */
+      kicker?: string;
+      /** Headline lines, each appearing at `at`; `**x**` sets words in gold. */
+      lines: { text: string; at: number }[];
+      english?: { text: string; at: number }[];
+      receipt: ReceiptSpec;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+/** The receipt in the receipt hook; a row with `fix` is struck through and corrected at `fix.at`. */
+export type ReceiptSpec = {
+  at: number;
+  title: string;
+  tag?: string;
+  /**
+   * `fixLabel` replaces only the label's last word (e.g. the "8%" of "Thuế VAT 8%"), which gets
+   * struck through in red pen; `fixValue` replaces the whole value.
+   */
+  rows: {
+    label: string;
+    value: string;
+    total?: boolean;
+    fixLabel?: string;
+    fixValue?: string;
+    /** Seconds when a pale marker sweeps behind the row, as the narrator reads it. */
+    markAt?: number;
+  }[];
+  fix?: { at: number; note?: string };
+  /** Small print under the receipt, from `at`. */
+  footnote?: { text: string; at: number };
+};
 
 /** One pan of the scale hook: what sits on it and the price tag that fills in at `at`. */
 export type ScalePan = {

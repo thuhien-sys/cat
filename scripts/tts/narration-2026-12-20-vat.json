@@ -1,0 +1,118 @@
+{
+  "name": "vat-2026-12-20",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Shopping for Tet in January?",
+        "Your bill could cost more.",
+        "Right now, veeaytee on most goods is eight percent.",
+        "From January first, it's set to go back to ten.",
+        "Unless the government extends the cut."
+      ],
+      "cues": {
+        "s0": [0, "Shopping"],
+        "s1": [1, "Your"],
+        "s2": [2, "Right"],
+        "eight": [2, "eight"],
+        "s3": [3, "From"],
+        "ten": [3, "ten"],
+        "s4": [4, "Unless"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "How did we get here?",
+        "In July twenty twenty five, Vietnam cut veeaytee from ten percent to eight, to help shoppers and businesses.",
+        "That cut expires on December thirty first.",
+        "The government has asked the Finance Ministry to study the next step, but there's no decision yet."
+      ],
+      "cues": {
+        "s0": [0, "How"],
+        "s1": [1, "In July"],
+        "s2": [2, "That cut"],
+        "s3": [3, "The government"],
+        "decision": [3, "but there's"]
+      }
+    },
+    {
+      "id": "you",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "So what does it mean for you?",
+        "Ten percent instead of eight is two percentage points more.",
+        "On two million dong of shopping before tax, you'd pay forty thousand dong more.",
+        "Planning a big purchase, like a fridge or a TV? Buying before January first could save you almost two percent."
+      ],
+      "cues": {
+        "s0": [0, "So what"],
+        "s1": [1, "Ten"],
+        "s2": [2, "On two"],
+        "s3": [3, "Planning"],
+        "save": [3, "Buying"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Cut.",
+        "<pause 1.0>",
+        "Vietnam cut veeaytee from ten percent to eight.",
+        "Expire.",
+        "<pause 1.0>",
+        "The tax cut expires on December thirty first.",
+        "Percentage point.",
+        "<pause 1.0>",
+        "Ten percent is two percentage points more than eight.",
+        "Purchase.",
+        "<pause 1.0>",
+        "A fridge is a big purchase.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Cut"],
+        "f1": [2, "Vietnam"],
+        "c2": [3, "Expire"],
+        "f2": [5, "The tax"],
+        "c3": [6, "Percentage"],
+        "f3": [8, "Ten"],
+        "c4": [9, "Purchase"],
+        "f4": [11, "A fridge"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "Will you do your big shopping before January first?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Will"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

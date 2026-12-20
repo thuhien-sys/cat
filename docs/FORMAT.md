@@ -23,6 +23,7 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 | `moment` | Khoảnh khắc | Một sự kiện: đèn flash, tiếng ồn họp báo, đến khoảnh khắc (cái bắt tay) thì tiêu đề đóng dấu. Dùng ảnh hoặc clip hợp pháp, hoặc một hình vẽ tượng trưng (`fit: "contain"`) |
 | `calendar` | Lịch đếm ngược | Tin gắn với một ngày (Tết, hạn chót): lịch xé từng tờ, đếm số ngày còn lại, câu hỏi đổi dưới lịch, rồi tấm vé trượt lên, giá hiện ra và con dấu đập xuống |
 | `scale` | Cán cân | Tin so sánh hai mức giá của cùng một thứ (vàng SJC và thế giới…): hai đĩa cân cùng đặt một món, thẻ giá dưới mỗi đĩa lần lượt hiện số, rồi cán cân đổ hẳn về bên đắt và con số chênh lệch đập xuống |
+| `receipt` | Hóa đơn | Tin chạm tới số tiền người xem trả (thuế, phí, giá…): phong cách điềm tĩnh kiểu tạp chí. Ảnh sắc nét nửa trên đẩy vào rất chậm, tiêu đề chữ thường xây dần từng dòng với một chữ nhấn màu vàng, một hóa đơn mẫu hiện sẵn từ khung đầu; khi lời đọc nhắc con số thì dòng đó được tô dấu, rồi bút đỏ gạch và sửa. Không rung, không "đập"; thoát bằng mờ dần |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.
