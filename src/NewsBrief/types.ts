@@ -75,7 +75,13 @@ export type ScreenVisual =
       after: string;
       at?: number;
     }
-  | { type: "title"; kicker: string; title: string; subtitle?: string; direction?: "up" | "down" }
+  | {
+      type: "title";
+      kicker: string;
+      title: string;
+      subtitle?: string;
+      direction?: "up" | "down";
+    }
   | {
       type: "chips";
       kicker: string;
@@ -88,7 +94,13 @@ export type ScreenVisual =
   | {
       /** Sample account numbers, one at a time, with their last `highlight` digits in gold. */
       type: "numbers";
-      items: { label: string; digits: string; highlight: number; note?: string; at?: number }[];
+      items: {
+        label: string;
+        digits: string;
+        highlight: number;
+        note?: string;
+        at?: number;
+      }[];
     }
   | {
       /** A web app window whose rows get approved one by one, beside a donut chart. */
@@ -263,10 +275,20 @@ export type Hook =
       text: string;
       english?: string;
       cutEvery?: number;
-      reveal: { title: string; subtitle?: string; at: number; direction?: "up" | "down" };
+      reveal: {
+        title: string;
+        subtitle?: string;
+        at: number;
+        direction?: "up" | "down";
+      };
     })
   /** A question typed word by word with its key part, written [[like this]], kept hidden. */
-  | (HookBase & { style: "question"; question: string; english?: string; revealAt?: number })
+  | (HookBase & {
+      style: "question";
+      question: string;
+      english?: string;
+      revealAt?: number;
+    })
   /** A figure rolling up over rapid cuts until it lands, with a shake, at `landAt`. */
   | (HookBase & {
       style: "counter";
@@ -335,8 +357,34 @@ export type Hook =
       lines: { text: string; english?: string; at: number }[];
       ticket?: CalendarTicket;
     })
+  /**
+   * A balance with the same thing on both pans and a price tag under each: the tags fill in,
+   * then the beam drops to the dearer side and the difference slams in between them.
+   */
+  | (HookBase & {
+      style: "scale";
+      /** The cheaper pan, on the left. */
+      left: ScalePan;
+      /** The dearer pan, on the right; the beam drops this way at `tiltAt`. */
+      right: ScalePan;
+      tiltAt: number;
+      /** Slams in between the tags just after the tilt, e.g. { kicker: "CHÊNH LỆCH", text: "GẦN 20 TRIỆU" }. */
+      badge?: { kicker?: string; text: string; at: number };
+      /** Captions in turn under the scale, each from `at` seconds; `**x**` highlights words. */
+      lines: { text: string; english?: string; at: number }[];
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+/** One pan of the scale hook: what sits on it and the price tag that fills in at `at`. */
+export type ScalePan = {
+  label: string;
+  value: string;
+  note?: string;
+  at: number;
+  /** Gold bars stacked on the pan; defaults to 3. */
+  bars?: number;
+};
 
 /** A plane ticket for the calendar hook: a route, a price and an optional stamp. */
 export type CalendarTicket = {
@@ -365,7 +413,13 @@ export type GalleryItem = {
   fit?: "cover" | "contain";
 };
 
-export type TimelineItem = { year: string; label: string; note?: string; icon: IconName; at?: number };
+export type TimelineItem = {
+  year: string;
+  label: string;
+  note?: string;
+  icon: IconName;
+  at?: number;
+};
 
 export type BoardRow = {
   label: string;
@@ -377,7 +431,13 @@ export type BoardRow = {
   at?: number;
 };
 
-export type VersusSide = { name: string; note?: string; color: string; icon: IconName; logo?: string };
+export type VersusSide = {
+  name: string;
+  note?: string;
+  color: string;
+  icon: IconName;
+  logo?: string;
+};
 
 export type SceneArt =
   | { icon: IconName; satellites?: IconName[] }
@@ -388,7 +448,9 @@ export type SceneArt =
   /** A generic identity card being scanned, then a verification badge. */
   | { idCard: { title: string; badge: string; badgeAt?: number } }
   /** Partners joining a central bank, with a counter. */
-  | { network: { center: string; count: number; label: string; logo?: string } };
+  | {
+      network: { center: string; count: number; label: string; logo?: string };
+    };
 
 type SceneBase = {
   seconds: number;
@@ -439,7 +501,13 @@ export type VerbListScene = SceneBase & {
   intro: string;
   title: string;
   /** `at`: seconds into the scene when the item appears. */
-  items: { word: string; ipa: string; usage: string; example: string; at?: number }[];
+  items: {
+    word: string;
+    ipa: string;
+    usage: string;
+    example: string;
+    at?: number;
+  }[];
 };
 
 export type PatternScene = SceneBase & {
@@ -451,7 +519,13 @@ export type PatternScene = SceneBase & {
 export type CardScene = SceneBase & {
   type: "card";
   /** `soft`: Vietnamese-style secondary text (regular weight, muted). */
-  lines: { text: string; size?: "lg" | "md" | "sm"; accent?: boolean; soft?: boolean; at?: number }[];
+  lines: {
+    text: string;
+    size?: "lg" | "md" | "sm";
+    accent?: boolean;
+    soft?: boolean;
+    at?: number;
+  }[];
   /** Optional word chips under the lines, e.g. a preview or recap of the episode's vocabulary. */
   keywordsTitle?: string;
   keywords?: { word: string; meaning?: string; at?: number }[];
@@ -524,7 +598,12 @@ export type QuizScene = Omit<SceneBase, "visual"> & {
 };
 
 /** Scenes drawn as a news screen above a text panel. */
-export type ScreenScene = NewsScene | VerbListScene | PatternScene | CardScene | QuizScene;
+export type ScreenScene =
+  | NewsScene
+  | VerbListScene
+  | PatternScene
+  | CardScene
+  | QuizScene;
 
 /** One full-bleed shot of a story scene: a photo or a muted clip, from `at` seconds into the scene. */
 export type StoryShot = {
@@ -636,7 +715,9 @@ export type StoryScene = {
 export type Scene = ScreenScene | BrandScene | ReviewScene | StoryScene;
 
 /** Scenes drawn over the whole frame, without the news screen and text panel. */
-export const isFullScreen = (scene: Scene): scene is BrandScene | ReviewScene | StoryScene =>
+export const isFullScreen = (
+  scene: Scene,
+): scene is BrandScene | ReviewScene | StoryScene =>
   scene.type === "brand" || scene.type === "review" || scene.type === "story";
 
 export type Episode = {

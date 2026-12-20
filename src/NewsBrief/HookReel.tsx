@@ -16,15 +16,20 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   collage: "Ghép ảnh",
   moment: "Khoảnh khắc",
   calendar: "Lịch đếm ngược",
+  scale: "Cán cân",
 };
 
-export const hookReelFrames = (hooks: Hook[]) => hooks.reduce((total, hook) => total + hookFrames(hook) + 15, 0);
+export const hookReelFrames = (hooks: Hook[]) =>
+  hooks.reduce((total, hook) => total + hookFrames(hook) + 15, 0);
 
 /**
  * Every hook option for one episode back to back, each tagged with its number and style, for
  * choosing an opener. Not for publishing.
  */
-export const HookReel: React.FC<{ hooks: Hook[]; channel: string }> = ({ hooks, channel }) => (
+export const HookReel: React.FC<{ hooks: Hook[]; channel: string }> = ({
+  hooks,
+  channel,
+}) => (
   <AbsoluteFill style={{ background: COLORS.navyDeep }}>
     <Series>
       {hooks.map((hook, i) => (

@@ -1,0 +1,135 @@
+{
+  "name": "gold-2026-12-20",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Same gold, two very different prices.",
+        "In Vietnam, a tael of SJC gold sells for one hundred thirty five point five million dong.",
+        "At the world price, it's worth about one hundred fifteen point seven million.",
+        "That's a gap of almost twenty million dong!",
+        "Here's why."
+      ],
+      "cues": {
+        "s0": [0, "Same"],
+        "s1": [1, "In Vietnam"],
+        "sjc": [1, "one hundred thirty"],
+        "s2": [2, "At the world"],
+        "world": [2, "one hundred fifteen"],
+        "s3": [3, "That's"],
+        "s4": [4, "Here's"]
+      }
+    },
+    {
+      "id": "world",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "First, world gold fell for a second week.",
+        "It slipped below three thousand seven hundred dollars, and ended near three thousand six hundred fifty seven dollars an ounce.",
+        "Why? The dollar is at a twenty one month high, and central banks are raising interest rates."
+      ],
+      "cues": {
+        "s0": [0, "First"],
+        "s1": [1, "It slipped"],
+        "ended": [1, "and ended"],
+        "s2": [2, "Why"],
+        "banks": [2, "and central"]
+      }
+    },
+    {
+      "id": "sjc",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "But in Vietnam, gold bars barely moved.",
+        "SJC stayed at one hundred thirty one point five million dong to buy, and one hundred thirty five point five million to sell.",
+        "So the gap widened, from about eighteen million a week ago to almost twenty million."
+      ],
+      "cues": {
+        "s0": [0, "But"],
+        "s1": [1, "SJC"],
+        "sell": [1, "and one hundred thirty five"],
+        "s2": [2, "So the gap"],
+        "now": [2, "to almost"]
+      }
+    },
+    {
+      "id": "you",
+      "lead": 0.4,
+      "tail": 0.9,
+      "sentences": [
+        "What does this mean for you?",
+        "First, the spread: shops buy gold back four million dong cheaper than they sell it.",
+        "Buy today, sell today, and you lose four million.",
+        "Second, if the gap narrows, SJC could fall, even if world gold doesn't.",
+        "So before you buy gold for Tet, check both numbers."
+      ],
+      "cues": {
+        "s0": [0, "What"],
+        "s1": [1, "First"],
+        "s2": [2, "Buy today"],
+        "s3": [3, "Second"],
+        "s4": [4, "So before"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Gap.",
+        "<pause 1.0>",
+        "SJC gold is almost twenty million dong above the world price.",
+        "Ounce.",
+        "<pause 1.0>",
+        "World gold is near three thousand six hundred fifty seven dollars an ounce.",
+        "Widen.",
+        "<pause 1.0>",
+        "The gap widened this week.",
+        "Spread.",
+        "<pause 1.0>",
+        "The spread on SJC gold is four million dong.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Gap"],
+        "f1": [2, "SJC"],
+        "c2": [3, "Ounce"],
+        "f2": [5, "World"],
+        "c3": [6, "Widen"],
+        "f3": [8, "The gap"],
+        "c4": [9, "Spread"],
+        "f4": [11, "The spread"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "Would you buy gold now, or wait?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Would"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

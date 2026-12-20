@@ -16,7 +16,7 @@ import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { CalendarTicket, Hook, HookFigure, HookShot } from "./types";
+import { CalendarTicket, Hook, HookFigure, HookShot, ScalePan } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -1741,6 +1741,379 @@ const Calendar: React.FC<{
   );
 };
 
+const PIVOT = { x: 540, y: 470 };
+const ARM = 300;
+const ROPE = 220;
+const BOWL = { w: 320, h: 60 };
+
+/** Three gold bars, two side by side with one on top, sitting on a pan rim at (0, 0). */
+const GoldBars: React.FC<{ count: number }> = ({ count }) => {
+  const bar = (x: number, y: number, k: number) => (
+    <g key={k} transform={`translate(${x}, ${y})`}>
+      <polygon
+        points="-62,0 62,0 48,-40 -48,-40"
+        fill="url(#goldSide)"
+        stroke="#7a5a12"
+        strokeWidth={2}
+      />
+      <polygon
+        points="-48,-40 48,-40 40,-46 -40,-46"
+        fill="#fff2b0"
+        opacity={0.85}
+      />
+      <rect
+        x={-30}
+        y={-30}
+        width={22}
+        height={5}
+        rx={2}
+        fill="#fff7cf"
+        opacity={0.7}
+      />
+    </g>
+  );
+  const spots: [number, number][] = [
+    [-64, 0],
+    [64, 0],
+    [0, -46],
+    [-64, -92],
+    [64, -92],
+  ];
+  return <>{spots.slice(0, count).map(([x, y], k) => bar(x, y, k))}</>;
+};
+
+/** A pan's price tag: label, then the price, hidden as "???" until `at`. */
+const ScaleTag: React.FC<{
+  pan: ScalePan;
+  x: number;
+  y: number;
+  accent: string;
+}> = ({ pan, x, y, accent }) => {
+  const frame = useCurrentFrame();
+  const at = sec(pan.at);
+  const shown = frame >= at;
+  const slam = spring({
+    frame: frame - at,
+    fps,
+    config: { damping: 10, stiffness: 240, mass: 0.6 },
+  });
+  const shimmer = 0.5 + 0.25 * Math.sin(frame / 2.4);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x - 185,
+        top: y,
+        width: 370,
+        borderRadius: 26,
+        background: "rgba(8,22,39,0.88)",
+        border: `4px solid ${shown ? accent : "rgba(255,255,255,0.25)"}`,
+        boxShadow: "0 20px 50px rgba(0,0,0,0.55)",
+        padding: "16px 10px 18px",
+        textAlign: "center",
+        color: COLORS.white,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: 40,
+          letterSpacing: 3,
+          color: accent,
+        }}
+      >
+        {pan.label}
+      </div>
+      <div
+        style={{
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: 84,
+          lineHeight: 1.1,
+          whiteSpace: "nowrap",
+          opacity: shown ? 1 : shimmer,
+          color: shown ? COLORS.white : "#8d99a8",
+          transform: `scale(${shown ? interpolate(slam, [0, 1], [1.6, 1]) : 1})`,
+        }}
+      >
+        {(() => {
+          // "135,5 triệu": the number large, the unit after it smaller.
+          const [num, ...unit] = pan.value.split(" ");
+          return (
+            <>
+              {shown ? num : num.replace(/[0-9]/g, "?")}
+              {unit.length ? (
+                <span style={{ fontSize: 40, marginLeft: 10 }}>
+                  {unit.join(" ")}
+                </span>
+              ) : null}
+            </>
+          );
+        })()}
+      </div>
+      {pan.note ? (
+        <div
+          style={{
+            fontFamily: FONT_BODY,
+            fontWeight: 700,
+            fontSize: 28,
+            color: "#c3ccd8",
+            opacity: shown ? 1 : 0.5,
+          }}
+        >
+          {pan.note}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const Scale: React.FC<{
+  hook: Extract<Hook, { style: "scale" }>;
+  total: number;
+}> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const tiltAt = sec(hook.tiltAt);
+  const drop = spring({
+    frame: frame - tiltAt,
+    fps,
+    config: { damping: 7, stiffness: 90, mass: 0.9 },
+  });
+  // A gentle sway before the drop, then the beam falls to the dearer side and settles.
+  const sway =
+    2.4 *
+    Math.sin(frame / 8) *
+    (frame < tiltAt ? 1 : Math.max(0, 1 - (frame - tiltAt) / 10));
+  const angle = sway + (frame >= tiltAt ? drop * 13 : 0);
+  const r = (angle * Math.PI) / 180;
+  const ends = [-1, 1].map((side) => ({
+    x: PIVOT.x + side * ARM * Math.cos(r),
+    y: PIVOT.y + side * ARM * Math.sin(r),
+  }));
+  const kick = kickAfter(frame - tiltAt - 4, 9);
+  const shake = {
+    x: (rand(frame) * 2 - 1) * 16 * kick,
+    y: (rand(frame + 5) * 2 - 1) * 16 * kick,
+  };
+  const lineIdx = hook.lines.reduce(
+    (k, l, i) => (frame >= sec(l.at) ? i : k),
+    -1,
+  );
+  const line = lineIdx >= 0 ? hook.lines[lineIdx] : undefined;
+  const lineStart = line ? sec(line.at) : 0;
+  const perWord = 2;
+  const badgeAt = hook.badge ? sec(hook.badge.at) : Infinity;
+  const thud = spring({
+    frame: frame - badgeAt,
+    fps,
+    config: { damping: 11, stiffness: 300, mass: 0.7 },
+  });
+  const enter = spring({ frame, fps, config: { damping: 18, stiffness: 150 } });
+  const pans = [hook.left, hook.right];
+  const accents = ["#9fd3ff", COLORS.gold];
+  return (
+    <>
+      <ShotReel
+        shots={hook.shots}
+        cuts={evenCuts(45, total)}
+        dim={0.64}
+        blur={6}
+        soft
+      />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${shake.x}px, ${shake.y + (1 - enter) * 500}px)`,
+          opacity: enter,
+        }}
+      >
+        <svg
+          width={VIDEO.width}
+          height={VIDEO.height}
+          style={{ position: "absolute", left: 0, top: 0 }}
+        >
+          <defs>
+            <linearGradient id="goldSide" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffe27a" />
+              <stop offset="0.45" stopColor="#e3ac22" />
+              <stop offset="1" stopColor="#a8760c" />
+            </linearGradient>
+            <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#8a6a2a" />
+              <stop offset="0.5" stopColor="#e9d08a" />
+              <stop offset="1" stopColor="#8a6a2a" />
+            </linearGradient>
+            <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f1dc9a" />
+              <stop offset="1" stopColor="#8c6a22" />
+            </linearGradient>
+          </defs>
+          {/* Post and base. */}
+          <rect
+            x={PIVOT.x - 16}
+            y={PIVOT.y}
+            width={32}
+            height={600}
+            fill="url(#brass)"
+          />
+          <path
+            d={`M ${PIVOT.x - 150} 1110 L ${PIVOT.x + 150} 1110 L ${PIVOT.x + 100} 1066 L ${PIVOT.x - 100} 1066 Z`}
+            fill="url(#brass)"
+          />
+          {/* Ropes and pans hang straight down from each end of the beam. */}
+          {ends.map((e, k) => (
+            <g key={k}>
+              <line
+                x1={e.x}
+                y1={e.y}
+                x2={e.x - BOWL.w / 2 + 14}
+                y2={e.y + ROPE}
+                stroke="#d9c27c"
+                strokeWidth={5}
+              />
+              <line
+                x1={e.x}
+                y1={e.y}
+                x2={e.x + BOWL.w / 2 - 14}
+                y2={e.y + ROPE}
+                stroke="#d9c27c"
+                strokeWidth={5}
+              />
+              <g transform={`translate(${e.x}, ${e.y + ROPE})`}>
+                <g transform="scale(1.18)">
+                  <GoldBars count={pans[k].bars ?? 3} />
+                </g>
+                <path
+                  d={`M ${-BOWL.w / 2} 0 L ${BOWL.w / 2} 0 Q ${BOWL.w / 2 - 20} ${BOWL.h} 0 ${BOWL.h} Q ${-BOWL.w / 2 + 20} ${BOWL.h} ${-BOWL.w / 2} 0 Z`}
+                  fill="url(#bowl)"
+                  stroke="#6e5214"
+                  strokeWidth={3}
+                />
+              </g>
+            </g>
+          ))}
+          {/* Beam over the ropes, with its pivot knob. */}
+          <g transform={`rotate(${angle}, ${PIVOT.x}, ${PIVOT.y})`}>
+            <rect
+              x={PIVOT.x - ARM - 14}
+              y={PIVOT.y - 12}
+              width={ARM * 2 + 28}
+              height={24}
+              rx={12}
+              fill="url(#brass)"
+              stroke="#6e5214"
+              strokeWidth={2}
+            />
+          </g>
+          <circle
+            cx={PIVOT.x}
+            cy={PIVOT.y}
+            r={30}
+            fill="url(#brass)"
+            stroke="#6e5214"
+            strokeWidth={3}
+          />
+          <circle cx={PIVOT.x} cy={PIVOT.y} r={10} fill="#6e5214" />
+        </svg>
+        {ends.map((e, k) => (
+          <ScaleTag
+            key={k}
+            pan={pans[k]}
+            x={e.x}
+            y={e.y + ROPE + BOWL.h + 22}
+            accent={accents[k]}
+          />
+        ))}
+        {hook.badge && frame >= badgeAt ? (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 205,
+              display: "flex",
+              justifyContent: "center",
+              opacity: interpolate(thud, [0, 0.3], [0, 1], clamp),
+              transform: `scale(${interpolate(thud, [0, 1], [2.2, 1])}) rotate(-3deg)`,
+            }}
+          >
+            <div
+              style={{
+                background: COLORS.red,
+                color: COLORS.white,
+                borderRadius: 22,
+                padding: "10px 40px 14px",
+                textAlign: "center",
+                boxShadow: "0 18px 50px rgba(0,0,0,0.6)",
+                border: `5px solid ${COLORS.gold}`,
+              }}
+            >
+              {hook.badge.kicker ? (
+                <div
+                  style={{
+                    fontFamily: FONT_BODY,
+                    fontWeight: 900,
+                    fontSize: 34,
+                    letterSpacing: 4,
+                    color: COLORS.gold,
+                  }}
+                >
+                  {hook.badge.kicker}
+                </div>
+              ) : null}
+              <div
+                style={{
+                  fontFamily: FONT_DISPLAY,
+                  fontWeight: 900,
+                  fontSize: 92,
+                  lineHeight: 1.05,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {hook.badge.text}
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </AbsoluteFill>
+      {line ? (
+        <div
+          key={lineIdx}
+          style={{
+            position: "absolute",
+            left: SAFE.left - 30,
+            right: VIDEO.width - SAFE.right - 30,
+            top: 1150,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <Caption
+            text={line.text}
+            size={84}
+            start={lineStart}
+            perWord={perWord}
+          />
+          <English
+            text={line.english}
+            at={lineStart + tokens(line.text).length * perWord + 4}
+          />
+        </div>
+      ) : null}
+      {hook.lines.map((l, i) => (
+        <Sfx key={`l${i}`} at={sec(l.at)} name="pop" volume={0.22} />
+      ))}
+      {pans.map((p, i) => (
+        <Sfx key={`p${i}`} at={sec(p.at)} name="boom" volume={0.35} />
+      ))}
+      <Sfx at={tiltAt - 24} name="riser" volume={0.25} seconds={0.9} />
+      <Sfx at={tiltAt} name="whoosh" volume={0.4} />
+      {hook.badge ? <Sfx at={badgeAt} name="boom" volume={0.6} /> : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -1772,6 +2145,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <Moment hook={hook} />;
       case "calendar":
         return <Calendar hook={hook} total={total} />;
+      case "scale":
+        return <Scale hook={hook} total={total} />;
     }
   })();
   return (
