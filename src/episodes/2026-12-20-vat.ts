@@ -5,14 +5,16 @@ type Shot = { src: string; credit: string; focus?: string };
 
 /**
  * The Tết street and lantern photos are the channel's own (see photos/wages-2026-12-15/CREDITS.md)
- * and the Saigon photos are CC0 (see photos/ai-2026-12-13/CREDITS.md), so none shows a credit line.
+ * and the Saigon photos are CC0 (photos/ai-2026-12-13 and photos/fuel-2026-12-17, see their
+ * CREDITS.md), so none shows a credit line. saigon-blue-hour.jpg is CC BY 2.0 and needs a credit,
+ * so it is not used here.
  */
 const M = {
   hangMa: { src: "photos/wages-2026-12-15/hang-ma-street.jpg", credit: "", focus: "58% 62%" },
   lanterns: { src: "photos/wages-2026-12-15/lantern-shop.jpg", credit: "", focus: "46% 72%" },
   liXi: { src: "photos/wages-2026-12-15/li-xi.jpg", credit: "" },
   saigon: { src: "photos/ai-2026-12-13/hcmc-saigon.jpg", credit: "" },
-  blueHour: { src: "photos/ai-2026-12-13/saigon-blue-hour.jpg", credit: "" },
+  motorbikes: { src: "photos/fuel-2026-12-17/saigon-motorbikes.jpg", credit: "" },
 } satisfies Record<string, Shot>;
 
 /**
@@ -125,8 +127,8 @@ export const vat20261220: Episode = {
         ],
       },
       photos: [
-        { ...M.blueHour, until: T.why.cues.s1 + 0.3, pan: 40 },
-        { ...M.blueHour, mode: "backdrop", at: T.why.cues.s1 + 0.3, dim: 0.78, zoom: "out" },
+        { ...M.saigon, until: T.why.cues.s1 + 0.3, pan: 40 },
+        { ...M.saigon, mode: "backdrop", at: T.why.cues.s1 + 0.3, dim: 0.78, zoom: "out" },
       ],
       english:
         "In July 2025, Vietnam **cut** VAT from 10% to 8% to help shoppers and businesses. That cut **expires** on December 31. The Finance Ministry is studying the next step, but there's no **decision** yet.",
@@ -182,7 +184,7 @@ export const vat20261220: Episode = {
           ipa: "/kʌt/",
           meaning: "cắt giảm",
           example: "Vietnam **cut** VAT from 10% to 8%.",
-          image: M.blueHour.src,
+          image: M.motorbikes.src,
           at: T.review.cues.c1 - 0.35,
           flipAt: T.review.cues.f1 - 0.1,
         },

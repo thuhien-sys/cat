@@ -16,7 +16,7 @@ import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { CalendarTicket, Hook, HookFigure, HookShot, ReceiptSpec, ScalePan } from "./types";
+import { CalendarTicket, Hook, HookFigure, HookShot, ReceiptSpec, ScalePan, SplitHalf } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -2355,19 +2355,7 @@ const ReceiptHook: React.FC<{ hook: Extract<Hook, { style: "receipt" }>; total: 
             </Rise>
           ))}
         </div>
-        <div style={{ position: "relative", height: 52, marginTop: 14 }}>
-          {(hook.english ?? []).map((e, i, all) => {
-            const from = sec(e.at);
-            const fadeIn = interpolate(frame, [from, from + 8], [0, 1], clamp);
-            const next = all[i + 1];
-            const o = next ? fadeIn * interpolate(frame, [sec(next.at) - 4, sec(next.at)], [1, 0], clamp) : fadeIn;
-            return (
-              <div key={i} style={{ position: "absolute", left: 0, top: 0, fontFamily: FONT_BODY, fontWeight: 500, fontSize: 34, color: "rgba(255,255,255,0.72)", opacity: o }}>
-                {e.text}
-              </div>
-            );
-          })}
-        </div>
+        <EnglishSwap lines={hook.english ?? []} />
       </div>
       <Receipt spec={hook.receipt} />
       {hook.lines.map((l, i) =>
@@ -2383,6 +2371,212 @@ const ReceiptHook: React.FC<{ hook: Extract<Hook, { style: "receipt" }>; total: 
         );
       })}
       {hook.receipt.fix ? <Sfx at={fixAt + 14} name="chime" volume={0.3} /> : null}
+    </>
+  );
+};
+
+/** Small English lines under a headline, each replacing the one before as it is read out. */
+const EnglishSwap: React.FC<{ lines: { text: string; at: number }[] }> = ({ lines }) => {
+  const frame = useCurrentFrame();
+  return (
+    <div style={{ position: "relative", height: 52, marginTop: 14 }}>
+      {lines.map((e, i) => {
+        const from = sec(e.at);
+        const fadeIn = interpolate(frame, [from, from + 8], [0, 1], clamp);
+        const next = lines[i + 1];
+        const o = next ? fadeIn * interpolate(frame, [sec(next.at) - 4, sec(next.at)], [1, 0], clamp) : fadeIn;
+        return (
+          <div
+            key={i}
+            style={{ position: "absolute", left: 0, top: 0, whiteSpace: "nowrap", fontFamily: FONT_BODY, fontWeight: 500, fontSize: 34, color: "rgba(255,255,255,0.78)", opacity: o }}
+          >
+            {e.text}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const SPLIT_SEAM = 960;
+const SPLIT_SHIFT = 130;
+const CHIP = { x: 700, y: 400, size: 300, pins: 9, pin: 34 };
+
+/** Circuit traces leaving a chip's pins, as SVG paths in the bottom half's own coordinates. */
+const chipTraces = (() => {
+  const { x, y, size, pins, pin } = CHIP;
+  const h = size / 2;
+  const step = size / (pins + 1);
+  const out: string[] = [];
+  for (let i = 0; i < pins; i++) {
+    const t = -h + step * (i + 1);
+    const bend = (i - (pins - 1) / 2) * 26;
+    const jog = 50 + Math.abs(i - (pins - 1) / 2) * 16;
+    out.push(`M${x - h - pin} ${y + t} H${x - h - pin - jog} V${y + t + bend} H-20`);
+    out.push(`M${x + h + pin} ${y + t} H${x + h + pin + jog / 2} V${y + t + bend / 2} H1100`);
+    out.push(`M${x + t} ${y - h - pin} V${y - h - pin - jog} H${x + t + bend} V-20`);
+    out.push(`M${x + t} ${y + h + pin} V${y + h + pin + jog} H${x + t + bend * 1.6} V1200`);
+  }
+  return out;
+})();
+
+/** A drawn microchip marked "AI", with slow light pulses running out along its traces. */
+const Chip: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { x, y, size, pins, pin } = CHIP;
+  const h = size / 2;
+  const step = size / (pins + 1);
+  const pinRects: React.ReactNode[] = [];
+  for (let i = 0; i < pins; i++) {
+    const t = -h + step * (i + 1) - 6;
+    pinRects.push(
+      <rect key={`l${i}`} x={x - h - pin} y={y + t} width={pin} height={12} rx={3} />,
+      <rect key={`r${i}`} x={x + h} y={y + t} width={pin} height={12} rx={3} />,
+      <rect key={`t${i}`} x={x + t} y={y - h - pin} width={12} height={pin} rx={3} />,
+      <rect key={`b${i}`} x={x + t} y={y + h} width={12} height={pin} rx={3} />,
+    );
+  }
+  return (
+    <svg width={VIDEO.width} height={1100} style={{ position: "absolute", left: 0, top: 0 }}>
+      <defs>
+        <linearGradient id="chipBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#24344f" />
+          <stop offset="1" stopColor="#111c2e" />
+        </linearGradient>
+        <linearGradient id="chipDie" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a4d6e" />
+          <stop offset="1" stopColor="#1a2740" />
+        </linearGradient>
+        <filter id="pulseGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      <g fill="none" stroke="rgba(130,175,240,0.2)" strokeWidth={3} strokeLinejoin="round">
+        {chipTraces.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      <g fill="none" stroke="rgba(150,205,255,0.85)" strokeWidth={4} strokeLinecap="round" filter="url(#pulseGlow)">
+        {chipTraces.map((d, i) =>
+          i % 3 === 0 ? <path key={i} d={d} strokeDasharray="46 1500" strokeDashoffset={-((frame * 7 + i * 173) % 1546)} /> : null,
+        )}
+      </g>
+      <g fill="#b8a46a">{pinRects}</g>
+      <rect x={x - h} y={y - h} width={size} height={size} rx={22} fill="url(#chipBody)" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
+      <rect x={x - 88} y={y - 88} width={176} height={176} rx={10} fill="url(#chipDie)" stroke="rgba(255,255,255,0.12)" strokeWidth={2} />
+      <circle cx={x - h + 26} cy={y - h + 26} r={8} fill="rgba(255,255,255,0.25)" />
+      <text x={x} y={y + 24} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={68} letterSpacing={4} fill="rgba(255,255,255,0.82)">
+        AI
+      </text>
+    </svg>
+  );
+};
+
+/** A label in small gold capitals over a value whose number is large and whose unit is smaller. */
+const SplitValue: React.FC<{ half: SplitHalf }> = ({ half }) => {
+  const cut = half.value.indexOf(" ");
+  const num = cut < 0 ? half.value : half.value.slice(0, cut);
+  const unit = cut < 0 ? "" : half.value.slice(cut + 1);
+  return (
+    <div style={{ textShadow: "0 2px 18px rgba(0,0,0,0.45)" }}>
+      <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: COLORS.gold }}>{half.label}</div>
+      <Rise at={sec(half.at)} dur={16}>
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 800, color: COLORS.white, lineHeight: 1.05, whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 120, letterSpacing: -2, fontVariantNumeric: "tabular-nums" }}>{num}</span>
+          {unit ? <span style={{ fontSize: 46, marginLeft: 16 }}>{unit}</span> : null}
+        </div>
+      </Rise>
+    </div>
+  );
+};
+
+/**
+ * Two halves facing each other: a photo on top, a drawn chip below, each with what it stands for
+ * and its value. When the narrator names the gap, the seam slides away from the bigger half and
+ * a badge lands on it.
+ */
+const Split: React.FC<{ hook: Extract<Hook, { style: "split" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const shiftAt = sec(hook.shiftAt);
+  const move = interpolate(frame, [shiftAt, shiftAt + 30], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const seam = SPLIT_SEAM + (hook.bigger === "bottom" ? -1 : 1) * SPLIT_SHIFT * move;
+  const drift = interpolate(frame, [0, total], [1.04, 1.1]);
+  const badgeAt = hook.badge ? sec(hook.badge.at) : 0;
+  const badge = spring({ frame: frame - badgeAt, fps, config: { damping: 18, stiffness: 140 } });
+  return (
+    <>
+      <AbsoluteFill style={{ background: "linear-gradient(#0d1d33, #081627)" }} />
+      <div style={{ position: "absolute", left: 0, top: seam, width: VIDEO.width, height: VIDEO.height - seam, overflow: "hidden" }}>
+        <Chip />
+        <div style={{ position: "absolute", left: 90, top: 46 }}>
+          <SplitValue half={hook.bottom} />
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, top: 0, width: VIDEO.width, height: seam, overflow: "hidden" }}>
+        <Media
+          src={hook.shots[0].src}
+          clipFrom={hook.shots[0].clipFrom}
+          style={{
+            width: "100%",
+            height: SPLIT_SEAM + SPLIT_SHIFT,
+            objectFit: "cover",
+            objectPosition: hook.shots[0].focus ?? "50% 50%",
+            transform: `scale(${drift})`,
+            transformOrigin: "50% 60%",
+          }}
+        />
+        {/* Fixed heights, so the shade stays under the headline and the label when the seam moves. */}
+        <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 600, background: "linear-gradient(rgba(8,22,39,0.9), rgba(8,22,39,0.8) 72%, rgba(8,22,39,0))" }} />
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: 330, background: "linear-gradient(rgba(8,22,39,0), rgba(8,22,39,0.88))" }} />
+        <div style={{ position: "absolute", left: 90, bottom: 40 }}>
+          <SplitValue half={hook.top} />
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, top: seam - 2, width: VIDEO.width, height: 4, background: "rgba(255,255,255,0.9)", boxShadow: "0 0 18px rgba(0,0,0,0.6)" }} />
+      <div style={{ position: "absolute", left: 90, right: 150, top: 222, textShadow: "0 2px 18px rgba(0,0,0,0.5)" }}>
+        {hook.kicker ? (
+          <Rise at={-15}>
+            <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: COLORS.gold }}>{hook.kicker}</div>
+          </Rise>
+        ) : null}
+        <div style={{ marginTop: 6 }}>
+          {hook.lines.map((l, i) => (
+            <Rise key={i} at={sec(l.at)}>
+              <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 76, lineHeight: 1.12, letterSpacing: -1, color: COLORS.white }}>
+                <Gold text={l.text} />
+              </div>
+            </Rise>
+          ))}
+        </div>
+        <EnglishSwap lines={hook.english ?? []} />
+      </div>
+      {hook.badge ? (
+        <div
+          style={{
+            position: "absolute",
+            right: 170,
+            top: seam - 38,
+            fontFamily: FONT_BODY,
+            fontWeight: 800,
+            fontSize: 42,
+            color: COLORS.red,
+            background: COLORS.white,
+            borderRadius: 40,
+            padding: "8px 28px",
+            whiteSpace: "nowrap",
+            boxShadow: "0 14px 34px rgba(0,0,0,0.45)",
+            opacity: frame >= badgeAt ? badge : 0,
+            transform: `scale(${interpolate(badge, [0, 1], [0.8, 1])})`,
+          }}
+        >
+          {hook.badge.text}
+        </div>
+      ) : null}
+      {hook.lines.map((l, i) => (l.at > 0 ? <Sfx key={`l${i}`} at={sec(l.at)} name="tick" volume={0.12} /> : null))}
+      <Sfx at={sec(hook.top.at)} name="tick" volume={0.16} />
+      <Sfx at={sec(hook.bottom.at)} name="tick" volume={0.16} />
+      <Sfx at={shiftAt} name="tock" volume={0.22} />
+      {hook.badge ? <Sfx at={badgeAt} name="chime" volume={0.28} /> : null}
     </>
   );
 };
@@ -2422,10 +2616,12 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <Scale hook={hook} total={total} />;
       case "receipt":
         return <ReceiptHook hook={hook} total={total} />;
+      case "split":
+        return <Split hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
-  const calm = hook.style === "receipt";
+  const calm = hook.style === "receipt" || hook.style === "split";
   return (
     <AbsoluteFill
       style={{

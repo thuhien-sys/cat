@@ -387,8 +387,30 @@ export type Hook =
       english?: { text: string; at: number }[];
       receipt: ReceiptSpec;
     })
+  /**
+   * Two halves facing each other, e.g. what a country sells (top) against what it buys
+   * (bottom). shots[0] fills the top half; the bottom half is a drawn microchip on navy. Each
+   * half has a bilingual label and a value that appears when read out; at `shiftAt` the seam
+   * slides towards the smaller side and a badge lands on it. Calm: no shakes, a fade to leave.
+   */
+  | (HookBase & {
+      style: "split";
+      kicker?: string;
+      /** Headline lines over the top of the photo, each appearing at `at`; `**x**` sets words in gold. */
+      lines: { text: string; at: number }[];
+      english?: { text: string; at: number }[];
+      top: SplitHalf;
+      bottom: SplitHalf;
+      /** Which half turns out bigger: the seam moves away from it at `shiftAt`. */
+      bigger: "top" | "bottom";
+      shiftAt: number;
+      badge?: { text: string; at: number };
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+/** One half of the split hook: e.g. label "XUẤT KHẨU · EXPORTS", value "624 tỷ USD" (number, then unit). */
+export type SplitHalf = { label: string; value: string; at: number };
 
 /** The receipt in the receipt hook; a row with `fix` is struck through and corrected at `fix.at`. */
 export type ReceiptSpec = {
