@@ -1,0 +1,124 @@
+{
+  "name": "scam-2026-12-21",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Your phone buzzes: five million dong just landed in your account.",
+        "A minute later, a stranger calls.",
+        "Sorry, I sent that by mistake.",
+        "Please send it back to this account.",
+        "Stop. It could be a scam.",
+        "Police across Vietnam are warning about it before Tet."
+      ],
+      "cues": {
+        "s0": [0, "Your"],
+        "money": [0, "five"],
+        "s1": [1, "A minute"],
+        "calls": [1, "calls"],
+        "s2": [2, "Sorry"],
+        "s3": [3, "Please"],
+        "s4": [4, "Stop"],
+        "scam": [4, "It could"],
+        "s5": [5, "Police"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "Here's how the trick works.",
+        "First, scammers transfer money into your account.",
+        "Then they ask for it back, but to a different account, or through a QR code.",
+        "Some say their own account has been locked.",
+        "The money may be stolen, and if you pass it on, you could get caught up in a police case."
+      ],
+      "cues": {
+        "s0": [0, "Here's"],
+        "s1": [1, "First"],
+        "s2": [2, "Then"],
+        "qr": [2, "or through"],
+        "s3": [3, "Some"],
+        "s4": [4, "The money"]
+      }
+    },
+    {
+      "id": "you",
+      "lead": 0.4,
+      "tail": 0.8,
+      "sentences": [
+        "So what should you do?",
+        "One: don't spend it, and don't withdraw it.",
+        "Two: don't send it anywhere a caller tells you to.",
+        "Three: call your bank's official hotline, and let the bank return it.",
+        "And remember: keeping money sent by mistake can also get you in legal trouble."
+      ],
+      "cues": {
+        "s0": [0, "So what"],
+        "s1": [1, "One"],
+        "s2": [2, "Two"],
+        "s3": [3, "Three"],
+        "s4": [4, "And remember"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Scam.",
+        "<pause 1.0>",
+        "Money sent by mistake can be a scam.",
+        "Transfer.",
+        "<pause 1.0>",
+        "Scammers transfer money to you first.",
+        "Withdraw.",
+        "<pause 1.0>",
+        "Don't withdraw money that isn't yours.",
+        "Hotline.",
+        "<pause 1.0>",
+        "Call your bank's official hotline.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Scam"],
+        "f1": [2, "Money"],
+        "c2": [3, "Transfer"],
+        "f2": [5, "Scammers"],
+        "c3": [6, "Withdraw"],
+        "f3": [8, "Don't"],
+        "c4": [9, "Hotline"],
+        "f4": [11, "Call"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "Has this ever happened to you?",
+        "Tell us in the comments, and share this video with your parents."
+      ],
+      "cues": {
+        "question": [0, "Has"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

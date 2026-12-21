@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeftRight, Plane } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, Landmark, Phone, PhoneOff, Plane, QrCode, UserRound } from "lucide-react";
 import React from "react";
 import {
   AbsoluteFill,
@@ -16,7 +16,7 @@ import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { CalendarTicket, Hook, HookFigure, HookShot, ReceiptSpec, ScalePan, SplitHalf } from "./types";
+import { CalendarTicket, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -2581,6 +2581,210 @@ const Split: React.FC<{ hook: Extract<Hook, { style: "split" }>; total: number }
   );
 };
 
+const PHONE = { left: 220, top: 540, width: 640, height: 1010, bezel: 12 };
+
+/**
+ * A drawn phone: lock screen with the time, a bank alert that slides down, then an incoming
+ * call from an unknown number with the caller's words as bubbles; at `stopAt` the call is
+ * declined and the screen dims.
+ */
+const LockPhone: React.FC<{ phone: NotificationPhone }> = ({ phone }) => {
+  const frame = useCurrentFrame();
+  const alertAt = sec(phone.alert.at);
+  const alertIn = spring({ frame: frame - alertAt, fps, config: { damping: 16, stiffness: 150 } });
+  const callAt = phone.call ? sec(phone.call.at) : Infinity;
+  const call = phone.call ? interpolate(frame, [callAt, callAt + 12], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
+  const stopAt = phone.stopAt !== undefined ? sec(phone.stopAt) : Infinity;
+  const stop = phone.stopAt !== undefined ? interpolate(frame, [stopAt, stopAt + 10], [0, 1], clamp) : 0;
+  // While the phone rings, rings pulse out from the caller's picture.
+  const ringing = frame >= callAt && frame < stopAt;
+  const inner = { w: PHONE.width - PHONE.bezel * 2, h: PHONE.height - PHONE.bezel * 2 };
+  // The alert sits under the clock, then moves up to make room for the call.
+  const alertTop = interpolate(call, [0, 1], [350, 78]);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: PHONE.left,
+        top: PHONE.top,
+        width: PHONE.width,
+        height: PHONE.height,
+        borderRadius: 78,
+        background: "#0c0d10",
+        boxShadow: "0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 3px #30333b",
+        padding: PHONE.bezel,
+        transform: phone.alert && frame >= alertAt && frame < alertAt + 18 ? `translateX(${Math.sin((frame - alertAt) * 2.2) * 3 * (1 - (frame - alertAt) / 18)}px)` : undefined,
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: inner.w,
+          height: inner.h,
+          borderRadius: 66,
+          overflow: "hidden",
+          background: "linear-gradient(160deg, #22355c 0%, #2b2552 55%, #3b2246 100%)",
+          fontFamily: FONT_BODY,
+          color: COLORS.white,
+        }}
+      >
+        <div style={{ position: "absolute", left: "50%", top: 18, width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#000" }} />
+        {/* Lock screen clock, which gives way to the caller. */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 100, textAlign: "center", opacity: 1 - call }}>
+          <div style={{ fontWeight: 600, fontSize: 30, color: "rgba(255,255,255,0.8)" }}>{phone.date}</div>
+          <div style={{ fontWeight: 500, fontSize: 160, letterSpacing: -4, lineHeight: 1.05 }}>{phone.time}</div>
+        </div>
+        {phone.call ? (
+          <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", opacity: call, transform: `translateY(${(1 - call) * 30}px)` }}>
+            <div style={{ position: "relative", width: 120, height: 120, margin: "0 auto" }}>
+              {ringing
+                ? [0, 1].map((k) => {
+                    const p = (((frame - callAt) / 36 + k / 2) % 1 + 1) % 1;
+                    return (
+                      <div
+                        key={k}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          borderRadius: "50%",
+                          border: "3px solid rgba(255,255,255,0.5)",
+                          transform: `scale(${1 + p * 0.7})`,
+                          opacity: 1 - p,
+                        }}
+                      />
+                    );
+                  })
+                : null}
+              <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "rgba(255,255,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <UserRound size={66} color="rgba(255,255,255,0.9)" strokeWidth={1.6} />
+              </div>
+            </div>
+            <div style={{ marginTop: 16, fontWeight: 600, fontSize: 30, color: "rgba(255,255,255,0.78)" }}>{phone.call.label}</div>
+            <div style={{ fontWeight: 700, fontSize: 54, letterSpacing: 1 }}>{phone.call.number}</div>
+          </div>
+        ) : null}
+        {/* What the caller says, stacked between the caller and the buttons. */}
+        <div style={{ position: "absolute", left: 30, right: 54, top: 600, display: "flex", flexDirection: "column", gap: 14 }}>
+          {(phone.bubbles ?? []).map((b, i) => {
+            const at = sec(b.at);
+            const p = spring({ frame: frame - at, fps, config: { damping: 18, stiffness: 170 } });
+            if (frame < at) return null;
+            return (
+              <div
+                key={i}
+                style={{
+                  alignSelf: "flex-start",
+                  padding: "14px 24px",
+                  borderRadius: "28px 28px 28px 8px",
+                  background: "rgba(255,255,255,0.95)",
+                  color: "#1b2430",
+                  fontWeight: 600,
+                  fontSize: 31,
+                  lineHeight: 1.3,
+                  opacity: p,
+                  transform: `translateY(${(1 - p) * 16}px)`,
+                }}
+              >
+                {b.text}
+              </div>
+            );
+          })}
+        </div>
+        {phone.call ? (
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, display: "flex", justifyContent: "space-around", opacity: call }}>
+            <div
+              style={{
+                width: 104,
+                height: 104,
+                borderRadius: "50%",
+                background: "#e5383b",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                transform: `scale(${1 + stop * 0.12})`,
+                boxShadow: stop ? `0 0 0 ${stop * 14}px rgba(229,56,59,0.25)` : undefined,
+              }}
+            >
+              <PhoneOff size={48} color="#fff" strokeWidth={2.2} />
+            </div>
+            <div style={{ width: 104, height: 104, borderRadius: "50%", background: "#34c759", display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - stop }}>
+              <Phone size={48} color="#fff" strokeWidth={2.2} />
+            </div>
+          </div>
+        ) : null}
+        {/* The bank alert: a generic app, not any real bank. */}
+        <div
+          style={{
+            position: "absolute",
+            left: 20,
+            right: 20,
+            top: alertTop,
+            padding: "20px 24px",
+            borderRadius: 34,
+            background: "rgba(245,246,250,0.95)",
+            color: "#1b2430",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
+            opacity: frame >= alertAt ? alertIn : 0,
+            transform: `translateY(${(1 - alertIn) * -60}px)`,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: "#1d3b5c", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Landmark size={30} color="#fff" strokeWidth={2} />
+            </div>
+            <div style={{ flex: 1, fontWeight: 700, fontSize: 28, color: "#5b6270" }}>{phone.alert.app}</div>
+            <div style={{ fontWeight: 500, fontSize: 26, color: "#8a909c" }}>bây giờ</div>
+          </div>
+          <div style={{ marginTop: 10, fontWeight: 700, fontSize: 32 }}>{phone.alert.title}</div>
+          <div style={{ fontWeight: 800, fontSize: 52, lineHeight: 1.15, color: "#14853b", fontVariantNumeric: "tabular-nums" }}>{phone.alert.amount}</div>
+          <div style={{ fontWeight: 500, fontSize: 27, color: "#5b6270" }}>{phone.alert.body}</div>
+        </div>
+        {/* Declined: the screen dims. */}
+        <div style={{ position: "absolute", inset: 0, background: "#05080f", opacity: stop * 0.55, pointerEvents: "none" }} />
+      </div>
+    </div>
+  );
+};
+
+/** The notification hook: a headline over a drawn phone that receives money, then a call. */
+const NotificationHook: React.FC<{ hook: Extract<Hook, { style: "notification" }> }> = ({ hook }) => {
+  const { phone } = hook;
+  return (
+    <>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 55% at 50% 62%, #1c3358 0%, #0b1527 70%, #081019 100%)" }} />
+      <div style={{ position: "absolute", left: 90, right: 150, top: 222 }}>
+        {hook.kicker ? (
+          <Rise at={-15}>
+            <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: COLORS.gold }}>{hook.kicker}</div>
+          </Rise>
+        ) : null}
+        <div style={{ marginTop: 6 }}>
+          {hook.lines.map((l, i) => (
+            <Rise key={i} at={sec(l.at)}>
+              <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 70, lineHeight: 1.14, letterSpacing: -1, color: COLORS.white, whiteSpace: "nowrap" }}>
+                <Gold text={l.text} />
+              </div>
+            </Rise>
+          ))}
+        </div>
+        <EnglishSwap lines={hook.english ?? []} />
+      </div>
+      <LockPhone phone={phone} />
+      <Sfx at={sec(phone.alert.at)} name="buzz" volume={0.35} />
+      <Sfx at={sec(phone.alert.at) + 2} name="pop" volume={0.12} />
+      {phone.call ? <Sfx at={sec(phone.call.at)} name="ring" volume={0.22} seconds={2} /> : null}
+      {phone.call && phone.stopAt !== undefined && phone.stopAt - phone.call.at > 2.2 ? (
+        <Sfx at={sec(phone.call.at + 1.9)} name="ring" volume={0.18} seconds={Math.min(2, phone.stopAt - phone.call.at - 1.9)} />
+      ) : null}
+      {(phone.bubbles ?? []).map((b, i) => (
+        <Sfx key={`b${i}`} at={sec(b.at)} name="tick" volume={0.12} />
+      ))}
+      {phone.stopAt !== undefined ? <Sfx at={sec(phone.stopAt)} name="tock" volume={0.25} /> : null}
+      {hook.lines.map((l, i) => (l.at > 0 ? <Sfx key={`l${i}`} at={sec(l.at)} name="tick" volume={0.12} /> : null))}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -2618,10 +2822,12 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <ReceiptHook hook={hook} total={total} />;
       case "split":
         return <Split hook={hook} total={total} />;
+      case "notification":
+        return <NotificationHook hook={hook} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
-  const calm = hook.style === "receipt" || hook.style === "split";
+  const calm = hook.style === "receipt" || hook.style === "split" || hook.style === "notification";
   return (
     <AbsoluteFill
       style={{

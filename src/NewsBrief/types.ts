@@ -406,8 +406,32 @@ export type Hook =
       shiftAt: number;
       badge?: { text: string; at: number };
     })
+  /**
+   * A phone lock screen: a bank alert for money arriving, then a call from an unknown number
+   * whose words appear as speech bubbles, then at `phone.stopAt` the call is declined and the
+   * screen dims while the headline's last line lands. Drawn, with a generic bank app: no real
+   * bank's name or logo. Calm: no shakes, a fade to leave. `shots` is not used.
+   */
+  | (HookBase & {
+      style: "notification";
+      kicker?: string;
+      /** Headline lines above the phone, each appearing at `at`; `**x**` sets words in gold. */
+      lines: { text: string; at: number }[];
+      english?: { text: string; at: number }[];
+      phone: NotificationPhone;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+export type NotificationPhone = {
+  time: string;
+  date: string;
+  alert: { app: string; title: string; amount: string; body: string; at: number };
+  call?: { label: string; number: string; at: number };
+  /** What the caller says, one bubble at a time. */
+  bubbles?: { text: string; at: number }[];
+  stopAt?: number;
+};
 
 /** One half of the split hook: e.g. label "XUẤT KHẨU · EXPORTS", value "624 tỷ USD" (number, then unit). */
 export type SplitHalf = { label: string; value: string; at: number };

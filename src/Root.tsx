@@ -26,6 +26,7 @@ import { flights20261218, flightsHookOptions } from "./episodes/2026-12-18-fligh
 import { gold20261220, goldHookOptions } from "./episodes/2026-12-20-gold";
 import { vat20261220, vatHookOptions } from "./episodes/2026-12-20-vat";
 import { deficitHookOptions, trade20261221 } from "./episodes/2026-12-21-trade";
+import { scam20261221, scamHookOptions } from "./episodes/2026-12-21-scam";
 import { HookReel, hookReelFrames } from "./NewsBrief/HookReel";
 import { episodeFrames, NewsBrief } from "./NewsBrief/NewsBrief";
 import { Episode } from "./NewsBrief/types";
@@ -60,6 +61,7 @@ const EPISODES: Record<string, Episode> = {
   "EP-2026-12-20-gold": gold20261220,
   "EP-2026-12-20-vat": vat20261220,
   "EP-2026-12-21-trade": trade20261221,
+  "EP-2026-12-21-scam": scam20261221,
 };
 
 // Every hook style for an episode back to back, for choosing its opener.
@@ -74,6 +76,7 @@ const HOOK_OPTIONS = {
   "HOOKS-2026-12-20-gold": { hooks: Object.values(goldHookOptions), channel: gold20261220.channel },
   "HOOKS-2026-12-20-vat": { hooks: Object.values(vatHookOptions), channel: vat20261220.channel },
   "HOOKS-2026-12-21-trade": { hooks: Object.values(deficitHookOptions), channel: trade20261221.channel },
+  "HOOKS-2026-12-21-scam": { hooks: Object.values(scamHookOptions), channel: scam20261221.channel },
 };
 
 export const RemotionRoot: React.FC = () => {
