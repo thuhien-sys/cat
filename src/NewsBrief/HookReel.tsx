@@ -20,6 +20,7 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   receipt: "Hóa đơn",
   split: "Tách đôi",
   notification: "Thông báo",
+  fineprint: "Chữ nhỏ",
 };
 
 export const hookReelFrames = (hooks: Hook[]) =>

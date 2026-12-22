@@ -16,7 +16,8 @@ import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
-import { CalendarTicket, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf } from "./types";
+import { ICONS } from "./Icons";
+import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -2785,6 +2786,320 @@ const NotificationHook: React.FC<{ hook: Extract<Hook, { style: "notification" }
   );
 };
 
+const POSTER = { left: 150, top: 560, width: 780, height: 960 };
+/** The small-print band at the bottom of the poster, in poster pixels. */
+const FINE = { top: 784, padX: 36, padY: 22, size: 20, line: 31 };
+const LENS = { r: 220, zoom: 2.1 };
+
+/** Poster coordinates of a point on the small print. */
+const finePoint = (s: { line: number; x: number }) => ({
+  x: FINE.padX + s.x,
+  y: FINE.top + FINE.padY + s.line * FINE.line + FINE.line / 2,
+});
+
+/** One piece of the small print; a marked piece gets a gold highlighter swept under it. */
+const FineSegment: React.FC<{ seg: { text: string; markAt?: number } }> = ({ seg }) => {
+  const frame = useCurrentFrame();
+  if (seg.markAt === undefined) return <span>{seg.text}</span>;
+  const p = interpolate(frame, [sec(seg.markAt), sec(seg.markAt) + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  return (
+    <span
+      style={{
+        color: p > 0 ? `rgba(255,255,255,${0.62 + p * 0.38})` : undefined,
+        fontWeight: p > 0.5 ? 700 : 500,
+        backgroundImage: "linear-gradient(transparent 52%, rgba(245,196,0,0.62) 52%, rgba(245,196,0,0.62) 92%, transparent 92%)",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${p * 100}% 100%`,
+      }}
+    >
+      {seg.text}
+    </span>
+  );
+};
+
+/** The poster itself, in its own pixels; drawn twice: on the page and inside the lens. */
+const PosterArt: React.FC<{ poster: FinePrintPoster; shineAt: number }> = ({ poster, shineAt }) => {
+  const frame = useCurrentFrame();
+  const shine = interpolate(frame, [sec(shineAt), sec(shineAt) + 30], [-0.5, 1.5], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: POSTER.width,
+        height: POSTER.height,
+        borderRadius: 36,
+        overflow: "hidden",
+        background: "radial-gradient(ellipse 95% 62% at 50% 32%, #d8262e 0%, #a8131b 55%, #74090f 100%)",
+        boxShadow: "inset 0 0 0 4px rgba(245,196,0,0.9), inset 0 0 0 14px rgba(245,196,0,0.14)",
+        fontFamily: FONT_BODY,
+      }}
+    >
+      {/* A faint pattern of rings, like Tết wrapping paper. */}
+      <svg width={POSTER.width} height={POSTER.height} style={{ position: "absolute", left: 0, top: 0, opacity: 0.1 }}>
+        {Array.from({ length: 7 }).flatMap((_, r) =>
+          Array.from({ length: 6 }).map((__, c) => (
+            <circle key={`${r}-${c}`} cx={60 + c * 132 + (r % 2) * 66} cy={70 + r * 118} r={34} fill="none" stroke="#f5c400" strokeWidth={3} />
+          )),
+        )}
+      </svg>
+      <div style={{ position: "absolute", left: 40, top: 40, display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ width: 54, height: 54, borderRadius: 27, background: "rgba(255,255,255,0.16)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Landmark size={30} color="#fff" strokeWidth={2} />
+        </div>
+        <div style={{ fontWeight: 700, fontSize: 24, letterSpacing: 4, color: "rgba(255,255,255,0.88)" }}>NGÂN HÀNG</div>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          right: 38,
+          top: 46,
+          padding: "9px 20px",
+          borderRadius: 999,
+          background: COLORS.gold,
+          color: "#74090f",
+          fontWeight: 800,
+          fontSize: 22,
+          letterSpacing: 2,
+        }}
+      >
+        {poster.ribbon}
+      </div>
+      <div style={{ position: "absolute", left: 30, right: 30, top: 150, textAlign: "center" }}>
+        <div style={{ fontWeight: 800, fontSize: 56, letterSpacing: 3, color: "#fff" }}>{poster.lead}</div>
+        <div style={{ fontWeight: 900, fontSize: 84, lineHeight: 1.08, color: COLORS.gold, marginTop: 4 }}>{poster.prize}</div>
+        <div style={{ position: "relative", display: "inline-flex", alignItems: "flex-end", marginTop: 6 }}>
+          <span
+            style={{
+              fontWeight: 900,
+              fontSize: 230,
+              lineHeight: 1.02,
+              letterSpacing: -4,
+              backgroundImage: "linear-gradient(180deg, #fff7c4 0%, #ffd53d 46%, #d99a00 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent",
+              filter: "drop-shadow(0 8px 0 rgba(80,0,0,0.35))",
+            }}
+          >
+            {poster.value}
+          </span>
+          {poster.unit ? (
+            <span style={{ fontWeight: 800, fontSize: 46, color: COLORS.gold, marginLeft: 16, marginBottom: 44 }}>{poster.unit}</span>
+          ) : null}
+          {/* One slow shine across the prize. */}
+          <div style={{ position: "absolute", inset: 0, overflow: "hidden", mixBlendMode: "overlay" }}>
+            <div
+              style={{
+                position: "absolute",
+                top: -30,
+                bottom: -30,
+                width: 120,
+                left: `${shine * 100}%`,
+                transform: "skewX(-20deg)",
+                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 30, right: 30, top: 640, display: "flex", justifyContent: "center", gap: 16 }}>
+        {poster.perks.map((perk, i) => {
+          const Icon = ICONS[perk.icon];
+          return (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "12px 20px",
+                borderRadius: 999,
+                background: "rgba(255,255,255,0.12)",
+                border: "2px solid rgba(245,196,0,0.5)",
+                color: "#fff",
+                fontWeight: 700,
+                fontSize: 26,
+                whiteSpace: "nowrap",
+              }}
+            >
+              <Icon size={30} color={COLORS.gold} strokeWidth={2.2} />
+              {perk.text}
+            </div>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: FINE.top,
+          bottom: 0,
+          padding: `${FINE.padY}px ${FINE.padX}px`,
+          background: "rgba(40,0,4,0.38)",
+        }}
+      >
+        {poster.fine.map((line, i) => (
+          <div
+            key={i}
+            style={{ height: FINE.line, lineHeight: `${FINE.line}px`, whiteSpace: "nowrap", fontWeight: 500, fontSize: FINE.size, color: "rgba(255,255,255,0.62)" }}
+          >
+            {line.map((seg, j) => (
+              <FineSegment key={j} seg={seg} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * The deposit poster with its magnifying glass: the lens slides in from the bottom right to the
+ * first stop, then glides from stop to stop; inside it the poster is drawn again, larger, so the
+ * small print becomes readable. The top of the poster dims while the lens is out.
+ */
+const PosterWithLens: React.FC<{ poster: FinePrintPoster; shineAt: number; total: number }> = ({ poster, shineAt, total }) => {
+  const frame = useCurrentFrame();
+  const stops = poster.stops;
+  const first = sec(stops[0].at) - 14;
+  const enter = spring({ frame: frame - first, fps, config: { damping: 20, stiffness: 110 } });
+  const start = { x: POSTER.width + 120, y: POSTER.height + 260 };
+  let p = finePoint(stops[0]);
+  let x = start.x + (p.x - start.x) * enter;
+  let y = start.y + (p.y - start.y) * enter;
+  for (let i = 1; i < stops.length; i++) {
+    const from = finePoint(stops[i - 1]);
+    p = finePoint(stops[i]);
+    const t = interpolate(frame, [sec(stops[i].at) - 12, sec(stops[i].at)], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+    x += (p.x - from.x) * t;
+    y += (p.y - from.y) * t;
+  }
+  const dim = interpolate(frame, [first, first + 14], [0, 1], clamp);
+  // A slow push in over the whole hook keeps the still poster alive.
+  const push = interpolate(frame, [0, total], [1, 1.035], clamp);
+  const { r, zoom } = LENS;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: POSTER.left,
+        top: POSTER.top,
+        width: POSTER.width,
+        height: POSTER.height,
+        transform: `scale(${push})`,
+        transformOrigin: "50% 100%",
+      }}
+    >
+      <div style={{ position: "absolute", inset: 0, borderRadius: 36, boxShadow: "0 30px 80px rgba(0,0,0,0.55)" }} />
+      <PosterArt poster={poster} shineAt={shineAt} />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          height: FINE.top,
+          borderRadius: "36px 36px 0 0",
+          background: "rgba(8,12,24,0.5)",
+          opacity: dim,
+        }}
+      />
+      {frame >= first ? (
+        <>
+          {/* The handle, behind the lens, towards the bottom right. */}
+          <div
+            style={{
+              position: "absolute",
+              left: x + r * 0.62,
+              top: y + r * 0.62,
+              width: 170,
+              height: 38,
+              borderRadius: 19,
+              background: "linear-gradient(180deg, #3a2a12, #1c140a)",
+              boxShadow: "inset 0 0 0 3px rgba(245,196,0,0.55), 0 10px 24px rgba(0,0,0,0.5)",
+              transform: "rotate(45deg)",
+              transformOrigin: "0% 50%",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: x - r,
+              top: y - r,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: "50%",
+              overflow: "hidden",
+              background: "#74090f",
+              boxShadow: "0 0 0 10px #d9dde6, 0 0 0 13px rgba(245,196,0,0.9), 0 24px 50px rgba(0,0,0,0.55)",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                left: r - x * zoom,
+                top: r - y * zoom,
+                width: POSTER.width,
+                height: POSTER.height,
+                transform: `scale(${zoom})`,
+                transformOrigin: "0 0",
+              }}
+            >
+              <PosterArt poster={poster} shineAt={shineAt} />
+            </div>
+            {/* Glass: a soft reflection at the top left. */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: "50%",
+                background: "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 32%, transparent 55%)",
+                boxShadow: "inset 0 0 30px rgba(0,0,0,0.35)",
+              }}
+            />
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+};
+
+const FinePrintHook: React.FC<{ hook: Extract<Hook, { style: "fineprint" }>; total: number }> = ({ hook, total }) => {
+  const { poster } = hook;
+  const marks = poster.fine.flat().filter((s) => s.markAt !== undefined);
+  return (
+    <>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 55% at 50% 64%, #2a1d3c 0%, #120f22 62%, #090814 100%)" }} />
+      <div style={{ position: "absolute", left: 90, right: 150, top: 222 }}>
+        {hook.kicker ? (
+          <Rise at={-15}>
+            <div style={{ fontFamily: FONT_BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: COLORS.gold }}>{hook.kicker}</div>
+          </Rise>
+        ) : null}
+        <div style={{ marginTop: 6 }}>
+          {hook.lines.map((l, i) => (
+            <Rise key={i} at={sec(l.at)}>
+              <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 70, lineHeight: 1.14, letterSpacing: -1, color: COLORS.white, whiteSpace: "nowrap" }}>
+                <Gold text={l.text} />
+              </div>
+            </Rise>
+          ))}
+        </div>
+        <EnglishSwap lines={hook.english ?? []} />
+      </div>
+      <PosterWithLens poster={poster} shineAt={hook.english?.[0]?.at ?? 0.3} total={total} />
+      <Sfx at={sec(poster.stops[0].at) - 14} name="whoosh" volume={0.1} />
+      {marks.map((m, i) => (
+        <Sfx key={`m${i}`} at={sec(m.markAt as number)} name="tick" volume={0.14} />
+      ))}
+      {hook.lines.map((l, i) => (l.at > 0 ? <Sfx key={`l${i}`} at={sec(l.at)} name="tock" volume={0.16} /> : null))}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -2824,10 +3139,12 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <Split hook={hook} total={total} />;
       case "notification":
         return <NotificationHook hook={hook} />;
+      case "fineprint":
+        return <FinePrintHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
-  const calm = hook.style === "receipt" || hook.style === "split" || hook.style === "notification";
+  const calm = hook.style === "receipt" || hook.style === "split" || hook.style === "notification" || hook.style === "fineprint";
   return (
     <AbsoluteFill
       style={{

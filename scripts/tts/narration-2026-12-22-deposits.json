@@ -1,0 +1,123 @@
+{
+  "name": "deposits-2026-12-22",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Save with us, and win an apartment worth three billion dong!",
+        "Sounds tempting?",
+        "Now read the fine print.",
+        "It's only a lucky draw.",
+        "And you need a big deposit, often hundreds of millions of dong, for six months or more.",
+        "At the end of the year, banks across Vietnam are racing for your savings."
+      ],
+      "cues": {
+        "s0": [0, "Save"],
+        "s1": [1, "Sounds"],
+        "s2": [2, "Now"],
+        "s3": [3, "It's"],
+        "s4": [4, "And you"],
+        "big": [4, "a big"],
+        "six": [4, "for six"],
+        "s5": [5, "At the"]
+      }
+    },
+    {
+      "id": "offers",
+      "lead": 0.4,
+      "tail": 0.7,
+      "sentences": [
+        "Here's what's on offer.",
+        "One bank is raffling an apartment worth three billion dong.",
+        "Others offer gold, phones, or cash at the counter.",
+        "A digital bank adds bonus interest, up to about nine percent a year.",
+        "Why now? Before Tet, people take out cash, and banks need deposits to keep lending."
+      ],
+      "cues": {
+        "s0": [0, "Here's"],
+        "s1": [1, "One"],
+        "s2": [2, "Others"],
+        "s3": [3, "A digital"],
+        "s4": [4, "Why"],
+        "lend": [4, "and banks"]
+      }
+    },
+    {
+      "id": "check",
+      "lead": 0.4,
+      "tail": 0.8,
+      "sentences": [
+        "Before you deposit, check three things.",
+        "One: the interest rate. Only three banks still pay seven percent for twelve months, down from five.",
+        "Two: the term. If you withdraw early, you usually earn far less, and you may lose the gift.",
+        "Three: the minimum amount, and whether you must go to the counter.",
+        "A prize is a maybe. The interest is what you actually earn."
+      ],
+      "cues": {
+        "s0": [0, "Before"],
+        "s1": [1, "One"],
+        "s2": [2, "Two"],
+        "s3": [3, "Three"],
+        "s4": [4, "A prize"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Fine print.",
+        "<pause 1.0>",
+        "Always read the fine print.",
+        "Deposit.",
+        "<pause 1.0>",
+        "You need a big deposit to join the draw.",
+        "Interest.",
+        "<pause 1.0>",
+        "The interest is what you actually earn.",
+        "Term.",
+        "<pause 1.0>",
+        "Withdraw before the term ends, and you earn less.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Fine"],
+        "f1": [2, "Always"],
+        "c2": [3, "Deposit"],
+        "f2": [5, "You"],
+        "c3": [6, "Interest"],
+        "f3": [8, "The"],
+        "c4": [9, "Term"],
+        "f4": [11, "Withdraw"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.4,
+      "tail": 1.0,
+      "sentences": [
+        "A prize, or a higher rate?",
+        "Which would you choose? Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "A prize"],
+        "options": [1, "Which"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

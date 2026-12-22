@@ -420,8 +420,37 @@ export type Hook =
       english?: { text: string; at: number }[];
       phone: NotificationPhone;
     })
+  /**
+   * A drawn promotional poster for a deposit offer, big prize on top and small print at the
+   * bottom. Generic: no real bank's name or logo. From the first stop the top of the poster
+   * dims and a magnifying glass glides along the small print, resting on each stop while that
+   * phrase is highlighted. Calm: no shakes, a fade to leave. `shots` is not used.
+   */
+  | (HookBase & {
+      style: "fineprint";
+      kicker?: string;
+      /** Headline lines above the poster, each appearing at `at`; `**x**` sets words in gold. */
+      lines: { text: string; at: number }[];
+      english?: { text: string; at: number }[];
+      poster: FinePrintPoster;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+export type FinePrintPoster = {
+  /** Small gold ribbon at the top right, e.g. "ƯU ĐÃI CUỐI NĂM". */
+  ribbon: string;
+  /** e.g. "GỬI TIẾT KIỆM", then the prize "TRÚNG CĂN HỘ", then the value "3 TỶ" and its unit. */
+  lead: string;
+  prize: string;
+  value: string;
+  unit?: string;
+  perks: { icon: IconName; text: string }[];
+  /** The small print, line by line; a segment with `markAt` is highlighted from that second. */
+  fine: { text: string; markAt?: number }[][];
+  /** Where the lens rests from `at`: a line of `fine`, and pixels from the small print's left edge. */
+  stops: { line: number; x: number; at: number }[];
+};
 
 export type NotificationPhone = {
   time: string;
