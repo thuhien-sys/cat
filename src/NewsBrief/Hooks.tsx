@@ -3100,6 +3100,243 @@ const FinePrintHook: React.FC<{ hook: Extract<Hook, { style: "fineprint" }>; tot
   );
 };
 
+const GLASS = { left: 290, top: 1040, width: 320, height: 470 };
+
+/** A drawn glass of an unbranded fizzy drink: ice, a striped straw, rising bubbles, condensation. */
+const SodaGlass: React.FC<{ jolt: number }> = ({ jolt }) => {
+  const frame = useCurrentFrame();
+  const { width: w, height: h } = GLASS;
+  // The glass: wider at the rim than at the base.
+  const rimY = 46;
+  const baseY = h - 26;
+  const inner = `M 28 ${rimY} L ${w - 28} ${rimY} L ${w - 52} ${baseY - 18} Q ${w - 56} ${baseY} ${w - 78} ${baseY} L 78 ${baseY} Q 56 ${baseY} 52 ${baseY - 18} Z`;
+  const level = 128;
+  const bubbles = Array.from({ length: 22 }).map((_, i) => {
+    const speed = 2.2 + rand(i + 3) * 2.8;
+    const span = baseY - level - 20;
+    const y = baseY - 14 - ((frame * speed + rand(i + 40) * span) % span);
+    const x = 70 + rand(i + 7) * (w - 140) + Math.sin((frame + i * 9) / 7) * 3;
+    return { x, y, r: 2.2 + rand(i + 13) * 3.6 };
+  });
+  const drops = Array.from({ length: 14 }).map((_, i) => ({
+    x: 44 + rand(i + 60) * (w - 88),
+    y: level + 20 + rand(i + 80) * (baseY - level - 60),
+    r: 2.4 + rand(i + 90) * 3,
+  }));
+  return (
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      style={{ position: "absolute", left: GLASS.left, top: GLASS.top + jolt, overflow: "visible" }}
+    >
+      <defs>
+        <linearGradient id="soda-liquid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#a8541c" />
+          <stop offset="0.45" stopColor="#6b2c0c" />
+          <stop offset="1" stopColor="#2e1005" />
+        </linearGradient>
+        <linearGradient id="soda-shade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity="0.35" />
+          <stop offset="0.3" stopColor="#000" stopOpacity="0" />
+          <stop offset="0.75" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.4" />
+        </linearGradient>
+        <linearGradient id="soda-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
+          <stop offset="0.18" stopColor="#fff" stopOpacity="0.06" />
+          <stop offset="0.82" stopColor="#fff" stopOpacity="0.04" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.22" />
+        </linearGradient>
+        <pattern id="soda-straw" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="26" height="26" fill="#f4f4f4" />
+          <rect width="13" height="26" fill="#d7262e" />
+        </pattern>
+        <clipPath id="soda-inside">
+          <path d={inner} />
+        </clipPath>
+      </defs>
+      <ellipse cx={w / 2} cy={baseY + 8} rx={w * 0.46} ry={16} fill="#000" opacity={0.5} />
+      {/* The straw, behind the front of the glass. */}
+      <g transform={`rotate(14 ${w * 0.62} ${rimY})`}>
+        <rect x={w * 0.62} y={-70} width={26} height={360} rx={8} fill="url(#soda-straw)" />
+      </g>
+      <g clipPath="url(#soda-inside)">
+        <rect x={0} y={0} width={w} height={h} fill="url(#soda-glass)" />
+        <rect x={0} y={level} width={w} height={h - level} fill="url(#soda-liquid)" />
+        <rect x={0} y={level} width={w} height={h - level} fill="url(#soda-shade)" />
+        <ellipse cx={w / 2} cy={level} rx={w / 2 - 34} ry={11} fill="#c98a4f" opacity={0.85} />
+        {bubbles.map((b, i) => (
+          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="#fff" opacity={0.5} />
+        ))}
+        {[
+          { x: 70, y: level - 34, s: 74, r: -12 },
+          { x: 150, y: level - 22, s: 68, r: 9 },
+          { x: 104, y: level + 18, s: 62, r: 24 },
+        ].map((c, i) => (
+          <rect
+            key={i}
+            x={c.x}
+            y={c.y}
+            width={c.s}
+            height={c.s}
+            rx={14}
+            transform={`rotate(${c.r} ${c.x + c.s / 2} ${c.y + c.s / 2})`}
+            fill="#fff"
+            fillOpacity={0.3}
+            stroke="#fff"
+            strokeOpacity={0.7}
+            strokeWidth={3}
+          />
+        ))}
+      </g>
+      {drops.map((d, i) => (
+        <ellipse key={i} cx={d.x} cy={d.y} rx={d.r * 0.8} ry={d.r} fill="#fff" opacity={0.45} />
+      ))}
+      <path d={inner} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={5} />
+      <ellipse cx={w / 2} cy={rimY} rx={w / 2 - 28} ry={13} fill="none" stroke="#fff" strokeOpacity={0.85} strokeWidth={5} />
+      <rect x={46} y={rimY + 30} width={14} height={baseY - rimY - 80} rx={7} fill="#fff" opacity={0.35} />
+    </svg>
+  );
+};
+
+/** A round yellow price sticker: a small word over a big value. */
+const PriceSticker: React.FC<{ top: string; value: string; at: number; pulseAt?: number }> = ({ top, value, at, pulseAt }) => {
+  const frame = useCurrentFrame();
+  if (frame < at) return null;
+  const slap = spring({ frame: frame - at, fps, config: { damping: 13, stiffness: 260, mass: 0.6 } });
+  const pulse =
+    pulseAt !== undefined && frame >= pulseAt
+      ? 1 + 0.12 * Math.sin(Math.min(1, (frame - pulseAt) / 10) * Math.PI)
+      : 1;
+  const size = 270;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: GLASS.left + GLASS.width - 120,
+        top: GLASS.top - 40,
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: "radial-gradient(circle at 35% 30%, #ffe680 0%, #f5c400 55%, #e0a800 100%)",
+        boxShadow: "0 0 0 7px #fff, 0 18px 40px rgba(0,0,0,0.55)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        transform: `rotate(-10deg) scale(${interpolate(slap, [0, 1], [2.3, 1]) * pulse})`,
+        opacity: interpolate(frame - at, [0, 3], [0, 1], clamp),
+        fontFamily: FONT_BODY,
+      }}
+    >
+      <div style={{ position: "absolute", inset: 14, borderRadius: "50%", border: "4px dashed rgba(122,10,16,0.45)" }} />
+      <div style={{ fontWeight: 900, fontSize: 40, letterSpacing: 3, color: COLORS.navyDeep, lineHeight: 1 }}>{top}</div>
+      <div style={{ fontWeight: 900, fontSize: 128, letterSpacing: -4, color: COLORS.red, lineHeight: 1 }}>{value}</div>
+    </div>
+  );
+};
+
+/** English lines that replace each other, centred under the headline. */
+const CenterSwap: React.FC<{ lines: { text: string; at: number }[]; hideFrom?: number }> = ({ lines, hideFrom }) => {
+  const frame = useCurrentFrame();
+  const hide = hideFrom !== undefined ? interpolate(frame, [hideFrom - 4, hideFrom], [1, 0], clamp) : 1;
+  return (
+    <div style={{ position: "relative", height: 60, marginTop: 22, opacity: hide }}>
+      {lines.map((e, i) => {
+        const from = sec(e.at);
+        const fadeIn = interpolate(frame, [from, from + 6], [0, 1], clamp);
+        const next = lines[i + 1];
+        const o = next ? fadeIn * interpolate(frame, [sec(next.at) - 4, sec(next.at)], [1, 0], clamp) : fadeIn;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              textAlign: "center",
+              whiteSpace: "nowrap",
+              fontFamily: FONT_DISPLAY,
+              fontWeight: 800,
+              fontStyle: "italic",
+              fontSize: 46,
+              color: COLORS.gold,
+              textShadow: outline(3),
+              opacity: o,
+            }}
+          >
+            {e.text}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const StickerHook: React.FC<{ hook: Extract<Hook, { style: "sticker" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const shot = hook.shots[0];
+  const drift = interpolate(frame, [0, total], [1.06, 1.16]);
+  const at = sec(hook.sticker.at);
+  // The glass dips a little as the sticker hits it.
+  const jolt = frame >= at ? 10 * Math.exp(-(frame - at) / 4) * Math.sin(((frame - at) / 3) * Math.PI) : 0;
+  const questionAt = hook.question ? sec(hook.question.at) : undefined;
+  return (
+    <>
+      <AbsoluteFill style={{ background: COLORS.navyDeep }} />
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <Media
+          src={shot.src}
+          clipFrom={shot.clipFrom}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: shot.focus ?? "50% 50%",
+            transform: `scale(${drift})`,
+            transformOrigin: shot.focus ?? "50% 50%",
+          }}
+        />
+        <AbsoluteFill
+          style={{
+            background:
+              "linear-gradient(rgba(6,10,22,0.72) 0%, rgba(6,10,22,0.45) 30%, rgba(6,10,22,0.3) 50%, rgba(6,10,22,0.55) 70%, rgba(6,10,22,0.85) 100%)",
+          }}
+        />
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 290, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
+        {/* A line break in the headline ("\n") is kept, so a highlighted phrase stays on one line. */}
+        <div style={{ marginTop: 26 }}>
+          {hook.headline.split("\n").map((line, i) => (
+            <Caption key={i} text={line} size={108} style={{ marginTop: i ? 10 : 0 }} />
+          ))}
+        </div>
+        {hook.question && questionAt !== undefined ? (
+          <div style={{ position: "relative", width: "100%" }}>
+            <CenterSwap lines={hook.english ?? []} hideFrom={questionAt} />
+            {frame >= questionAt ? (
+              <div style={{ position: "absolute", left: 0, right: 0, top: 6 }}>
+                <Caption text={hook.question.text} size={78} start={questionAt} />
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <CenterSwap lines={hook.english ?? []} />
+        )}
+      </div>
+      <SodaGlass jolt={jolt} />
+      <PriceSticker top={hook.sticker.top} value={hook.sticker.value} at={at} pulseAt={hook.sticker.pulseAt !== undefined ? sec(hook.sticker.pulseAt) : undefined} />
+      <Sfx at={at} name="snap" volume={0.45} />
+      <Sfx at={at} name="boom" volume={0.18} />
+      {hook.sticker.pulseAt !== undefined ? <Sfx at={sec(hook.sticker.pulseAt)} name="tick" volume={0.2} /> : null}
+      {questionAt !== undefined ? <Sfx at={questionAt} name="pop" volume={0.25} /> : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -3141,6 +3378,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <NotificationHook hook={hook} />;
       case "fineprint":
         return <FinePrintHook hook={hook} total={total} />;
+      case "sticker":
+        return <StickerHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.

@@ -434,6 +434,22 @@ export type Hook =
       english?: { text: string; at: number }[];
       poster: FinePrintPoster;
     })
+  /**
+   * Big type over a full photo, like the first hooks: a red kicker, an uppercase headline with
+   * highlighted words and an English line, all readable from the first frame. A drawn,
+   * unbranded drink glass fizzes below and a round price sticker slaps onto it at `sticker.at`,
+   * then pulses at `sticker.pulseAt`; a question can replace the English line. Ends with the
+   * usual zoom. shots[0] is the photo.
+   */
+  | (HookBase & {
+      style: "sticker";
+      kicker: string;
+      /** `**x**` puts words on the yellow box. */
+      headline: string;
+      english?: { text: string; at: number }[];
+      question?: { text: string; at: number };
+      sticker: { top: string; value: string; at: number; pulseAt?: number };
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

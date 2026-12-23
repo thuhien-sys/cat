@@ -1,0 +1,111 @@
+{
+  "name": "sugar-2026-12-23",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "From January first, sugary drinks in Vietnam get an eight percent tax.",
+        "And Tet comes right after.",
+        "It's the first time Vietnam has taxed sugary drinks, so your Tet drinks may cost more."
+      ],
+      "cues": {
+        "s0": [0, "From"],
+        "eight": [0, "eight"],
+        "s1": [1, "And"],
+        "s2": [2, "It's"]
+      }
+    },
+    {
+      "id": "what",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "Which drinks are taxed?",
+        "Soft drinks with more than five grams of sugar in every hundred milliliters.",
+        "That covers most fizzy drinks, energy drinks, and sweet bottled teas.",
+        "Milk, mineral water, and pure fruit juice are exempt."
+      ],
+      "cues": {
+        "s0": [0, "Which"],
+        "s1": [1, "Soft"],
+        "s2": [2, "That"],
+        "s3": [3, "Milk"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Why tax sugar?",
+        "Too much sugar is linked to obesity and diabetes, and the tax aims to make people drink less.",
+        "The rate rises to ten percent in 2028.",
+        "Tip: check the sugar on the label before you buy."
+      ],
+      "cues": {
+        "s0": [0, "Why"],
+        "s1": [1, "Too"],
+        "s2": [2, "The rate"],
+        "s3": [3, "Tip"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Sugary.",
+        "<pause 0.8>",
+        "Sugary drinks will cost more.",
+        "Excise tax.",
+        "<pause 0.8>",
+        "An excise tax is added to the price.",
+        "Exempt.",
+        "<pause 0.8>",
+        "Milk is exempt from the tax.",
+        "Label.",
+        "<pause 0.8>",
+        "Check the sugar on the label.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Sugary"],
+        "f1": [2, "Sugary"],
+        "c2": [3, "Excise"],
+        "f2": [5, "An"],
+        "c3": [6, "Exempt"],
+        "f3": [8, "Milk"],
+        "c4": [9, "Label"],
+        "f4": [11, "Check"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Will you drink less soda this Tet?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Will"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

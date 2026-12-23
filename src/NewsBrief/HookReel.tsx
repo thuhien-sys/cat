@@ -21,6 +21,7 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   split: "Tách đôi",
   notification: "Thông báo",
   fineprint: "Chữ nhỏ",
+  sticker: "Tem giá",
 };
 
 export const hookReelFrames = (hooks: Hook[]) =>

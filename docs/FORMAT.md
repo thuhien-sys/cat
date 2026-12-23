@@ -2,13 +2,23 @@
 
 Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín hiệu TikTok coi trọng nhất là thời gian xem và tỉ lệ xem hết; lượt lưu, chia sẻ và bình luận cũng được tính.
 
-## Cấu trúc một tập (khoảng 60–70 giây)
+## Cấu trúc một tập (khoảng 55–60 giây)
 
 1. **Mở đầu (3 giây)**: phủ toàn màn hình, có hình ngay từ khung đầu tiên. Mỗi tập đổi một kiểu (xem bảng dưới).
 2. **Bản tin**: giữ khuôn cũ, gồm màn hình tin, chữ Anh và Việt, cột từ vựng. Mỗi cảnh nên có ít nhất một lần cắt sang ảnh hoặc clip (`photos`, kiểu `cut`) trước khi hiện biểu đồ, và ảnh làm nền mờ (`backdrop`) sau đó. Ảnh cắt không kèm `kicker` hay `caption`: ảnh chỉ hiện chừng 1–2 giây, chữ trên ảnh vừa hiện đã tắt nên trông như nháy, lại trùng với thanh tiêu đề ngay dưới.
 3. **Ôn nhanh** (`type: "review"`): 3–4 thẻ lật. Tiêu đề phần này viết bằng tiếng Anh, ví dụ "4 words from today's news". Mặt trước có từ tiếng Anh, ảnh và phiên âm, kèm thanh đếm "Nghĩa là gì?". Mặt sau có nghĩa tiếng Việt và câu ví dụ. Cuối phần này là nút "Lưu video để ôn lại".
 4. **Câu hỏi cho bình luận** (`type: "card"`): một câu ngắn.
 5. **Lời chào** (`type: "brand"`): khoảng 4 giây.
+
+## Bài học 23/12: chữ mở đầu phải to
+
+Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đầu bằng tiêu đề nhỏ chữ thường dồn lên góc trên, nền tối, hình vẽ nhỏ, ý chính tới giây 4–9 mới hiện. Lượt xem tụt rõ. Từ nay mọi kiểu mở đầu phải theo các quy tắc sau:
+
+- **Khung đầu tiên đã đủ ý**: người xem lướt qua 1 giây vẫn đọc được tin là gì, không phải chờ chữ hiện dần.
+- **Chữ to, in hoa, nằm giữa khung**: tiêu đề tiếng Việt cỡ 100–130 px, đậm 900, viền đen, từ khóa đặt trên ô vàng (`Caption`). Không quá 2 dòng; xuống dòng bằng `\n` để cụm tô vàng không bị tách.
+- **Ảnh thật phủ kín màn hình**: không dùng nền xanh đen trơn làm nền chính.
+- **Một nhịp chuyển động rõ trong giây đầu** (tem đập, số nhảy, cú cắt), không phải hiệu ứng mờ dần.
+- **Mở đầu khoảng 5 giây**, cả video khoảng 55–60 giây.
 
 ## Kiểu mở đầu: xoay vòng, không lặp lại hai tập liền nhau
 
@@ -26,7 +36,8 @@ Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín
 | `receipt` | Hóa đơn | Tin chạm tới số tiền người xem trả (thuế, phí, giá…): phong cách điềm tĩnh kiểu tạp chí. Ảnh sắc nét nửa trên đẩy vào rất chậm, tiêu đề chữ thường xây dần từng dòng với một chữ nhấn màu vàng, một hóa đơn mẫu hiện sẵn từ khung đầu; khi lời đọc nhắc con số thì dòng đó được tô dấu, rồi bút đỏ gạch và sửa. Không rung, không "đập"; thoát bằng mờ dần |
 | `split` | Tách đôi | Tin đối chiếu hai dòng tiền ngược chiều (xuất khẩu và nhập khẩu, thu và chi…): khung chia hai nửa, nửa trên ảnh, nửa dưới hình vẽ; mỗi nửa có nhãn song ngữ và con số hiện theo lời đọc. Khi lời đọc nêu khoảng chênh, đường chia trượt về phía nửa nhỏ hơn và một nhãn con số đặt lên đường chia. Điềm tĩnh, thoát bằng mờ dần |
 | `notification` | Thông báo | Tin cảnh báo lừa đảo hoặc tình huống xảy ra trên điện thoại: một màn hình khóa vẽ tay (không logo ngân hàng hay ứng dụng thật), thông báo biến động số dư trượt xuống, số lạ gọi tới, lời người gọi hiện thành bong bóng theo lời đọc. Đến câu "Stop" màn hình tối lại, nút từ chối lớn dần và dòng vàng hiện lên. Điềm tĩnh, thoát bằng mờ dần |
-| `fineprint` | Chữ nhỏ | Tin về khuyến mãi, quảng cáo, hợp đồng có điều kiện kèm theo: một poster khuyến mãi vẽ tay (không tên hay logo ngân hàng thật) với giải thưởng thật lớn ở trên và chữ nhỏ li ti ở dưới. Khi lời đọc nói "read the fine print", phần trên poster tối lại và kính lúp lướt dọc dòng chữ nhỏ, dừng ở từng cụm điều kiện và tô vàng cụm đó theo lời đọc. Điềm tĩnh, thoát bằng mờ dần |
+| `fineprint` | Chữ nhỏ | Tin về khuyến mãi, quảng cáo, hợp đồng có điều kiện kèm theo: một poster khuyến mãi vẽ tay (không tên hay logo ngân hàng thật) với giải thưởng thật lớn ở trên và chữ nhỏ li ti ở dưới. Khi lời đọc nói "read the fine print", phần trên poster tối lại và kính lúp lướt dọc dòng chữ nhỏ, dừng ở từng cụm điều kiện và tô vàng cụm đó theo lời đọc. Điềm tĩnh, thoát bằng mờ dần. Đã làm tụt view (xem bài học 23/12): chỉ dùng lại khi đổi sang chữ to |
+| `sticker` | Tem giá | Tin làm giá một món hằng ngày tăng hoặc giảm (thuế, phí, giá điện, xăng…): ảnh thật phủ màn hình, tiêu đề in hoa rất to giữa khung có cụm tô vàng, một món đồ vẽ tay không nhãn hiệu (ly nước, hộp hàng…) và một tem giá tròn màu vàng đập vào món đó ở giây 0,5, nhấp lại khi lời đọc nói con số; một câu hỏi thay dòng tiếng Anh. Mở đầu khoảng 5 giây, thoát bằng cú zoom |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.
