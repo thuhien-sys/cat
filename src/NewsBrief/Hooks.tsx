@@ -3275,14 +3275,10 @@ const CenterSwap: React.FC<{ lines: { text: string; at: number }[]; hideFrom?: n
   );
 };
 
-const StickerHook: React.FC<{ hook: Extract<Hook, { style: "sticker" }>; total: number }> = ({ hook, total }) => {
+/** One full-bleed photo that creeps closer, darkened top and bottom for big type. */
+const FullPhoto: React.FC<{ shot: HookShot; total: number }> = ({ shot, total }) => {
   const frame = useCurrentFrame();
-  const shot = hook.shots[0];
   const drift = interpolate(frame, [0, total], [1.06, 1.16]);
-  const at = sec(hook.sticker.at);
-  // The glass dips a little as the sticker hits it.
-  const jolt = frame >= at ? 10 * Math.exp(-(frame - at) / 4) * Math.sin(((frame - at) / 3) * Math.PI) : 0;
-  const questionAt = hook.question ? sec(hook.question.at) : undefined;
   return (
     <>
       <AbsoluteFill style={{ background: COLORS.navyDeep }} />
@@ -3306,32 +3302,197 @@ const StickerHook: React.FC<{ hook: Extract<Hook, { style: "sticker" }>; total: 
           }}
         />
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 290, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
-        {/* A line break in the headline ("\n") is kept, so a highlighted phrase stays on one line. */}
-        <div style={{ marginTop: 26 }}>
-          {hook.headline.split("\n").map((line, i) => (
-            <Caption key={i} text={line} size={108} style={{ marginTop: i ? 10 : 0 }} />
-          ))}
-        </div>
-        {hook.question && questionAt !== undefined ? (
-          <div style={{ position: "relative", width: "100%" }}>
-            <CenterSwap lines={hook.english ?? []} hideFrom={questionAt} />
-            {frame >= questionAt ? (
-              <div style={{ position: "absolute", left: 0, right: 0, top: 6 }}>
-                <Caption text={hook.question.text} size={78} start={questionAt} />
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <CenterSwap lines={hook.english ?? []} />
-        )}
+    </>
+  );
+};
+
+/**
+ * The big-type block at the top of a hook: a red kicker, the headline in large uppercase words
+ * (a "\n" keeps a highlighted phrase on one line), then English lines that a question replaces.
+ */
+const BigHeadline: React.FC<{
+  kicker: string;
+  headline: string;
+  size: number;
+  english?: { text: string; at: number }[];
+  question?: { text: string; at: number };
+}> = ({ kicker, headline, size, english, question }) => {
+  const frame = useCurrentFrame();
+  const questionAt = question ? sec(question.at) : undefined;
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top: 290, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <Kicker text={kicker} style={{ transform: "rotate(-2deg)" }} />
+      <div style={{ marginTop: 26 }}>
+        {headline.split("\n").map((line, i) => (
+          <Caption key={i} text={line} size={size} style={{ marginTop: i ? 10 : 0 }} />
+        ))}
       </div>
+      {question && questionAt !== undefined ? (
+        <div style={{ position: "relative", width: "100%" }}>
+          <CenterSwap lines={english ?? []} hideFrom={questionAt} />
+          {frame >= questionAt ? (
+            <div style={{ position: "absolute", left: 0, right: 0, top: 6 }}>
+              <Caption text={question.text} size={78} start={questionAt} />
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <CenterSwap lines={english ?? []} />
+      )}
+    </div>
+  );
+};
+
+const StickerHook: React.FC<{ hook: Extract<Hook, { style: "sticker" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const at = sec(hook.sticker.at);
+  // The glass dips a little as the sticker hits it.
+  const jolt = frame >= at ? 10 * Math.exp(-(frame - at) / 4) * Math.sin(((frame - at) / 3) * Math.PI) : 0;
+  const questionAt = hook.question ? sec(hook.question.at) : undefined;
+  return (
+    <>
+      <FullPhoto shot={hook.shots[0]} total={total} />
+      <BigHeadline kicker={hook.kicker} headline={hook.headline} size={108} english={hook.english} question={hook.question} />
       <SodaGlass jolt={jolt} />
       <PriceSticker top={hook.sticker.top} value={hook.sticker.value} at={at} pulseAt={hook.sticker.pulseAt !== undefined ? sec(hook.sticker.pulseAt) : undefined} />
       <Sfx at={at} name="snap" volume={0.45} />
       <Sfx at={at} name="boom" volume={0.18} />
       {hook.sticker.pulseAt !== undefined ? <Sfx at={sec(hook.sticker.pulseAt)} name="tick" volume={0.2} /> : null}
+      {questionAt !== undefined ? <Sfx at={questionAt} name="pop" volume={0.25} /> : null}
+    </>
+  );
+};
+
+/** Where the written-out number sits: centred, clear of TikTok's right-hand buttons. */
+const WALL = { top: 930, digit: 140, step: 3 };
+
+/**
+ * A huge number in giant digits, one row per line. Digits other than zero (and the dots) show
+ * from the start and every zero waits as a faint outline, so the size of the number reads at
+ * once; each zero then lights up gold `WALL.step` frames after the one before, with a click.
+ * Then a red badge slaps onto the corner to count them.
+ */
+const ZeroWall: React.FC<{ rows: string[]; unit: string; at: number; badge?: { text: string; at: number } }> = ({
+  rows,
+  unit,
+  at,
+  badge,
+}) => {
+  const frame = useCurrentFrame();
+  let zero = 0;
+  const ticks: number[] = [];
+  const lines = rows.map((row) =>
+    [...row].map((ch) => {
+      if (ch !== "0") return { ch, from: -1 };
+      const from = at + zero++ * WALL.step;
+      ticks.push(from);
+      return { ch, from };
+    }),
+  );
+  const done = ticks.length ? ticks[ticks.length - 1] + 6 : at;
+  // The panel glows once the last zero is in.
+  const glow = interpolate(frame, [done, done + 8], [0, 1], clamp);
+  const badgeAt = badge ? sec(badge.at) : undefined;
+  const slap = badgeAt !== undefined && frame >= badgeAt
+    ? spring({ frame: frame - badgeAt, fps, config: { damping: 12, stiffness: 260, mass: 0.6 } })
+    : 0;
+  return (
+    <>
+      <div style={{ position: "absolute", left: 0, right: 0, top: WALL.top, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            position: "relative",
+            padding: "24px 50px 20px",
+            borderRadius: 40,
+            background: "rgba(6,10,22,0.62)",
+            border: `4px solid rgba(245,196,0,${0.45 + 0.55 * glow})`,
+            boxShadow: `0 24px 60px rgba(0,0,0,0.55), 0 0 ${60 * glow}px rgba(245,196,0,${0.35 * glow})`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          {lines.map((line, r) => (
+            <div key={r} style={{ display: "flex", fontFamily: FONT_BODY, fontWeight: 900, fontSize: WALL.digit, lineHeight: 1.08, letterSpacing: -2 }}>
+              {line.map((d, i) => {
+                if (d.from < 0)
+                  return (
+                    <span key={i} style={{ color: COLORS.white, textShadow: outline(4) }}>
+                      {d.ch}
+                    </span>
+                  );
+                const shown = frame >= d.from;
+                if (!shown)
+                  return (
+                    <span key={i} style={{ display: "inline-block", color: "transparent", WebkitTextStroke: "3px rgba(255,255,255,0.32)" }}>
+                      {d.ch}
+                    </span>
+                  );
+                const pop = spring({ frame: frame - d.from, fps, config: { damping: 12, stiffness: 360, mass: 0.45 } });
+                return (
+                  <span
+                    key={i}
+                    style={{
+                      display: "inline-block",
+                      color: COLORS.gold,
+                      textShadow: outline(4),
+                      transform: `scale(${interpolate(pop, [0, 1], [1.45, 1])}) rotate(${interpolate(pop, [0, 1], [rand(d.from) * 16 - 8, 0])}deg)`,
+                    }}
+                  >
+                    {d.ch}
+                  </span>
+                );
+              })}
+            </div>
+          ))}
+          <div style={{ marginTop: 8, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 44, letterSpacing: 10, color: COLORS.white, textShadow: outline(3) }}>
+            {unit}
+          </div>
+          {badgeAt !== undefined && frame >= badgeAt ? (
+            <div
+              style={{
+                position: "absolute",
+                right: 6,
+                top: -50,
+                padding: "10px 26px",
+                borderRadius: 18,
+                background: COLORS.red,
+                boxShadow: "0 0 0 5px #fff, 0 16px 36px rgba(0,0,0,0.55)",
+                fontFamily: FONT_BODY,
+                fontWeight: 900,
+                fontSize: 58,
+                lineHeight: 1.1,
+                color: COLORS.white,
+                whiteSpace: "nowrap",
+                transform: `rotate(8deg) scale(${interpolate(slap, [0, 1], [2.2, 1])})`,
+                opacity: interpolate(frame - badgeAt, [0, 3], [0, 1], clamp),
+              }}
+            >
+              {badge!.text}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      {ticks.map((t, i) => (
+        <Sfx key={i} at={t} name="tick" volume={0.13} seconds={0.4} />
+      ))}
+      {badgeAt !== undefined ? (
+        <>
+          <Sfx at={badgeAt} name="snap" volume={0.45} />
+          <Sfx at={badgeAt} name="boom" volume={0.18} />
+        </>
+      ) : null}
+    </>
+  );
+};
+
+const ZerosHook: React.FC<{ hook: Extract<Hook, { style: "zeros" }>; total: number }> = ({ hook, total }) => {
+  const questionAt = hook.question ? sec(hook.question.at) : undefined;
+  return (
+    <>
+      <FullPhoto shot={hook.shots[0]} total={total} />
+      <BigHeadline kicker={hook.kicker} headline={hook.headline} size={100} english={hook.english} question={hook.question} />
+      <ZeroWall rows={hook.zeros.rows} unit={hook.zeros.unit} at={sec(hook.zeros.at)} badge={hook.zeros.badge} />
       {questionAt !== undefined ? <Sfx at={questionAt} name="pop" volume={0.25} /> : null}
     </>
   );
@@ -3380,6 +3541,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <FinePrintHook hook={hook} total={total} />;
       case "sticker":
         return <StickerHook hook={hook} total={total} />;
+      case "zeros":
+        return <ZerosHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.

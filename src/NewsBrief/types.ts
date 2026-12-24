@@ -450,6 +450,20 @@ export type Hook =
       question?: { text: string; at: number };
       sticker: { top: string; value: string; at: number; pulseAt?: number };
     })
+  /**
+   * A huge amount written out in full. Big uppercase headline over a full photo, readable from
+   * the first frame; under it the number in giant digits whose zeros pop in one by one from
+   * `zeros.at`, then a red badge counts them. For a figure too big to picture (trillions of đồng).
+   */
+  | (HookBase & {
+      style: "zeros";
+      kicker: string;
+      /** `\n` breaks a line; `**x**` puts words on the yellow box. */
+      headline: string;
+      english?: { text: string; at: number }[];
+      question?: { text: string; at: number };
+      zeros: { rows: string[]; unit: string; at: number; badge?: { text: string; at: number } };
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

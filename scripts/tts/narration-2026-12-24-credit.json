@@ -1,0 +1,113 @@
+{
+  "name": "credit-2026-12-24",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "This year, Vietnam's banks lent an extra two point nine quadrillion dong.",
+        "That's fifteen zeros!",
+        "So, will loans be easy in 2027?",
+        "By December twenty-first, total loans hit twenty-one point five quadrillion dong, up fifteen point five percent, above the fifteen percent target."
+      ],
+      "cues": {
+        "s0": [0, "This"],
+        "s1": [1, "That's"],
+        "fifteen": [1, "fifteen"],
+        "s2": [2, "So"],
+        "s3": [3, "By"]
+      }
+    },
+    {
+      "id": "what",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "And it wasn't just loans.",
+        "Deposits grew by fifteen point six percent.",
+        "Meanwhile, the central bank held its policy rates all year.",
+        "Policy rates guide the interest that banks pay and charge."
+      ],
+      "cues": {
+        "s0": [0, "And"],
+        "s1": [1, "Deposits"],
+        "s2": [2, "Meanwhile"],
+        "s3": [3, "Policy"]
+      }
+    },
+    {
+      "id": "next",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "What about 2027?",
+        "The central bank aims for about fifteen percent credit growth again.",
+        "Each bank will get its lending quota early in the year.",
+        "And banks that ignore its guidance on interest rates may get a smaller quota."
+      ],
+      "cues": {
+        "s0": [0, "What"],
+        "s1": [1, "The"],
+        "s2": [2, "Each"],
+        "s3": [3, "And"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Credit growth.",
+        "<pause 0.8>",
+        "Credit growth hit fifteen point five percent.",
+        "Deposit.",
+        "<pause 0.8>",
+        "Deposits grew this year too.",
+        "Policy rate.",
+        "<pause 0.8>",
+        "The central bank held its policy rate.",
+        "Quota.",
+        "<pause 0.8>",
+        "Each bank gets a lending quota.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Credit"],
+        "f1": [2, "Credit"],
+        "c2": [3, "Deposit"],
+        "f2": [5, "Deposits"],
+        "c3": [6, "Policy"],
+        "f3": [8, "The"],
+        "c4": [9, "Quota"],
+        "f4": [11, "Each"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Will you take out a loan in 2027?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Will"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}
