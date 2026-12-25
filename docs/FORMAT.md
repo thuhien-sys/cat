@@ -2,6 +2,16 @@
 
 Mục tiêu: giữ người xem qua 3 giây đầu và xem hết video. Hai tín hiệu TikTok coi trọng nhất là thời gian xem và tỉ lệ xem hết; lượt lưu, chia sẻ và bình luận cũng được tính.
 
+## Định hướng kênh (chủ kênh nhắc lại ngày 25/12)
+
+Kênh là **một bản tin tiếng Anh**: qua mỗi tập người xem học được tiếng Anh và cập nhật tin tức, xu hướng. Nội dung phải chất lượng, không rập khuôn.
+
+- **Không xây tập quanh một con số.** Các tập 23–24/12 và những đề tài đề xuất ngày 25/12 đều chọn tin vì có một con số gây chú ý (8%, 2,9 triệu tỷ, 561 đồng, 400 triệu, 299 mã) rồi lấy số đó làm mở đầu. Chủ kênh không đồng tình: video thành "con số của ngày", còn tiếng Anh và câu chuyện bị đẩy xuống thứ yếu. Con số chỉ là chi tiết trong thân bài khi cần.
+- **Chọn tin vì câu chuyện và giá trị tiếng Anh**: tin người ta đang bàn, chạm vào đời sống hoặc là xu hướng, và có cách nói tiếng Anh đáng học.
+- **Không rập khuôn**: mỗi tập khác nhau ở cách kể, không chỉ ở hiệu ứng mở đầu.
+
+## Cấu trúc một tập (khoảng 55–60 giây)
+
 ## Cấu trúc một tập (khoảng 55–60 giây)
 
 1. **Mở đầu (3 giây)**: phủ toàn màn hình, có hình ngay từ khung đầu tiên. Mỗi tập đổi một kiểu (xem bảng dưới).
@@ -17,7 +27,7 @@ Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đ
 - **Khung đầu tiên đã đủ ý**: người xem lướt qua 1 giây vẫn đọc được tin là gì, không phải chờ chữ hiện dần.
 - **Chữ to, in hoa, nằm giữa khung**: tiêu đề tiếng Việt cỡ 100–130 px, đậm 900, viền đen, từ khóa đặt trên ô vàng (`Caption`). Không quá 2 dòng; xuống dòng bằng `\n` để cụm tô vàng không bị tách.
 - **Ảnh thật phủ kín màn hình**: không dùng nền xanh đen trơn làm nền chính.
-- **Một nhịp chuyển động rõ trong giây đầu** (tem đập, số nhảy, cú cắt), không phải hiệu ứng mờ dần.
+- **Một nhịp chuyển động rõ trong giây đầu** (tem đập, cú cắt, chữ bật), không phải hiệu ứng mờ dần. Chữ to là để kể câu chuyện, không phải để phóng to một con số (xem Định hướng kênh).
 - **Mở đầu khoảng 5 giây**, cả video khoảng 55–60 giây.
 
 ## Kiểu mở đầu: xoay vòng, không lặp lại hai tập liền nhau
