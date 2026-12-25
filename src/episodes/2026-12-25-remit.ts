@@ -30,7 +30,7 @@ export const remitHookOptions = {
     style: "globe",
     seconds: T.intro.cues.families + 0.4,
     shots: [],
-    kicker: "TẾT 2027 · KIỀU HỐI",
+    kicker: "KIỀU HỐI = TIỀN GỬI VỀ NHÀ",
     headline: "Sending money\n**home**",
     // A few frames before the start, so the first word is already landing on frame 0.
     textAt: -0.15,
@@ -122,7 +122,7 @@ export const remit20261225: Episode = {
       english:
         "But this year had a **twist**. Remittances to Ho Chi Minh City hit a **slump**, down 23% in the first half. One reason: a new 1% U.S. tax on transfers paid in cash. Then, in the third quarter, they **bounced back**.",
       vietnamese:
-        "Nhưng năm nay có một **bước ngoặt**. Kiều hối về TP.HCM **sụt giảm mạnh**, giảm 23% trong nửa đầu năm. Một lý do: Mỹ đánh thuế 1% với tiền gửi đi bằng tiền mặt. Sang quý 3, kiều hối đã **phục hồi**.",
+        "Nhưng năm nay có một **bước ngoặt**. Kiều hối về TP.HCM **sụt giảm mạnh**, giảm 23% trong nửa đầu năm. Một lý do: Mỹ thu thuế 1% nếu người gửi trả bằng tiền mặt. Sang quý 3, kiều hối đã **phục hồi**.",
       vocab: [
         { word: "Twist", pos: "n", ipa: "/twɪst/", meaning: "bước ngoặt bất ngờ" },
         { word: "Slump", pos: "n", ipa: "/slʌmp/", meaning: "sự sụt giảm mạnh" },
@@ -135,7 +135,7 @@ export const remit20261225: Episode = {
       voice: T.tips.voice,
       category: "ECONOMY",
       location: "SMART MOVES",
-      headline: "Compare, choose, and keep it all",
+      headline: "3 tips before you send money",
       visual: {
         type: "checklist",
         kicker: "SMART MOVES",
@@ -153,7 +153,7 @@ export const remit20261225: Episode = {
       english:
         "Sending money home? Compare the **exchange rate**, not just the fee. Use a bank or a **licensed** company. And good news: in Vietnam, remittances are **tax-free**.",
       vietnamese:
-        "Gửi tiền về nhà? Hãy so **tỷ giá**, không chỉ so phí. Dùng ngân hàng hoặc công ty **được cấp phép**. Tin vui: ở Việt Nam, kiều hối **được miễn thuế** thu nhập cá nhân.",
+        "Gửi tiền về nhà? Hãy so **tỷ giá**, không chỉ so phí. Gửi qua ngân hàng hoặc công ty chuyển tiền **được cấp phép**. Tin vui: ở Việt Nam, kiều hối **được miễn thuế** thu nhập cá nhân.",
       vocab: [
         { word: "Exchange rate", pos: "n", ipa: "/ɪksˈtʃeɪndʒ reɪt/", meaning: "tỷ giá" },
         { word: "Licensed", pos: "adj", ipa: "/ˈlaɪsnst/", meaning: "được cấp phép" },
