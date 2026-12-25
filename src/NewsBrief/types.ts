@@ -478,14 +478,21 @@ export type Hook =
       textAt: number;
       phone: {
         title: string;
+        /** The account the money leaves, with its balance. */
+        from?: { label: string; account: string; balance: string };
         toLabel: string;
+        /** The recipient's name, as the app shows it. */
         to: string;
         account: string;
+        /** A tag beside the recipient, e.g. "Người nhận mới". */
+        badge?: string;
         amountLabel: string;
         amount: string;
         unit: string;
         /** The amount in words, as banking apps show it under the figure. */
         words?: string;
+        /** Detail rows under the amount, e.g. the message and the fee. */
+        rows?: { label: string; value: string }[];
         button: string;
         tapAt: number;
         lockAt: number;

@@ -3550,36 +3550,89 @@ const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number
   return (
     <AbsoluteFill style={{ transform: `translateX(${jolt}px)` }}>
       <AbsoluteFill style={{ background: "#eef1f7", fontFamily: FONT_BODY, filter: dark ? `blur(${dark * 7}px)` : undefined }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 340, background: `linear-gradient(180deg, #0a1428 0%, ${COLORS.navyDeep} 100%)` }}>
-          <div style={{ position: "absolute", left: 76, top: 222, fontSize: 64, fontWeight: 700, color: "rgba(255,255,255,0.8)", lineHeight: 1 }}>‹</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 230, textAlign: "center", fontSize: 50, fontWeight: 800, color: COLORS.white }}>{p.title}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 300, background: `linear-gradient(180deg, #0a1428 0%, ${COLORS.navyDeep} 100%)` }}>
+          {/* The phone's status bar. */}
+          <div style={{ position: "absolute", left: 70, top: 30, fontSize: 34, fontWeight: 800, color: COLORS.white }}>9:41</div>
+          <div style={{ position: "absolute", right: 70, top: 36, display: "flex", alignItems: "flex-end", gap: 6 }}>
+            {[12, 18, 24, 30].map((h) => (
+              <div key={h} style={{ width: 8, height: h, borderRadius: 2, background: COLORS.white }} />
+            ))}
+            <div style={{ marginLeft: 16, width: 52, height: 26, borderRadius: 7, border: "3px solid #fff", padding: 3 }}>
+              <div style={{ width: "78%", height: "100%", borderRadius: 3, background: "#3ddc84" }} />
+            </div>
+          </div>
+          <div style={{ position: "absolute", left: 76, top: 196, fontSize: 64, fontWeight: 700, color: "rgba(255,255,255,0.8)", lineHeight: 1 }}>‹</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 204, textAlign: "center", fontSize: 50, fontWeight: 800, color: COLORS.white }}>{p.title}</div>
         </div>
-        <div style={{ ...card, top: 400, height: 220, display: "flex", alignItems: "center", padding: "0 50px", gap: 36 }}>
-          <div style={{ width: 120, height: 120, borderRadius: "50%", background: "#dfe6f3", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <UserRound size={66} color={COLORS.navyDeep} strokeWidth={2.2} />
+        {p.from ? (
+          <div style={{ ...card, top: 330, height: 150, padding: "26px 50px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.from.label}</div>
+            <div style={{ marginTop: 8, display: "flex", alignItems: "baseline", gap: 30 }}>
+              <span style={{ fontSize: 40, fontWeight: 800, letterSpacing: 2, color: COLORS.navyDeep }}>{p.from.account}</span>
+              <span style={{ fontSize: 32, fontWeight: 700, color: "#1f8a4c" }}>{p.from.balance}</span>
+            </div>
+          </div>
+        ) : null}
+        <div style={{ ...card, top: 510, height: 210, display: "flex", alignItems: "center", padding: "0 50px", gap: 34 }}>
+          <div
+            style={{
+              width: 124,
+              height: 124,
+              borderRadius: "50%",
+              background: "linear-gradient(135deg, #ff9a62 0%, #e8484f 100%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              color: COLORS.white,
+              fontSize: 50,
+              fontWeight: 900,
+            }}
+          >
+            {p.to
+              .split(" ")
+              .filter(Boolean)
+              .slice(-2)
+              .map((w) => w[0])
+              .join("")}
           </div>
           <div>
-            <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.toLabel}</div>
-            <div style={{ marginTop: 6, fontSize: 52, fontWeight: 900, color: COLORS.navyDeep }}>{p.to}</div>
-            <div style={{ marginTop: 4, fontSize: 36, fontWeight: 700, letterSpacing: 3, color: "#6b7385" }}>{p.account}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.toLabel}</span>
+              {p.badge ? (
+                <span style={{ padding: "4px 14px", borderRadius: 12, background: "#fff1d6", color: "#c26a00", fontSize: 26, fontWeight: 800 }}>{p.badge}</span>
+              ) : null}
+            </div>
+            <div style={{ marginTop: 8, fontSize: 48, fontWeight: 900, color: COLORS.navyDeep, letterSpacing: 1 }}>{p.to}</div>
+            <div style={{ marginTop: 4, fontSize: 32, fontWeight: 700, letterSpacing: 1, color: "#6b7385" }}>{p.account}</div>
           </div>
         </div>
-        <div style={{ ...card, top: 670, height: 400, padding: "48px 50px 0" }}>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.amountLabel}</div>
-          <div style={{ marginTop: 18, display: "flex", alignItems: "baseline", gap: 18, color: COLORS.navyDeep, whiteSpace: "nowrap" }}>
+        <div style={{ ...card, top: 750, height: 330, padding: "38px 50px 0" }}>
+          <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.amountLabel}</div>
+          <div style={{ marginTop: 14, display: "flex", alignItems: "baseline", gap: 18, color: COLORS.navyDeep, whiteSpace: "nowrap" }}>
             <span style={{ fontSize: 104, fontWeight: 900, letterSpacing: -3, lineHeight: 1 }}>{p.amount}</span>
             <span style={{ fontSize: 60, fontWeight: 800 }}>{p.unit}</span>
           </div>
-          <div style={{ marginTop: 26, height: 4, borderRadius: 2, background: "#1d6fe8" }} />
-          {p.words ? <div style={{ marginTop: 26, fontSize: 36, fontWeight: 600, fontStyle: "italic", color: "#6b7385" }}>{p.words}</div> : null}
+          <div style={{ marginTop: 22, height: 4, borderRadius: 2, background: "#1d6fe8" }} />
+          {p.words ? <div style={{ marginTop: 22, fontSize: 34, fontWeight: 600, fontStyle: "italic", color: "#6b7385" }}>{p.words}</div> : null}
         </div>
+        {p.rows?.length ? (
+          <div style={{ ...card, top: 1110, height: 180, padding: "0 50px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+            {p.rows.map((r) => (
+              <div key={r.label} style={{ display: "flex", alignItems: "baseline", fontSize: 36 }}>
+                <span style={{ width: 230, fontWeight: 700, color: "#6b7385" }}>{r.label}</span>
+                <span style={{ fontWeight: 800, color: COLORS.navyDeep }}>{r.value}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
         <div
           style={{
             position: "absolute",
             left: 110,
             right: 110,
-            top: 1290,
-            height: 180,
+            top: 1330,
+            height: 170,
             borderRadius: 44,
             background: "#1d6fe8",
             boxShadow: "0 18px 36px rgba(29,111,232,0.4)",
@@ -3588,7 +3641,7 @@ const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number
             justifyContent: "center",
             gap: 24,
             color: COLORS.white,
-            fontSize: 64,
+            fontSize: 62,
             fontWeight: 900,
             letterSpacing: 4,
             transform: `scale(${press})`,
@@ -3631,7 +3684,7 @@ const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number
             style={{
               position: "absolute",
               left: 540 - 70,
-              top: 1380 - 70,
+              top: 1415 - 70,
               width: 140,
               height: 140,
               borderRadius: "50%",
