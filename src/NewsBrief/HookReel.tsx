@@ -24,6 +24,7 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   sticker: "Tem giá",
   zeros: "Đếm số 0",
   hold: "Tạm giữ",
+  globe: "Quả địa cầu",
 };
 
 export const hookReelFrames = (hooks: Hook[]) =>

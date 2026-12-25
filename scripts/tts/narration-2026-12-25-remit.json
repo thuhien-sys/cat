@@ -1,0 +1,114 @@
+{
+  "name": "remit-2026-12-25",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "Sending money home.",
+        "Before Tet, Vietnamese people around the world send money to their families.",
+        "This money is called a remittance.",
+        "In twenty twenty-six, Vietnam may receive about eighteen billion dollars from abroad."
+      ],
+      "cues": {
+        "s0": [0, "Sending"],
+        "home": [0, "home"],
+        "s1": [1, "Before"],
+        "families": [1, "families"],
+        "s2": [2, "This"],
+        "s3": [3, "In"]
+      }
+    },
+    {
+      "id": "twist",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "But this year had a twist.",
+        "Remittances to Ho Chi Minh City hit a slump, down twenty-three percent in the first half.",
+        "One reason: a new one percent U.S. tax on transfers paid in cash.",
+        "Then, in the third quarter, they bounced back."
+      ],
+      "cues": {
+        "s0": [0, "But"],
+        "s1": [1, "Remittances"],
+        "s2": [2, "One"],
+        "s3": [3, "Then"]
+      }
+    },
+    {
+      "id": "tips",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Sending money home?",
+        "Compare the exchange rate, not just the fee.",
+        "Use a bank or a licensed company.",
+        "And good news: in Vietnam, remittances are tax-free."
+      ],
+      "cues": {
+        "s0": [0, "Sending"],
+        "s1": [1, "Compare"],
+        "s2": [2, "Use"],
+        "s3": [3, "And"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Send money home.",
+        "<pause 0.8>",
+        "She sends money home every month.",
+        "Bounce back.",
+        "<pause 0.8>",
+        "Remittances bounced back in the third quarter.",
+        "Exchange rate.",
+        "<pause 0.8>",
+        "Check the exchange rate first.",
+        "Tax-free.",
+        "<pause 0.8>",
+        "Remittances are tax-free in Vietnam.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Send"],
+        "f1": [2, "She"],
+        "c2": [3, "Bounce"],
+        "f2": [5, "Remittances"],
+        "c3": [6, "Exchange"],
+        "f3": [8, "Check"],
+        "c4": [9, "Tax-free"],
+        "f4": [11, "Remittances"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Would you work abroad?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Would"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}

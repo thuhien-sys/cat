@@ -498,6 +498,26 @@ export type Hook =
         lockAt: number;
       };
     })
+  /**
+   * Money flying home: a dotted globe turns slowly towards Viet Nam while red envelopes fly in
+   * along glowing arcs from where Vietnamese people live and work abroad, each one landing with a
+   * pulse. The headline (an English phrase) pops in at `textAt` over the top of the frame. For
+   * news about money or people crossing borders: remittances, exports, tourists, workers abroad.
+   */
+  | (HookBase & {
+      style: "globe";
+      kicker: string;
+      /** `\n` breaks a line; `**x**` puts words on the yellow box. */
+      headline: string;
+      textAt: number;
+      /** Where every arc lands, with the label shown once the first envelope arrives. */
+      home: { lat: number; lon: number; label: string };
+      /** Each arc flies from its place to home between `start` and `arrive` (seconds). */
+      /** `nudge` moves the label [dx, dy] px, e.g. to keep two neighbours apart. */
+      arcs: { label: string; lat: number; lon: number; start: number; arrive: number; nudge?: [number, number] }[];
+      /** The globe's centre longitude turns from `from` to `to` over the hook, at latitude `lat`. */
+      spin: { from: number; to: number; lat: number };
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

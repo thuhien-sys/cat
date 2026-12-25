@@ -17,6 +17,7 @@ import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
 import { ICONS } from "./Icons";
+import { LAND_DOTS, VIETNAM_DOTS, VIETNAM_ISLANDS } from "./worldDots";
 import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf } from "./types";
 
 /**
@@ -3729,6 +3730,261 @@ const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number
   );
 };
 
+const RAD = Math.PI / 180;
+type Vec3 = [number, number, number];
+const toVec = (lat: number, lon: number): Vec3 => [
+  Math.cos(lat * RAD) * Math.cos(lon * RAD),
+  Math.cos(lat * RAD) * Math.sin(lon * RAD),
+  Math.sin(lat * RAD),
+];
+const vecsOf = (flat: number[]) => Array.from({ length: flat.length / 2 }, (_, i) => toVec(flat[2 * i], flat[2 * i + 1]));
+const LAND_VECS = vecsOf(LAND_DOTS);
+const VIETNAM_VECS = vecsOf([...VIETNAM_DOTS, ...VIETNAM_ISLANDS]);
+
+/** A point on the unit sphere seen from straight above (lat0, lon0): x right, y up, z towards us. */
+const viewOf = (v: Vec3, lat0: number, lon0: number) => {
+  const cl = Math.cos(lon0 * RAD);
+  const sl = Math.sin(lon0 * RAD);
+  const x1 = v[0] * cl + v[1] * sl;
+  const y1 = -v[0] * sl + v[1] * cl;
+  const ct = Math.cos(lat0 * RAD);
+  const st = Math.sin(lat0 * RAD);
+  return { x: y1, y: -x1 * st + v[2] * ct, z: x1 * ct + v[2] * st };
+};
+
+/** One SVG path of small round dots, smaller towards the rim of the globe. */
+const dotPath = (vecs: Vec3[], lat0: number, lon0: number, cx: number, cy: number, R: number, r0: number, minZ: number, maxZ: number) => {
+  let d = "";
+  for (const v of vecs) {
+    const p = viewOf(v, lat0, lon0);
+    if (p.z <= minZ || p.z > maxZ) continue;
+    const r = r0 * (0.35 + 0.65 * p.z);
+    const X = cx + R * p.x;
+    const Y = cy - R * p.y;
+    d += `M${(X - r).toFixed(1)} ${Y.toFixed(1)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0`;
+  }
+  return d;
+};
+
+/** A point `t` of the way along the great circle from a to b, lifted off the globe by `lift`. */
+const arcPoint = (a: Vec3, b: Vec3, t: number, lift: number): Vec3 => {
+  const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const w = Math.acos(dot);
+  const s = Math.sin(w) || 1;
+  const ka = Math.sin((1 - t) * w) / s;
+  const kb = Math.sin(t * w) / s;
+  const h = 1 + lift * Math.sin(Math.PI * t);
+  return [(ka * a[0] + kb * b[0]) * h, (ka * a[1] + kb * b[1]) * h, (ka * a[2] + kb * b[2]) * h];
+};
+
+/** A red Tết envelope with a gold flap and seal, centred on (0, 0). */
+const Envelope: React.FC<{ w: number }> = ({ w }) => {
+  const h = w * 0.68;
+  return (
+    <g>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={w * 0.08} fill="#d6202a" stroke="#ffcd3c" strokeWidth={w * 0.05} />
+      <path d={`M${-w / 2 + 2} ${-h / 2 + 2} L0 ${h * 0.08} L${w / 2 - 2} ${-h / 2 + 2}`} fill="none" stroke="#ffcd3c" strokeWidth={w * 0.05} strokeLinejoin="round" />
+      <circle cx={0} cy={h * 0.1} r={w * 0.12} fill="#ffcd3c" />
+    </g>
+  );
+};
+
+/**
+ * A dotted globe on a night sky turns towards home. Envelopes fly in along glowing arcs, each
+ * leaving a gold trail and landing with a ring and a chime; home glows brighter with every one.
+ * The kicker and the headline sit above the globe.
+ */
+const GlobeHook: React.FC<{ hook: Extract<Hook, { style: "globe" }>; total: number }> = ({ hook, total }) => {
+  const frame = useCurrentFrame();
+  const t = frame / Math.max(1, total);
+  const lon0 = interpolate(t, [0, 1], [hook.spin.from, hook.spin.to]);
+  const lat0 = hook.spin.lat;
+  const R = interpolate(t, [0, 1], [495, 530]);
+  const cx = 540;
+  const cy = 1200;
+  const home = toVec(hook.home.lat, hook.home.lon);
+  const homeView = viewOf(home, lat0, lon0);
+  const hx = cx + R * homeView.x;
+  const hy = cy - R * homeView.y;
+  const textAt = sec(hook.textAt);
+  const arcs = hook.arcs.map((a) => {
+    const from = toVec(a.lat, a.lon);
+    const angle = Math.acos(Math.min(1, from[0] * home[0] + from[1] * home[1] + from[2] * home[2]));
+    return { ...a, from, lift: 0.05 + 0.32 * (angle / Math.PI), startF: sec(a.start), arriveF: sec(a.arrive) };
+  });
+  const landed = arcs.filter((a) => frame >= a.arriveF).length;
+  const firstLanding = Math.min(...arcs.map((a) => a.arriveF));
+  const glow = landed / arcs.length;
+  const project = (v: Vec3) => {
+    const p = viewOf(v, lat0, lon0);
+    const hidden = p.z < 0 && p.x * p.x + p.y * p.y < 1;
+    return { X: cx + R * p.x, Y: cy - R * p.y, hidden };
+  };
+  const STEPS = 72;
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 62%, #0f2a52 0%, #071328 55%, #030812 100%)" }}>
+      <svg width={VIDEO.width} height={VIDEO.height} viewBox={`0 0 ${VIDEO.width} ${VIDEO.height}`} style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <radialGradient id="globe-sea" cx="42%" cy="38%" r="70%">
+            <stop offset="0%" stopColor="#173f72" />
+            <stop offset="70%" stopColor="#0b2347" />
+            <stop offset="100%" stopColor="#071833" />
+          </radialGradient>
+          <radialGradient id="globe-air" cx="50%" cy="50%" r="50%">
+            <stop offset="86%" stopColor="rgba(80,150,255,0)" />
+            <stop offset="92%" stopColor="rgba(80,150,255,0.35)" />
+            <stop offset="100%" stopColor="rgba(80,150,255,0)" />
+          </radialGradient>
+        </defs>
+        {Array.from({ length: 90 }, (_, i) => (
+          <circle
+            key={i}
+            cx={rand(i + 11) * VIDEO.width}
+            cy={rand(i + 211) * VIDEO.height}
+            r={0.8 + rand(i + 411) * 1.8}
+            fill="#ffffff"
+            opacity={0.15 + 0.35 * rand(i + 611) * (0.6 + 0.4 * Math.sin(frame / 9 + i))}
+          />
+        ))}
+        <circle cx={cx} cy={cy} r={R * 1.16} fill="url(#globe-air)" />
+        <circle cx={cx} cy={cy} r={R} fill="url(#globe-sea)" />
+        <path d={dotPath(LAND_VECS, lat0, lon0, cx, cy, R, 3.4, 0.02, 0.35)} fill="#6f9fe0" opacity={0.45} />
+        <path d={dotPath(LAND_VECS, lat0, lon0, cx, cy, R, 3.4, 0.35, 1.01)} fill="#9cc3ff" opacity={0.78} />
+        <g style={{ filter: `drop-shadow(0 0 ${6 + 14 * glow}px rgba(255,205,60,${0.5 + 0.4 * glow}))` }}>
+          <path d={dotPath(VIETNAM_VECS, lat0, lon0, cx, cy, R, 2.9, 0, 1.01)} fill="#ffcd3c" opacity={0.75 + 0.25 * glow} />
+        </g>
+        {/* The arcs: a faint path once landed, a bright trail behind each envelope in flight. */}
+        <g style={{ filter: "drop-shadow(0 0 8px rgba(255,205,60,0.85))" }}>
+          {arcs.map((a, k) => {
+            const p = interpolate(frame, [a.startF, a.arriveF], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+            if (p <= 0) return null;
+            const tail = frame >= a.arriveF ? 0 : Math.max(0, p - 0.45);
+            const pts: string[] = [];
+            const segs: string[] = [];
+            for (let i = 0; i <= STEPS; i++) {
+              const u = tail + ((p - tail) * i) / STEPS;
+              const q = project(arcPoint(a.from, home, u, a.lift));
+              if (q.hidden) {
+                if (pts.length > 1) segs.push(pts.join(" "));
+                pts.length = 0;
+              } else pts.push(`${q.X.toFixed(1)},${q.Y.toFixed(1)}`);
+            }
+            if (pts.length > 1) segs.push(pts.join(" "));
+            const done = frame >= a.arriveF;
+            return segs.map((sg, j) => (
+              <polyline
+                key={`${k}-${j}`}
+                points={sg}
+                fill="none"
+                stroke="#ffcd3c"
+                strokeWidth={done ? 3 : 6}
+                strokeLinecap="round"
+                opacity={done ? 0.45 : 0.95}
+              />
+            ));
+          })}
+        </g>
+        {/* Rings at home, one per landing. */}
+        {arcs.map((a, k) => {
+          const since = frame - a.arriveF;
+          if (since < 0 || since > 22) return null;
+          const u = since / 22;
+          return <circle key={k} cx={hx} cy={hy} r={14 + 120 * u} fill="none" stroke="#ffcd3c" strokeWidth={6 * (1 - u) + 1} opacity={1 - u} />;
+        })}
+        <circle cx={hx} cy={hy} r={12 + 5 * glow} fill="#ffcd3c" stroke="#ffffff" strokeWidth={4} />
+        {/* The envelopes. */}
+        {arcs.map((a, k) => {
+          if (frame < a.startF - 1 || frame >= a.arriveF) return null;
+          const p = interpolate(frame, [a.startF, a.arriveF], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+          const q = project(arcPoint(a.from, home, p, a.lift));
+          if (q.hidden) return null;
+          const q2 = project(arcPoint(a.from, home, Math.min(1, p + 0.02), a.lift));
+          const tilt = q2.X >= q.X ? 14 : -14;
+          const size = 62 * interpolate(p, [0, 0.12, 0.85, 1], [0.5, 1, 1, 0.45], clamp);
+          return (
+            <g key={k} transform={`translate(${q.X.toFixed(1)} ${q.Y.toFixed(1)}) rotate(${tilt})`} style={{ filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.6))" }}>
+              <Envelope w={size} />
+            </g>
+          );
+        })}
+      </svg>
+      {/* Where each envelope comes from, in English: at the place, or where its arc comes over the rim. */}
+      {arcs.map((a, k) => {
+        if (frame < a.startF) return null;
+        let spot = project(a.from);
+        for (let i = 0; spot.hidden && i <= 40; i++) spot = project(arcPoint(a.from, home, i / 40, a.lift));
+        const pop = spring({ frame: frame - Math.max(0, a.startF), fps, config: { damping: 12, stiffness: 260, mass: 0.5 } });
+        const X = Math.max(150, Math.min(860, spot.X + (a.nudge?.[0] ?? 0)));
+        const Y = Math.max(700, Math.min(1560, spot.Y - 46 + (a.nudge?.[1] ?? 0)));
+        return (
+          <div
+            key={k}
+            style={{
+              position: "absolute",
+              left: X,
+              top: Y,
+              transform: `translate(-50%, -50%) scale(${pop})`,
+              padding: "6px 20px",
+              borderRadius: 30,
+              background: "rgba(5,12,28,0.82)",
+              border: "3px solid #ffcd3c",
+              color: COLORS.white,
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: 34,
+              letterSpacing: 2,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {a.label}
+          </div>
+        );
+      })}
+      {frame >= firstLanding ? (
+        <div
+          style={{
+            position: "absolute",
+            left: hx - 30,
+            top: hy,
+            transform: `translate(-100%, -50%) scale(${spring({ frame: frame - firstLanding, fps, config: { damping: 11, stiffness: 300, mass: 0.5 } })})`,
+            transformOrigin: "100% 50%",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "8px 22px 8px 10px",
+            borderRadius: 40,
+            background: "#ffcd3c",
+            color: COLORS.navyDeep,
+            fontFamily: FONT_BODY,
+            fontWeight: 900,
+            fontSize: 40,
+            letterSpacing: 2,
+            boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+          }}
+        >
+          <FlagDisc country="vn" size={48} />
+          {hook.home.label}
+        </div>
+      ) : null}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 270, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
+        <div style={{ marginTop: 26 }}>
+          {hook.headline.split("\n").map((line, i) => (
+            <Caption key={i} text={line} size={100} start={textAt + i * 20} perWord={8} style={{ marginTop: i ? 10 : 0 }} />
+          ))}
+        </div>
+      </div>
+      {arcs.map((a, k) => (
+        <React.Fragment key={k}>
+          {a.startF >= 0 ? <Sfx at={a.startF} name="tick" volume={0.12} /> : null}
+          <Sfx at={a.arriveF} name={k === arcs.length - 1 ? "chime" : "pop"} volume={k === arcs.length - 1 ? 0.3 : 0.2} />
+        </React.Fragment>
+      ))}
+      <Sfx at={textAt} name="pop" volume={0.22} />
+    </AbsoluteFill>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -3776,6 +4032,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <ZerosHook hook={hook} total={total} />;
       case "hold":
         return <HoldHook hook={hook} total={total} />;
+      case "globe":
+        return <GlobeHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
