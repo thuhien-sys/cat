@@ -3498,6 +3498,154 @@ const ZerosHook: React.FC<{ hook: Extract<Hook, { style: "zeros" }>; total: numb
   );
 };
 
+/** The phone in the hold hook: big and centred under the headline, clear of TikTok's buttons. */
+const HOLD_PHONE = { left: 250, top: 790, width: 580, height: 750 };
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * A plain banking app (no bank's name or logo): who the money goes to, the amount, and a big send
+ * button. A finger taps the button at `tapAt`; a moment later an amber panel slides over the
+ * screen: a pause sign, the status in big letters, and a countdown that really ticks.
+ */
+const HoldPhone: React.FC<{ phone: Extract<Hook, { style: "hold" }>["phone"] }> = ({ phone }) => {
+  const frame = useCurrentFrame();
+  const tap = sec(phone.tapAt);
+  const holdAt = tap + 10;
+  const press = frame >= tap ? interpolate(frame - tap, [0, 3, 8], [1, 0.94, 1], clamp) : 1;
+  const ripple = frame >= tap ? interpolate(frame - tap, [0, 14], [0, 1], clamp) : 0;
+  const slide = frame >= holdAt ? spring({ frame: frame - holdAt, fps, config: { damping: 15, stiffness: 170 } }) : 0;
+  const left = Math.max(0, phone.countdown - Math.floor(Math.max(0, frame - holdAt) / fps));
+  const clock = `${pad2(Math.floor(left / 3600))}:${pad2(Math.floor((left % 3600) / 60))}:${pad2(left % 60)}`;
+  // The phone rises in at the start and settles.
+  const rise = spring({ frame, fps, config: { damping: 16, stiffness: 140 } });
+  const P = HOLD_PHONE;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: P.left,
+        top: P.top,
+        width: P.width,
+        height: P.height,
+        borderRadius: 64,
+        background: "#0b0f1a",
+        boxShadow: "0 0 0 3px #3a4256, 0 40px 90px rgba(0,0,0,0.7)",
+        padding: 16,
+        transform: `translateY(${interpolate(rise, [0, 1], [60, 0])}px)`,
+      }}
+    >
+      <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 50, overflow: "hidden", background: "#f4f6fb", fontFamily: FONT_BODY }}>
+        <div style={{ height: 120, background: COLORS.navyDeep, color: COLORS.white, display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 22, fontWeight: 800, fontSize: 34 }}>
+          {phone.title}
+        </div>
+        <div style={{ padding: "34px 34px 0" }}>
+          <div style={{ fontSize: 26, fontWeight: 700, color: "#6b7385", letterSpacing: 1 }}>{phone.to}</div>
+          <div style={{ marginTop: 26, fontSize: 26, fontWeight: 700, color: "#6b7385", letterSpacing: 1 }}>SỐ TIỀN</div>
+          <div style={{ marginTop: 6, fontSize: 60, fontWeight: 900, color: COLORS.navyDeep, letterSpacing: -1, whiteSpace: "nowrap" }}>{phone.amount}</div>
+        </div>
+        <div style={{ position: "absolute", left: 34, right: 34, bottom: 56, display: "flex", justifyContent: "center" }}>
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              padding: "28px 0",
+              borderRadius: 28,
+              background: "#1d6fe8",
+              color: COLORS.white,
+              textAlign: "center",
+              fontWeight: 900,
+              fontSize: 46,
+              letterSpacing: 3,
+              transform: `scale(${press})`,
+              boxShadow: "0 12px 26px rgba(29,111,232,0.4)",
+            }}
+          >
+            {phone.button}
+            {ripple > 0 && ripple < 1 ? (
+              <div
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "50%",
+                  width: 60 + 300 * ripple,
+                  height: 60 + 300 * ripple,
+                  marginLeft: -(30 + 150 * ripple),
+                  marginTop: -(30 + 150 * ripple),
+                  borderRadius: "50%",
+                  background: `rgba(255,255,255,${0.45 * (1 - ripple)})`,
+                }}
+              />
+            ) : null}
+          </div>
+        </div>
+        {/* The held panel slides up over the app. */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: `translateY(${(1 - slide) * 105}%)`,
+            background: "linear-gradient(170deg, #ffb31a 0%, #f08c00 100%)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            color: COLORS.navyDeep,
+            textAlign: "center",
+            padding: "0 30px",
+          }}
+        >
+          <div style={{ width: 150, height: 150, borderRadius: "50%", background: COLORS.navyDeep, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
+            <div style={{ width: 24, height: 70, borderRadius: 6, background: "#ffb31a" }} />
+            <div style={{ width: 24, height: 70, borderRadius: 6, background: "#ffb31a" }} />
+          </div>
+          <div style={{ marginTop: 30, fontWeight: 900, fontSize: 64, letterSpacing: 2, lineHeight: 1 }}>{phone.status}</div>
+          <div style={{ marginTop: 12, fontWeight: 800, fontSize: 34, letterSpacing: 4 }}>{phone.label}</div>
+          <div
+            style={{
+              marginTop: 30,
+              padding: "10px 26px",
+              borderRadius: 20,
+              background: "rgba(10,20,40,0.88)",
+              color: "#ffd166",
+              fontWeight: 900,
+              fontSize: 70,
+              letterSpacing: 2,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {clock}
+          </div>
+          {phone.note ? <div style={{ marginTop: 26, fontWeight: 800, fontSize: 32, lineHeight: 1.25, whiteSpace: "pre-line" }}>{phone.note}</div> : null}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number }> = ({ hook, total }) => {
+  const tap = sec(hook.phone.tapAt);
+  const holdAt = tap + 10;
+  const questionAt = hook.question ? sec(hook.question.at) : undefined;
+  // One soft click per second of the countdown.
+  const ticks: number[] = [];
+  for (let t = holdAt + fps; t < total - 6; t += fps) ticks.push(t);
+  return (
+    <>
+      <FullPhoto shot={hook.shots[0]} total={total} />
+      <BigHeadline kicker={hook.kicker} headline={hook.headline} size={104} english={hook.english} question={hook.question} />
+      <HoldPhone phone={hook.phone} />
+      <Sfx at={tap} name="pop" volume={0.35} />
+      <Sfx at={holdAt} name="tock" volume={0.4} />
+      <Sfx at={holdAt} name="boom" volume={0.12} />
+      {ticks.map((t) => (
+        <Sfx key={t} at={t} name="tick" volume={0.12} seconds={0.5} />
+      ))}
+      {questionAt !== undefined ? <Sfx at={questionAt} name="pop" volume={0.25} /> : null}
+    </>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -3543,6 +3691,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <StickerHook hook={hook} total={total} />;
       case "zeros":
         return <ZerosHook hook={hook} total={total} />;
+      case "hold":
+        return <HoldHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.

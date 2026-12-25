@@ -464,6 +464,33 @@ export type Hook =
       question?: { text: string; at: number };
       zeros: { rows: string[]; unit: string; at: number; badge?: { text: string; at: number } };
     })
+  /**
+   * A situation the viewer knows, told with an English phrase: a big headline over a full photo
+   * (e.g. "Your transfer is **on hold**"), lines under it that gloss the phrase, and a drawn,
+   * unbranded banking app on a phone whose send button is tapped at `tapAt`; the screen then turns
+   * to a "held" panel with a live countdown. For news about a rule that changes something people
+   * do every day.
+   */
+  | (HookBase & {
+      style: "hold";
+      kicker: string;
+      /** `\n` breaks a line; `**x**` puts words on the yellow box. */
+      headline: string;
+      english?: { text: string; at: number }[];
+      question?: { text: string; at: number };
+      phone: {
+        title: string;
+        to: string;
+        amount: string;
+        button: string;
+        tapAt: number;
+        status: string;
+        label: string;
+        note?: string;
+        /** Where the countdown starts, in seconds (24 hours = 86400). */
+        countdown: number;
+      };
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

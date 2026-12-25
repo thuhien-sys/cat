@@ -9,6 +9,7 @@ Kênh là **một bản tin tiếng Anh**: qua mỗi tập người xem học đ
 - **Không xây tập quanh một con số.** Các tập 23–24/12 và những đề tài đề xuất ngày 25/12 đều chọn tin vì có một con số gây chú ý (8%, 2,9 triệu tỷ, 561 đồng, 400 triệu, 299 mã) rồi lấy số đó làm mở đầu. Chủ kênh không đồng tình: video thành "con số của ngày", còn tiếng Anh và câu chuyện bị đẩy xuống thứ yếu. Con số chỉ là chi tiết trong thân bài khi cần.
 - **Chọn tin vì câu chuyện và giá trị tiếng Anh**: tin người ta đang bàn, chạm vào đời sống hoặc là xu hướng, và có cách nói tiếng Anh đáng học.
 - **Không rập khuôn**: mỗi tập khác nhau ở cách kể, không chỉ ở hiệu ứng mở đầu.
+- **Mở đầu theo nội dung, đích đến là kiến thức**: tùy tin mà chọn cách mở đầu (một tình huống quen thuộc, một câu hỏi, một tiêu đề báo tiếng Anh…), miễn là người xem học được điều gì đó ngay từ đầu, ví dụ một cụm từ tiếng Anh dùng được trong đời sống. Thân bài trả lời: chuyện gì, vì sao, mình nên làm gì. Phần ôn ưu tiên cụm từ (collocation, phrasal verb) có câu ví dụ, không chỉ từ đơn.
 
 ## Cấu trúc một tập (khoảng 55–60 giây)
 
@@ -49,6 +50,7 @@ Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đ
 | `fineprint` | Chữ nhỏ | Tin về khuyến mãi, quảng cáo, hợp đồng có điều kiện kèm theo: một poster khuyến mãi vẽ tay (không tên hay logo ngân hàng thật) với giải thưởng thật lớn ở trên và chữ nhỏ li ti ở dưới. Khi lời đọc nói "read the fine print", phần trên poster tối lại và kính lúp lướt dọc dòng chữ nhỏ, dừng ở từng cụm điều kiện và tô vàng cụm đó theo lời đọc. Điềm tĩnh, thoát bằng mờ dần. Đã làm tụt view (xem bài học 23/12): chỉ dùng lại khi đổi sang chữ to |
 | `sticker` | Tem giá | Tin làm giá một món hằng ngày tăng hoặc giảm (thuế, phí, giá điện, xăng…): ảnh thật phủ màn hình, tiêu đề in hoa rất to giữa khung có cụm tô vàng, một món đồ vẽ tay không nhãn hiệu (ly nước, hộp hàng…) và một tem giá tròn màu vàng đập vào món đó ở giây 0,5, nhấp lại khi lời đọc nói con số; một câu hỏi thay dòng tiếng Anh. Mở đầu khoảng 5 giây, thoát bằng cú zoom |
 | `zeros` | Đếm số 0 | Tin có một con số quá lớn để hình dung (nghìn tỷ, triệu tỷ đồng): ảnh thật phủ màn hình, tiêu đề in hoa rất to có con số trên ô vàng; bên dưới con số viết đủ bằng chữ số khổng lồ, các số 0 chờ sẵn dạng viền mờ rồi sáng vàng lần lượt kèm tiếng tách, một nhãn đỏ "15 SỐ 0!" đập vào góc đúng lúc lời đọc nói, rồi câu hỏi thay dòng tiếng Anh. Mở đầu khoảng 6–7 giây, thoát bằng cú zoom |
+| `hold` | Tạm giữ | Tin về một quy định đổi việc người ta làm hằng ngày (chuyển tiền, thanh toán, thủ tục): ảnh thật phủ màn hình, tiêu đề là một câu tiếng Anh chứa cụm từ cần học ("Your transfer is **on hold**"), dòng dưới giải nghĩa cụm từ; một app vẽ tay không thương hiệu trên điện thoại lớn: bấm nút, màn hình chuyển sang bảng "TẠM GIỮ" với đồng hồ đếm ngược chạy thật, rồi câu hỏi "Vì sao?" dẫn vào tin |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.

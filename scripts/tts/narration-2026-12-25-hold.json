@@ -1,0 +1,112 @@
+{
+  "name": "hold-2026-12-25",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "You hit send, but your bank puts the money on hold.",
+        "On hold means paused. Not gone, just waiting.",
+        "So why would your bank do that?",
+        "From March 2027, banks in Vietnam must offer a new safety feature for online transfers."
+      ],
+      "cues": {
+        "s0": [0, "You"],
+        "s1": [1, "On"],
+        "s2": [2, "So"],
+        "s3": [3, "From"]
+      }
+    },
+    {
+      "id": "how",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "Here's how it works.",
+        "You set a limit, and a waiting time of at least twenty-four hours.",
+        "If you send that much to someone new, the money waits before it arrives.",
+        "No limit set? Your bank uses four hundred million dong and twenty-four hours."
+      ],
+      "cues": {
+        "s0": [0, "Here's"],
+        "s1": [1, "You"],
+        "s2": [2, "If"],
+        "s3": [3, "No"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Why the wait?",
+        "Scammers rush people, so they fall for a scam before they can think.",
+        "A waiting time gives you a chance to think twice, and to ask your bank to stop the transfer.",
+        "Tip: change your limit only in your bank's official app."
+      ],
+      "cues": {
+        "s0": [0, "Why"],
+        "s1": [1, "Scammers"],
+        "s2": [2, "A"],
+        "s3": [3, "Tip"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "On hold.",
+        "<pause 0.8>",
+        "Your transfer is on hold.",
+        "Set a limit.",
+        "<pause 0.8>",
+        "Set a limit in your bank app.",
+        "Think twice.",
+        "<pause 0.8>",
+        "Think twice before you send money.",
+        "Fall for a scam.",
+        "<pause 0.8>",
+        "Don't fall for a scam.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "On"],
+        "f1": [2, "Your"],
+        "c2": [3, "Set"],
+        "f2": [5, "Set"],
+        "c3": [6, "Think"],
+        "f3": [8, "Think"],
+        "c4": [9, "Fall"],
+        "f4": [11, "Don't"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "What limit would you set?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "What"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}
