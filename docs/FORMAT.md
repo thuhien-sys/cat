@@ -10,8 +10,7 @@ Kênh là **một bản tin tiếng Anh**: qua mỗi tập người xem học đ
 - **Chọn tin vì câu chuyện và giá trị tiếng Anh**: tin người ta đang bàn, chạm vào đời sống hoặc là xu hướng, và có cách nói tiếng Anh đáng học.
 - **Không rập khuôn**: mỗi tập khác nhau ở cách kể, không chỉ ở hiệu ứng mở đầu.
 - **Mở đầu theo nội dung, đích đến là kiến thức**: tùy tin mà chọn cách mở đầu (một tình huống quen thuộc, một câu hỏi, một tiêu đề báo tiếng Anh…), miễn là người xem học được điều gì đó ngay từ đầu, ví dụ một cụm từ tiếng Anh dùng được trong đời sống. Thân bài trả lời: chuyện gì, vì sao, mình nên làm gì. Phần ôn ưu tiên cụm từ (collocation, phrasal verb) có câu ví dụ, không chỉ từ đơn.
-
-## Cấu trúc một tập (khoảng 55–60 giây)
+- **Chữ phải dễ hiểu ngay** (chủ kênh nhắc ngày 25/12): thuật ngữ báo chí như "kiều hối" thì giải nghĩa ngay trên màn hình bằng lời thường ("KIỀU HỐI = TIỀN GỬI VỀ NHÀ"); câu tiếng Việt nói rõ ai làm gì ("Mỹ thu thuế 1% nếu người gửi trả bằng tiền mặt"); tiêu đề tiếng Anh nói thẳng nội dung ("3 tips before you send money"), không chơi chữ khó hiểu.
 
 ## Cấu trúc một tập (khoảng 55–60 giây)
 
@@ -51,6 +50,7 @@ Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đ
 | `sticker` | Tem giá | Tin làm giá một món hằng ngày tăng hoặc giảm (thuế, phí, giá điện, xăng…): ảnh thật phủ màn hình, tiêu đề in hoa rất to giữa khung có cụm tô vàng, một món đồ vẽ tay không nhãn hiệu (ly nước, hộp hàng…) và một tem giá tròn màu vàng đập vào món đó ở giây 0,5, nhấp lại khi lời đọc nói con số; một câu hỏi thay dòng tiếng Anh. Mở đầu khoảng 5 giây, thoát bằng cú zoom |
 | `zeros` | Đếm số 0 | Tin có một con số quá lớn để hình dung (nghìn tỷ, triệu tỷ đồng): ảnh thật phủ màn hình, tiêu đề in hoa rất to có con số trên ô vàng; bên dưới con số viết đủ bằng chữ số khổng lồ, các số 0 chờ sẵn dạng viền mờ rồi sáng vàng lần lượt kèm tiếng tách, một nhãn đỏ "15 SỐ 0!" đập vào góc đúng lúc lời đọc nói, rồi câu hỏi thay dòng tiếng Anh. Mở đầu khoảng 6–7 giây, thoát bằng cú zoom |
 | `hold` | Tạm giữ | Tin về một quy định đổi việc người ta làm hằng ngày (chuyển tiền, thanh toán, thủ tục). Theo trình tự chủ kênh chọn ngày 25/12: cả màn hình là một app ngân hàng vẽ tay không thương hiệu đang chuyển một khoản tiền lớn; bấm nút đúng lúc lời đọc nói "send", nút quay vòng, rồi màn hình tối và mờ đi, ổ khoá sập xuống kèm rung; sau đó câu tiếng Anh chứa cụm từ cần học bật lên từng chữ ("YOUR TRANSFER IS **ON HOLD**"), rồi vào bản tin ngay. Không ảnh nền, không câu hỏi chen giữa. Khoảng 3,5 giây |
+| `globe` | Quả địa cầu | Tin về tiền hoặc người đi qua biên giới: kiều hối, xuất khẩu, du khách, lao động ở nước ngoài. Quả địa cầu chấm sáng (bản đồ Natural Earth, phạm vi công cộng; Việt Nam tô vàng, có Hoàng Sa và Trường Sa) xoay dần về Việt Nam; phong bao lì xì bay theo vệt vàng từ từng nơi (nhãn tên nước bằng tiếng Anh), đáp xuống có vòng sáng và tiếng ting. Nhãn đỏ giải nghĩa thuật ngữ, câu tiếng Anh cần học hiện từ khung đầu ("SENDING MONEY **HOME**"). Khoảng 4,8 giây |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.
