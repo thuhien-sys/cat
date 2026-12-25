@@ -18,33 +18,30 @@ const M = {
 } satisfies Record<string, Shot>;
 
 /**
- * Knowledge first (see "Định hướng kênh" in docs/FORMAT.md): the opening is a situation every app
- * user knows, told with the English phrase the episode teaches. A transfer is tapped, the screen
- * turns to "on hold" with a live countdown, the line under the headline glosses the phrase, and
- * the question "why?" leads into the news. The 400 million figure stays in the body.
+ * Knowledge first (see "Định hướng kênh" in docs/FORMAT.md), in the order the channel owner set:
+ * the whole screen is a banking app sending a large amount; the button is tapped as the voice
+ * says "send", the screen locks on "puts", and "YOUR TRANSFER IS ON HOLD" pops in on "hold".
+ * Then straight into the news.
  */
 export const holdHookOptions = {
   hold: {
     style: "hold",
-    seconds: T.intro.cues.s3 + 0.1,
-    shots: [{ src: M.liXi.src, focus: "50% 40%" }],
-    kicker: "CHUYỂN KHOẢN · TỪ 3/2027",
+    seconds: T.intro.cues.hold + 1.5,
+    shots: [],
     headline: "Your transfer\nis **on hold**",
-    english: [
-      { text: "Lệnh chuyển tiền đang bị tạm giữ", at: -0.3 },
-      { text: "on hold = tạm dừng, chưa mất", at: T.intro.cues.s1 },
-    ],
-    question: { text: "**Vì sao** bị giữ?", at: T.intro.cues.s2 },
+    textAt: T.intro.cues.hold - 0.1,
     phone: {
       title: "Chuyển tiền",
-      to: "ĐẾN: TÀI KHOẢN MỚI",
-      amount: "500.000.000 đ",
-      button: "CHUYỂN",
-      tapAt: 0.6,
-      status: "TẠM GIỮ",
-      label: "ON HOLD",
-      note: "Bạn có thể yêu cầu\ndừng giao dịch",
-      countdown: 24 * 3600,
+      toLabel: "NGƯỜI NHẬN",
+      to: "Tài khoản mới",
+      account: "•••• 8821",
+      amountLabel: "SỐ TIỀN",
+      amount: "500.000.000",
+      unit: "đ",
+      words: "Năm trăm triệu đồng",
+      button: "CHUYỂN TIỀN",
+      tapAt: T.intro.cues.send,
+      lockAt: T.intro.cues.puts,
     },
   },
 } satisfies Partial<Record<Hook["style"], Hook>>;

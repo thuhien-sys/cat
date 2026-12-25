@@ -465,30 +465,30 @@ export type Hook =
       zeros: { rows: string[]; unit: string; at: number; badge?: { text: string; at: number } };
     })
   /**
-   * A situation the viewer knows, told with an English phrase: a big headline over a full photo
-   * (e.g. "Your transfer is **on hold**"), lines under it that gloss the phrase, and a drawn,
-   * unbranded banking app on a phone whose send button is tapped at `tapAt`; the screen then turns
-   * to a "held" panel with a live countdown. For news about a rule that changes something people
-   * do every day.
+   * A situation the viewer knows, then the English phrase that names it. The whole screen is a
+   * plain banking app (no bank's name or logo) with a large amount ready to send; the send button
+   * is tapped at `tapAt`, the screen locks at `lockAt` (a padlock slams shut over the blurred
+   * app), and at `textAt` the headline pops in big, e.g. "Your transfer is **on hold**". Then the
+   * news starts. For news about a rule that changes something people do every day.
    */
   | (HookBase & {
       style: "hold";
-      kicker: string;
       /** `\n` breaks a line; `**x**` puts words on the yellow box. */
       headline: string;
-      english?: { text: string; at: number }[];
-      question?: { text: string; at: number };
+      textAt: number;
       phone: {
         title: string;
+        toLabel: string;
         to: string;
+        account: string;
+        amountLabel: string;
         amount: string;
+        unit: string;
+        /** The amount in words, as banking apps show it under the figure. */
+        words?: string;
         button: string;
         tapAt: number;
-        status: string;
-        label: string;
-        note?: string;
-        /** Where the countdown starts, in seconds (24 hours = 86400). */
-        countdown: number;
+        lockAt: number;
       };
     })
   /** The photo collage round the headline figure (the original hook). */

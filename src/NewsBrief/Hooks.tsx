@@ -3498,151 +3498,181 @@ const ZerosHook: React.FC<{ hook: Extract<Hook, { style: "zeros" }>; total: numb
   );
 };
 
-/** The phone in the hold hook: big and centred under the headline, clear of TikTok's buttons. */
-const HOLD_PHONE = { left: 250, top: 790, width: 580, height: 750 };
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
+/** A padlock drawn in SVG: the shackle drops shut as `shut` goes from 0 to 1. */
+const Padlock: React.FC<{ size: number; shut: number }> = ({ size, shut }) => (
+  <svg width={size} height={size * 1.15} viewBox="0 0 200 230">
+    <path
+      d="M50 112 V72 a50 50 0 0 1 100 0 V112"
+      fill="none"
+      stroke="#e8edf6"
+      strokeWidth={22}
+      strokeLinecap="round"
+      transform={`translate(0 ${(1 - shut) * -34})`}
+    />
+    <rect x={18} y={100} width={164} height={124} rx={26} fill="#f5c400" />
+    <rect x={18} y={100} width={164} height={30} rx={14} fill="rgba(255,255,255,0.28)" />
+    <circle cx={100} cy={152} r={17} fill="#0a1428" />
+    <rect x={92} y={160} width={16} height={36} rx={6} fill="#0a1428" />
+  </svg>
+);
 
 /**
- * A plain banking app (no bank's name or logo): who the money goes to, the amount, and a big send
- * button. A finger taps the button at `tapAt`; a moment later an amber panel slides over the
- * screen: a pause sign, the status in big letters, and a countdown that really ticks.
+ * The whole screen is a banking app about to send a large amount. A fingertip taps the button at
+ * `tapAt` (it shows a spinner), at `lockAt` the app blurs and darkens and a padlock slams shut
+ * with a jolt and a buzz, and at `textAt` the headline pops in word by word over the lock.
  */
-const HoldPhone: React.FC<{ phone: Extract<Hook, { style: "hold" }>["phone"] }> = ({ phone }) => {
+const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number }> = ({ hook }) => {
   const frame = useCurrentFrame();
-  const tap = sec(phone.tapAt);
-  const holdAt = tap + 10;
-  const press = frame >= tap ? interpolate(frame - tap, [0, 3, 8], [1, 0.94, 1], clamp) : 1;
-  const ripple = frame >= tap ? interpolate(frame - tap, [0, 14], [0, 1], clamp) : 0;
-  const slide = frame >= holdAt ? spring({ frame: frame - holdAt, fps, config: { damping: 15, stiffness: 170 } }) : 0;
-  const left = Math.max(0, phone.countdown - Math.floor(Math.max(0, frame - holdAt) / fps));
-  const clock = `${pad2(Math.floor(left / 3600))}:${pad2(Math.floor((left % 3600) / 60))}:${pad2(left % 60)}`;
-  // The phone rises in at the start and settles.
-  const rise = spring({ frame, fps, config: { damping: 16, stiffness: 140 } });
-  const P = HOLD_PHONE;
+  const p = hook.phone;
+  const tap = sec(p.tapAt);
+  const lock = sec(p.lockAt);
+  const textAt = sec(hook.textAt);
+  // The fingertip comes down onto the button just before the tap.
+  const touch = interpolate(frame, [tap - 8, tap], [0, 1], clamp);
+  const lifted = frame > tap + 6 ? interpolate(frame, [tap + 6, tap + 12], [1, 0], clamp) : 1;
+  const press = frame >= tap ? interpolate(frame - tap, [0, 3, 8], [1, 0.95, 1], clamp) : 1;
+  const ripple = frame >= tap ? interpolate(frame - tap, [0, 16], [0, 1], clamp) : 0;
+  const busy = frame >= tap + 3 && frame < lock;
+  // The lock: the app goes dark and soft, the padlock lands and its shackle drops.
+  const dark = interpolate(frame, [lock, lock + 5], [0, 1], clamp);
+  const land = frame >= lock ? spring({ frame: frame - lock, fps, config: { damping: 11, stiffness: 300, mass: 0.6 } }) : 0;
+  const shut = interpolate(frame, [lock + 5, lock + 9], [0, 1], clamp);
+  const jolt = frame >= lock + 8 ? 14 * kickAfter(frame - lock - 8, 8) * (frame % 2 ? 1 : -1) : 0;
+  const glow = frame >= lock + 9 ? 0.5 + 0.5 * Math.sin((frame - lock) / 5) : 0;
+  const card: React.CSSProperties = {
+    position: "absolute",
+    left: 70,
+    right: 70,
+    background: COLORS.white,
+    borderRadius: 40,
+    boxShadow: "0 18px 40px rgba(10,20,40,0.12)",
+  };
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: P.left,
-        top: P.top,
-        width: P.width,
-        height: P.height,
-        borderRadius: 64,
-        background: "#0b0f1a",
-        boxShadow: "0 0 0 3px #3a4256, 0 40px 90px rgba(0,0,0,0.7)",
-        padding: 16,
-        transform: `translateY(${interpolate(rise, [0, 1], [60, 0])}px)`,
-      }}
-    >
-      <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 50, overflow: "hidden", background: "#f4f6fb", fontFamily: FONT_BODY }}>
-        <div style={{ height: 120, background: COLORS.navyDeep, color: COLORS.white, display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 22, fontWeight: 800, fontSize: 34 }}>
-          {phone.title}
+    <AbsoluteFill style={{ transform: `translateX(${jolt}px)` }}>
+      <AbsoluteFill style={{ background: "#eef1f7", fontFamily: FONT_BODY, filter: dark ? `blur(${dark * 7}px)` : undefined }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 340, background: `linear-gradient(180deg, #0a1428 0%, ${COLORS.navyDeep} 100%)` }}>
+          <div style={{ position: "absolute", left: 76, top: 222, fontSize: 64, fontWeight: 700, color: "rgba(255,255,255,0.8)", lineHeight: 1 }}>‹</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 230, textAlign: "center", fontSize: 50, fontWeight: 800, color: COLORS.white }}>{p.title}</div>
         </div>
-        <div style={{ padding: "34px 34px 0" }}>
-          <div style={{ fontSize: 26, fontWeight: 700, color: "#6b7385", letterSpacing: 1 }}>{phone.to}</div>
-          <div style={{ marginTop: 26, fontSize: 26, fontWeight: 700, color: "#6b7385", letterSpacing: 1 }}>SỐ TIỀN</div>
-          <div style={{ marginTop: 6, fontSize: 60, fontWeight: 900, color: COLORS.navyDeep, letterSpacing: -1, whiteSpace: "nowrap" }}>{phone.amount}</div>
-        </div>
-        <div style={{ position: "absolute", left: 34, right: 34, bottom: 56, display: "flex", justifyContent: "center" }}>
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              padding: "28px 0",
-              borderRadius: 28,
-              background: "#1d6fe8",
-              color: COLORS.white,
-              textAlign: "center",
-              fontWeight: 900,
-              fontSize: 46,
-              letterSpacing: 3,
-              transform: `scale(${press})`,
-              boxShadow: "0 12px 26px rgba(29,111,232,0.4)",
-            }}
-          >
-            {phone.button}
-            {ripple > 0 && ripple < 1 ? (
-              <div
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "50%",
-                  width: 60 + 300 * ripple,
-                  height: 60 + 300 * ripple,
-                  marginLeft: -(30 + 150 * ripple),
-                  marginTop: -(30 + 150 * ripple),
-                  borderRadius: "50%",
-                  background: `rgba(255,255,255,${0.45 * (1 - ripple)})`,
-                }}
-              />
-            ) : null}
+        <div style={{ ...card, top: 400, height: 220, display: "flex", alignItems: "center", padding: "0 50px", gap: 36 }}>
+          <div style={{ width: 120, height: 120, borderRadius: "50%", background: "#dfe6f3", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <UserRound size={66} color={COLORS.navyDeep} strokeWidth={2.2} />
+          </div>
+          <div>
+            <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.toLabel}</div>
+            <div style={{ marginTop: 6, fontSize: 52, fontWeight: 900, color: COLORS.navyDeep }}>{p.to}</div>
+            <div style={{ marginTop: 4, fontSize: 36, fontWeight: 700, letterSpacing: 3, color: "#6b7385" }}>{p.account}</div>
           </div>
         </div>
-        {/* The held panel slides up over the app. */}
+        <div style={{ ...card, top: 670, height: 400, padding: "48px 50px 0" }}>
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#6b7385" }}>{p.amountLabel}</div>
+          <div style={{ marginTop: 18, display: "flex", alignItems: "baseline", gap: 18, color: COLORS.navyDeep, whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 104, fontWeight: 900, letterSpacing: -3, lineHeight: 1 }}>{p.amount}</span>
+            <span style={{ fontSize: 60, fontWeight: 800 }}>{p.unit}</span>
+          </div>
+          <div style={{ marginTop: 26, height: 4, borderRadius: 2, background: "#1d6fe8" }} />
+          {p.words ? <div style={{ marginTop: 26, fontSize: 36, fontWeight: 600, fontStyle: "italic", color: "#6b7385" }}>{p.words}</div> : null}
+        </div>
         <div
           style={{
             position: "absolute",
-            inset: 0,
-            transform: `translateY(${(1 - slide) * 105}%)`,
-            background: "linear-gradient(170deg, #ffb31a 0%, #f08c00 100%)",
+            left: 110,
+            right: 110,
+            top: 1290,
+            height: 180,
+            borderRadius: 44,
+            background: "#1d6fe8",
+            boxShadow: "0 18px 36px rgba(29,111,232,0.4)",
             display: "flex",
-            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            color: COLORS.navyDeep,
-            textAlign: "center",
-            padding: "0 30px",
+            gap: 24,
+            color: COLORS.white,
+            fontSize: 64,
+            fontWeight: 900,
+            letterSpacing: 4,
+            transform: `scale(${press})`,
+            overflow: "hidden",
           }}
         >
-          <div style={{ width: 150, height: 150, borderRadius: "50%", background: COLORS.navyDeep, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
-            <div style={{ width: 24, height: 70, borderRadius: 6, background: "#ffb31a" }} />
-            <div style={{ width: 24, height: 70, borderRadius: 6, background: "#ffb31a" }} />
-          </div>
-          <div style={{ marginTop: 30, fontWeight: 900, fontSize: 64, letterSpacing: 2, lineHeight: 1 }}>{phone.status}</div>
-          <div style={{ marginTop: 12, fontWeight: 800, fontSize: 34, letterSpacing: 4 }}>{phone.label}</div>
+          {busy ? (
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: "50%",
+                border: "9px solid rgba(255,255,255,0.35)",
+                borderTopColor: COLORS.white,
+                transform: `rotate(${(frame - tap) * 40}deg)`,
+              }}
+            />
+          ) : (
+            p.button
+          )}
+          {ripple > 0 && ripple < 1 ? (
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                width: 80 + 900 * ripple,
+                height: 80 + 900 * ripple,
+                marginLeft: -(40 + 450 * ripple),
+                marginTop: -(40 + 450 * ripple),
+                borderRadius: "50%",
+                background: `rgba(255,255,255,${0.4 * (1 - ripple)})`,
+              }}
+            />
+          ) : null}
+        </div>
+        {/* The fingertip. */}
+        {touch > 0 && lifted > 0 ? (
           <div
             style={{
-              marginTop: 30,
-              padding: "10px 26px",
-              borderRadius: 20,
-              background: "rgba(10,20,40,0.88)",
-              color: "#ffd166",
-              fontWeight: 900,
-              fontSize: 70,
-              letterSpacing: 2,
-              fontVariantNumeric: "tabular-nums",
+              position: "absolute",
+              left: 540 - 70,
+              top: 1380 - 70,
+              width: 140,
+              height: 140,
+              borderRadius: "50%",
+              background: "rgba(255,255,255,0.55)",
+              border: "6px solid rgba(255,255,255,0.9)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+              opacity: touch * lifted,
+              transform: `scale(${interpolate(touch, [0, 1], [1.6, 1]) * (frame >= tap && frame < tap + 6 ? 0.88 : 1)})`,
             }}
-          >
-            {clock}
+          />
+        ) : null}
+      </AbsoluteFill>
+      {dark > 0 ? (
+        <AbsoluteFill style={{ background: `rgba(6,10,22,${0.86 * dark})` }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 470, display: "flex", justifyContent: "center" }}>
+            <div
+              style={{
+                position: "relative",
+                transform: `scale(${interpolate(land, [0, 1], [2.4, 1])})`,
+                opacity: interpolate(frame - lock, [0, 3], [0, 1], clamp),
+                filter: `drop-shadow(0 0 ${30 + 40 * glow}px rgba(245,196,0,${0.35 + 0.3 * glow}))`,
+              }}
+            >
+              <Padlock size={300} shut={shut} />
+            </div>
           </div>
-          {phone.note ? <div style={{ marginTop: 26, fontWeight: 800, fontSize: 32, lineHeight: 1.25, whiteSpace: "pre-line" }}>{phone.note}</div> : null}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const HoldHook: React.FC<{ hook: Extract<Hook, { style: "hold" }>; total: number }> = ({ hook, total }) => {
-  const tap = sec(hook.phone.tapAt);
-  const holdAt = tap + 10;
-  const questionAt = hook.question ? sec(hook.question.at) : undefined;
-  // One soft click per second of the countdown.
-  const ticks: number[] = [];
-  for (let t = holdAt + fps; t < total - 6; t += fps) ticks.push(t);
-  return (
-    <>
-      <FullPhoto shot={hook.shots[0]} total={total} />
-      <BigHeadline kicker={hook.kicker} headline={hook.headline} size={104} english={hook.english} question={hook.question} />
-      <HoldPhone phone={hook.phone} />
+          {frame >= textAt ? (
+            <div style={{ position: "absolute", left: 60, right: 60, top: 930 }}>
+              {hook.headline.split("\n").map((line, i) => (
+                <Caption key={i} text={line} size={100} start={textAt + i * 6} perWord={3} style={{ marginTop: i ? 14 : 0 }} />
+              ))}
+            </div>
+          ) : null}
+        </AbsoluteFill>
+      ) : null}
       <Sfx at={tap} name="pop" volume={0.35} />
-      <Sfx at={holdAt} name="tock" volume={0.4} />
-      <Sfx at={holdAt} name="boom" volume={0.12} />
-      {ticks.map((t) => (
-        <Sfx key={t} at={t} name="tick" volume={0.12} seconds={0.5} />
-      ))}
-      {questionAt !== undefined ? <Sfx at={questionAt} name="pop" volume={0.25} /> : null}
-    </>
+      <Sfx at={lock} name="snap" volume={0.5} />
+      <Sfx at={lock} name="boom" volume={0.2} />
+      <Sfx at={lock + 2} name="buzz" volume={0.25} seconds={0.8} />
+      <Sfx at={textAt} name="pop" volume={0.25} />
+    </AbsoluteFill>
   );
 };
 

@@ -12,10 +12,34 @@
         "From March 2027, banks in Vietnam must offer a new safety feature for online transfers."
       ],
       "cues": {
-        "s0": [0, "You"],
-        "s1": [1, "On"],
-        "s2": [2, "So"],
-        "s3": [3, "From"]
+        "s0": [
+          0,
+          "You"
+        ],
+        "send": [
+          0,
+          "send"
+        ],
+        "puts": [
+          0,
+          "puts"
+        ],
+        "hold": [
+          0,
+          "hold"
+        ],
+        "s1": [
+          1,
+          "On"
+        ],
+        "s2": [
+          2,
+          "So"
+        ],
+        "s3": [
+          3,
+          "From"
+        ]
       }
     },
     {
@@ -29,10 +53,22 @@
         "No limit set? Your bank uses four hundred million dong and twenty-four hours."
       ],
       "cues": {
-        "s0": [0, "Here's"],
-        "s1": [1, "You"],
-        "s2": [2, "If"],
-        "s3": [3, "No"]
+        "s0": [
+          0,
+          "Here's"
+        ],
+        "s1": [
+          1,
+          "You"
+        ],
+        "s2": [
+          2,
+          "If"
+        ],
+        "s3": [
+          3,
+          "No"
+        ]
       }
     },
     {
@@ -46,10 +82,22 @@
         "Tip: change your limit only in your bank's official app."
       ],
       "cues": {
-        "s0": [0, "Why"],
-        "s1": [1, "Scammers"],
-        "s2": [2, "A"],
-        "s3": [3, "Tip"]
+        "s0": [
+          0,
+          "Why"
+        ],
+        "s1": [
+          1,
+          "Scammers"
+        ],
+        "s2": [
+          2,
+          "A"
+        ],
+        "s3": [
+          3,
+          "Tip"
+        ]
       }
     },
     {
@@ -72,15 +120,42 @@
         "Save this video to review later."
       ],
       "cues": {
-        "c1": [0, "On"],
-        "f1": [2, "Your"],
-        "c2": [3, "Set"],
-        "f2": [5, "Set"],
-        "c3": [6, "Think"],
-        "f3": [8, "Think"],
-        "c4": [9, "Fall"],
-        "f4": [11, "Don't"],
-        "cta": [12, "Save"]
+        "c1": [
+          0,
+          "On"
+        ],
+        "f1": [
+          2,
+          "Your"
+        ],
+        "c2": [
+          3,
+          "Set"
+        ],
+        "f2": [
+          5,
+          "Set"
+        ],
+        "c3": [
+          6,
+          "Think"
+        ],
+        "f3": [
+          8,
+          "Think"
+        ],
+        "c4": [
+          9,
+          "Fall"
+        ],
+        "f4": [
+          11,
+          "Don't"
+        ],
+        "cta": [
+          12,
+          "Save"
+        ]
       }
     },
     {
@@ -92,8 +167,14 @@
         "Tell us in the comments."
       ],
       "cues": {
-        "question": [0, "What"],
-        "options": [1, "Tell"]
+        "question": [
+          0,
+          "What"
+        ],
+        "options": [
+          1,
+          "Tell"
+        ]
       }
     },
     {
@@ -105,7 +186,10 @@
         "See you tomorrow!"
       ],
       "cues": {
-        "slogan": [0, "Understand"]
+        "slogan": [
+          0,
+          "Understand"
+        ]
       }
     }
   ]
