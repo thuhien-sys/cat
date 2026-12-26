@@ -12,6 +12,21 @@ Kênh là **một bản tin tiếng Anh**: qua mỗi tập người xem học đ
 - **Mở đầu theo nội dung, đích đến là kiến thức**: tùy tin mà chọn cách mở đầu (một tình huống quen thuộc, một câu hỏi, một tiêu đề báo tiếng Anh…), miễn là người xem học được điều gì đó ngay từ đầu, ví dụ một cụm từ tiếng Anh dùng được trong đời sống. Thân bài trả lời: chuyện gì, vì sao, mình nên làm gì. Phần ôn ưu tiên cụm từ (collocation, phrasal verb) có câu ví dụ, không chỉ từ đơn.
 - **Chữ phải dễ hiểu ngay** (chủ kênh nhắc ngày 25/12): thuật ngữ báo chí như "kiều hối" thì giải nghĩa ngay trên màn hình bằng lời thường ("KIỀU HỐI = TIỀN GỬI VỀ NHÀ"); câu tiếng Việt nói rõ ai làm gì ("Mỹ thu thuế 1% nếu người gửi trả bằng tiền mặt"); tiêu đề tiếng Anh nói thẳng nội dung ("3 tips before you send money"), không chơi chữ khó hiểu.
 
+## Mở đầu cố định "Today News" (chủ kênh chốt ngày 26/12, theo mẫu Canva)
+
+Từ 26/12, mọi tập mở đầu bằng một khung cố định (kiểu `today` trong code), chỉ đổi chữ và nền:
+
+- Trên cùng: tên kênh **THE ECONOMIC ENGLISH BRIEF**, chữ nghiêng nhỏ, căn giữa (giữ nguyên, vì là tên kênh).
+- Nhãn vàng **Today News**, ngay dưới là nhãn đen ghi ngày bằng tiếng Anh ("December 26th 2026").
+- Tiêu đề hôm nay bằng tiếng Anh, chữ vàng nghiêng thật to, 1–2 dòng ("Sending money home", "Low-emission zone"). Sau chữ có khối vàng trong mờ và thanh vàng dọc bên trái.
+- Dưới tiêu đề là khung vàng đậm có 2–3 dòng chữ trắng tiếng Việt: giải nghĩa thuật ngữ rồi nói hôm nay cập nhật gì ("Kiều hối = tiền gửi về nhà dịp cận Tết đang có nhiều biến động. Cùng theo dõi bản tin hôm nay cập nhật.").
+- Chữ đứng yên từ khung đầu, không nháy, không nảy. Chỉ có nền chuyển động nhẹ.
+- Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0, hoặc CC BY/BY-SA có dòng ghi nguồn nhỏ). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).
+- Font: Poppins nghiêng cho chữ tiếng Anh; Be Vietnam Pro cho dòng tiếng Việt (Poppins không có dấu tiếng Việt).
+- Vị trí: tiêu đề và khung chữ kết thúc trước y 1530, chữ không vượt x 930, để TikTok không che.
+
+Vào bản tin thì giữ bố cục cũ (ảnh trên, tiếng Anh, tiếng Việt, cột từ vựng). Khung ảnh phía trên dùng ảnh thật khớp đúng đoạn tin, làm tối nhẹ (dim khoảng 0.4) cho ảnh vẫn nhìn rõ; tránh hình vẽ, icon minh hoạ kiểu hoạt hình. Thiếu ảnh nào thì báo chủ kênh để chủ kênh gửi.
+
 ## Cấu trúc một tập (khoảng 55–60 giây)
 
 1. **Mở đầu (3 giây)**: phủ toàn màn hình, có hình ngay từ khung đầu tiên. Mỗi tập đổi một kiểu (xem bảng dưới).
@@ -52,6 +67,7 @@ Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đ
 | `hold` | Tạm giữ | Tin về một quy định đổi việc người ta làm hằng ngày (chuyển tiền, thanh toán, thủ tục). Theo trình tự chủ kênh chọn ngày 25/12: cả màn hình là một app ngân hàng vẽ tay không thương hiệu đang chuyển một khoản tiền lớn; bấm nút đúng lúc lời đọc nói "send", nút quay vòng, rồi màn hình tối và mờ đi, ổ khoá sập xuống kèm rung; sau đó câu tiếng Anh chứa cụm từ cần học bật lên từng chữ ("YOUR TRANSFER IS **ON HOLD**"), rồi vào bản tin ngay. Không ảnh nền, không câu hỏi chen giữa. Khoảng 3,5 giây |
 | `globe` | Quả địa cầu | Tin về tiền hoặc người đi qua biên giới: kiều hối, xuất khẩu, du khách, lao động ở nước ngoài. Quả địa cầu chấm sáng (bản đồ Natural Earth, phạm vi công cộng; Việt Nam tô vàng, có Hoàng Sa và Trường Sa) xoay dần về Việt Nam; phong bao lì xì bay theo vệt vàng từ từng nơi (nhãn tên nước bằng tiếng Anh), đáp xuống có vòng sáng và tiếng ting. Nhãn đỏ giải nghĩa thuật ngữ, câu tiếng Anh cần học hiện từ khung đầu ("SENDING MONEY **HOME**"). Khoảng 4,8 giây |
 | `zone` | Vùng trên bản đồ | Quy định về nơi được đi, được vào: vùng phát thải thấp, phố cấm xe, khu hạn chế. Bản đồ đêm vẽ tay quanh một mốc dễ nhận (Hồ Gươm có cầu Thê Húc), viền xanh phát sáng vẽ quanh vùng. Xe máy xăng nhả khói chạy tới, bị chặn ở vạch (biển cấm, tiếng bíp) đúng lúc giọng đọc nói "only cleaner"; xe điện lướt vào có dấu tick và tiếng ting. Ngày áp dụng bật lên, rồi vùng nở rộng ra và hiện tên phường. Nhãn đỏ giải nghĩa thuật ngữ ("KHU HẠN CHẾ XE XẢ KHÓI"), thuật ngữ tiếng Anh hiện từ khung đầu ("LOW-EMISSION **ZONE**"). Khoảng 7 giây |
+| `today` | Bản tin hôm nay | **Mở đầu cố định từ 26/12** (xem mục "Mở đầu cố định Today News"). Các kiểu khác chỉ còn để tham khảo trong cuộn mẫu |
 
 - Chữ ở phần mở đầu viết bằng tiếng Việt, kèm một dòng tiếng Anh nhỏ (`english`). Chữ bọc trong `**...**` được tô nền vàng.
 - Chọn kiểu mở đầu: thêm phương án vào `HOOK_OPTIONS` trong `src/Root.tsx`. Tổ hợp `HOOKS-<ngày>` sẽ chiếu lần lượt mọi phương án để so sánh.
