@@ -4299,18 +4299,14 @@ const TodayPhotos: React.FC<{ shots: HookShot[]; total: number }> = ({ shots, to
 };
 
 /**
- * The fixed opening, after the owner's Canva design: channel name at the top; a yellow tag
+ * The fixed opening, after the owner's Canva design: the channel's usual name line at the top; a yellow tag
  * ("Today News") over a black date tag; today's English title in big yellow italics on a
  * translucent yellow block with a yellow bar down the left; a short Vietnamese line in white on a
  * golden panel under it. Everything is on screen from frame 0 and stays still; only the
  * background moves. The text sits inside TikTok's safe area (its caption covers the bottom fifth).
  */
-const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: number; channel: string }> = ({
-  hook,
-  total,
-  channel,
-}) => {
-  const TITLE_TOP = 1000;
+const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: number }> = ({ hook, total }) => {
+  const TITLE_TOP = 1160;
   const LINE = 112;
   const lines = hook.title.split("\n");
   const teaserTop = TITLE_TOP + lines.length * LINE + 30;
@@ -4330,7 +4326,7 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
           hook={{ ...hook.globe, style: "globe", seconds: hook.seconds, shots: [], kicker: "", headline: "", textAt: 0 }}
           total={total}
           bare
-          place={{ cy: 700, r: [400, 425], labelY: [470, 900] }}
+          place={{ cy: 750, r: [430, 455], labelY: [470, 1060] }}
         />
       ) : (
         <TodayPhotos shots={hook.shots} total={total} />
@@ -4342,24 +4338,6 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
             "linear-gradient(180deg, rgba(5,8,16,0.6) 0%, rgba(5,8,16,0.2) 22%, rgba(5,8,16,0) 32%, rgba(5,8,16,0) 44%, rgba(5,8,16,0.5) 58%, rgba(5,8,16,0.72) 100%)",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          top: 128,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          fontFamily: FONT_TODAY,
-          fontStyle: "italic",
-          fontWeight: 500,
-          fontSize: 31,
-          letterSpacing: 3,
-          color: COLORS.white,
-          textShadow: "0 2px 10px rgba(0,0,0,0.9)",
-        }}
-      >
-        {channel}
-      </div>
       <div style={{ ...tag, top: 226, left: 96, padding: "8px 52px 10px 34px", background: TODAY_YELLOW, fontWeight: 800, fontSize: 62, color: "#141414" }}>
         {hook.tag}
       </div>
@@ -4476,7 +4454,7 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
       case "zone":
         return <ZoneHook hook={hook} total={total} />;
       case "today":
-        return <TodayHook hook={hook} total={total} channel={channel} />;
+        return <TodayHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
@@ -4491,7 +4469,7 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
       }}
     >
       {body}
-      <Frame channel={hook.style === "today" ? "" : channel} credit={hook.credit} />
+      <Frame channel={channel} credit={hook.credit} />
       {calm ? null : <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />}
     </AbsoluteFill>
   );

@@ -16,14 +16,14 @@ Kênh là **một bản tin tiếng Anh**: qua mỗi tập người xem học đ
 
 Từ 26/12, mọi tập mở đầu bằng một khung cố định (kiểu `today` trong code), chỉ đổi chữ và nền:
 
-- Trên cùng: tên kênh **THE ECONOMIC ENGLISH BRIEF**, chữ nghiêng nhỏ, căn giữa (giữ nguyên, vì là tên kênh).
+- Trên cùng: tên kênh **• THE ECONOMIC ENGLISH BRIEF** đúng kiểu cũ (chữ đậm, chấm đỏ), chủ kênh chốt ngày 26/12.
 - Nhãn vàng **Today News**, ngay dưới là nhãn đen ghi ngày bằng tiếng Anh ("December 26th 2026").
 - Tiêu đề hôm nay bằng tiếng Anh, chữ vàng nghiêng thật to, 1–2 dòng ("Sending money home", "Low-emission zone"). Sau chữ có khối vàng trong mờ và thanh vàng dọc bên trái.
 - Dưới tiêu đề là khung vàng đậm có 2–3 dòng chữ trắng tiếng Việt: giải nghĩa thuật ngữ rồi nói hôm nay cập nhật gì ("Kiều hối = tiền gửi về nhà dịp cận Tết đang có nhiều biến động. Cùng theo dõi bản tin hôm nay cập nhật.").
 - Chữ đứng yên từ khung đầu, không nháy, không nảy. Chỉ có nền chuyển động nhẹ.
 - Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0, hoặc CC BY/BY-SA có dòng ghi nguồn nhỏ). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).
 - Font: Poppins nghiêng cho chữ tiếng Anh; Be Vietnam Pro cho dòng tiếng Việt (Poppins không có dấu tiếng Việt).
-- Vị trí: tiêu đề và khung chữ kết thúc trước y 1530, chữ không vượt x 930, để TikTok không che.
+- Vị trí: tiêu đề và khung chữ nằm thấp như mẫu Canva (khung chữ kết thúc khoảng y 1680, chủ kênh muốn để thấp hơn); chữ không vượt x 930 để nút bên phải TikTok không che.
 
 Vào bản tin thì giữ bố cục cũ (ảnh trên, tiếng Anh, tiếng Việt, cột từ vựng). Khung ảnh phía trên dùng ảnh thật khớp đúng đoạn tin, làm tối nhẹ (dim khoảng 0.4) cho ảnh vẫn nhìn rõ; tránh hình vẽ, icon minh hoạ kiểu hoạt hình. Thiếu ảnh nào thì báo chủ kênh để chủ kênh gửi.
 
