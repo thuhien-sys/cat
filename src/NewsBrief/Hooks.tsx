@@ -11,7 +11,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { FONT_BODY, FONT_DISPLAY, FONT_SERIF } from "../fonts";
+import { FONT_BODY, FONT_DISPLAY, FONT_SERIF, FONT_TODAY } from "../fonts";
 import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
@@ -294,6 +294,7 @@ const Frame: React.FC<{ channel: string; credit?: string }> = ({
   credit,
 }) => (
   <>
+    {channel ? (
     <div
       style={{
         position: "absolute",
@@ -322,6 +323,7 @@ const Frame: React.FC<{ channel: string; credit?: string }> = ({
       />
       {channel}
     </div>
+    ) : null}
     {credit ? (
       <div
         style={{
@@ -3794,14 +3796,23 @@ const Envelope: React.FC<{ w: number }> = ({ w }) => {
  * leaving a gold trail and landing with a ring and a chime; home glows brighter with every one.
  * The kicker and the headline sit above the globe.
  */
-const GlobeHook: React.FC<{ hook: Extract<Hook, { style: "globe" }>; total: number }> = ({ hook, total }) => {
+type GlobePlacement = { cy: number; r: [number, number]; labelY: [number, number] };
+const GLOBE_HOOK: GlobePlacement = { cy: 1200, r: [495, 530], labelY: [700, 1560] };
+
+const GlobeHook: React.FC<{
+  hook: Extract<Hook, { style: "globe" }>;
+  total: number;
+  /** Only the globe, the flights and the labels: no kicker or headline. */
+  bare?: boolean;
+  place?: GlobePlacement;
+}> = ({ hook, total, bare, place = GLOBE_HOOK }) => {
   const frame = useCurrentFrame();
   const t = frame / Math.max(1, total);
   const lon0 = interpolate(t, [0, 1], [hook.spin.from, hook.spin.to]);
   const lat0 = hook.spin.lat;
-  const R = interpolate(t, [0, 1], [495, 530]);
+  const R = interpolate(t, [0, 1], place.r);
   const cx = 540;
-  const cy = 1200;
+  const cy = place.cy;
   const home = toVec(hook.home.lat, hook.home.lon);
   const homeView = viewOf(home, lat0, lon0);
   const hx = cx + R * homeView.x;
@@ -3915,7 +3926,7 @@ const GlobeHook: React.FC<{ hook: Extract<Hook, { style: "globe" }>; total: numb
         for (let i = 0; spot.hidden && i <= 40; i++) spot = project(arcPoint(a.from, home, i / 40, a.lift));
         const pop = spring({ frame: frame - Math.max(0, a.startF), fps, config: { damping: 12, stiffness: 260, mass: 0.5 } });
         const X = Math.max(150, Math.min(860, spot.X + (a.nudge?.[0] ?? 0)));
-        const Y = Math.max(700, Math.min(1560, spot.Y - 46 + (a.nudge?.[1] ?? 0)));
+        const Y = Math.max(place.labelY[0], Math.min(place.labelY[1], spot.Y - 46 + (a.nudge?.[1] ?? 0)));
         return (
           <div
             key={k}
@@ -3966,21 +3977,23 @@ const GlobeHook: React.FC<{ hook: Extract<Hook, { style: "globe" }>; total: numb
           {hook.home.label}
         </div>
       ) : null}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 270, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
-        <div style={{ marginTop: 26 }}>
-          {hook.headline.split("\n").map((line, i) => (
-            <Caption key={i} text={line} size={100} start={textAt + i * 20} perWord={8} style={{ marginTop: i ? 10 : 0 }} />
-          ))}
+      {bare ? null : (
+        <div style={{ position: "absolute", left: 60, right: 60, top: 270, display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
+          <div style={{ marginTop: 26 }}>
+            {hook.headline.split("\n").map((line, i) => (
+              <Caption key={i} text={line} size={100} start={textAt + i * 20} perWord={8} style={{ marginTop: i ? 10 : 0 }} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       {arcs.map((a, k) => (
         <React.Fragment key={k}>
           {a.startF >= 0 ? <Sfx at={a.startF} name="tick" volume={0.12} /> : null}
           <Sfx at={a.arriveF} name={k === arcs.length - 1 ? "chime" : "pop"} volume={k === arcs.length - 1 ? 0.3 : 0.2} />
         </React.Fragment>
       ))}
-      <Sfx at={textAt} name="pop" volume={0.22} />
+      {bare ? null : <Sfx at={textAt} name="pop" volume={0.22} />}
     </AbsoluteFill>
   );
 };
@@ -4246,6 +4259,171 @@ const ZoneHook: React.FC<{ hook: Extract<Hook, { style: "zone" }>; total: number
   );
 };
 
+const TODAY_YELLOW = "#ffd84d";
+const ordinal = (n: number) => {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return "th";
+  return ["th", "st", "nd", "rd"][n % 10] ?? "th";
+};
+
+/** Photos one after another under the opening, each drifting in slowly. */
+const TodayPhotos: React.FC<{ shots: HookShot[]; total: number }> = ({ shots, total }) => {
+  const frame = useCurrentFrame();
+  const each = total / shots.length;
+  return (
+    <AbsoluteFill style={{ background: COLORS.navyDeep, overflow: "hidden" }}>
+      {shots.map((shot, i) => {
+        const start = i * each;
+        if (frame < start - 1) return null;
+        const t = interpolate(frame, [start, start + each + EXIT], [0, 1], clamp);
+        const fade = i ? interpolate(frame, [start, start + 8], [0, 1], clamp) : 1;
+        return (
+          <AbsoluteFill key={i} style={{ opacity: fade }}>
+            <Media
+              src={shot.src}
+              clipFrom={shot.clipFrom}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: shot.focus ?? "50% 50%",
+                transform: `scale(${1.04 + 0.08 * t})`,
+                transformOrigin: shot.focus ?? "50% 50%",
+              }}
+            />
+          </AbsoluteFill>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * The fixed opening, after the owner's Canva design: channel name at the top; a yellow tag
+ * ("Today News") over a black date tag; today's English title in big yellow italics on a
+ * translucent yellow block with a yellow bar down the left; a short Vietnamese line in white on a
+ * golden panel under it. Everything is on screen from frame 0 and stays still; only the
+ * background moves. The text sits inside TikTok's safe area (its caption covers the bottom fifth).
+ */
+const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: number; channel: string }> = ({
+  hook,
+  total,
+  channel,
+}) => {
+  const TITLE_TOP = 1000;
+  const LINE = 112;
+  const lines = hook.title.split("\n");
+  const teaserTop = TITLE_TOP + lines.length * LINE + 30;
+  const panelBottom = teaserTop + 262;
+  const tag = {
+    position: "absolute",
+    fontFamily: FONT_TODAY,
+    fontStyle: "italic",
+    lineHeight: 1.15,
+    whiteSpace: "nowrap",
+    clipPath: "polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%)",
+  } as const;
+  return (
+    <AbsoluteFill>
+      {hook.globe ? (
+        <GlobeHook
+          hook={{ ...hook.globe, style: "globe", seconds: hook.seconds, shots: [], kicker: "", headline: "", textAt: 0 }}
+          total={total}
+          bare
+          place={{ cy: 700, r: [400, 425], labelY: [470, 900] }}
+        />
+      ) : (
+        <TodayPhotos shots={hook.shots} total={total} />
+      )}
+      {/* Shade the top for the tags and the bottom for the title. */}
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(5,8,16,0.6) 0%, rgba(5,8,16,0.2) 22%, rgba(5,8,16,0) 32%, rgba(5,8,16,0) 44%, rgba(5,8,16,0.5) 58%, rgba(5,8,16,0.72) 100%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: 128,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          fontFamily: FONT_TODAY,
+          fontStyle: "italic",
+          fontWeight: 500,
+          fontSize: 31,
+          letterSpacing: 3,
+          color: COLORS.white,
+          textShadow: "0 2px 10px rgba(0,0,0,0.9)",
+        }}
+      >
+        {channel}
+      </div>
+      <div style={{ ...tag, top: 226, left: 96, padding: "8px 52px 10px 34px", background: TODAY_YELLOW, fontWeight: 800, fontSize: 62, color: "#141414" }}>
+        {hook.tag}
+      </div>
+      <div style={{ ...tag, top: 318, left: 0, padding: "10px 70px 12px 46px", background: "#0b0b0d", fontWeight: 500, fontSize: 46, color: COLORS.white }}>
+        {hook.date.month} {hook.date.day}
+        <span style={{ fontSize: 26, position: "relative", top: -18, marginLeft: 2 }}>{ordinal(hook.date.day)}</span> {hook.date.year}
+      </div>
+      {/* The yellow bar down the left, the translucent block behind the title, and the golden panel. */}
+      <div style={{ position: "absolute", left: 0, width: 96, top: TITLE_TOP - 34, height: panelBottom - TITLE_TOP + 34, background: "rgba(255,216,77,0.7)" }} />
+      <div style={{ position: "absolute", left: 96, width: 360, top: TITLE_TOP - 34, height: teaserTop - TITLE_TOP + 34, background: "rgba(255,216,77,0.26)" }} />
+      <div
+        style={{
+          position: "absolute",
+          left: 96,
+          right: 0,
+          top: teaserTop,
+          height: panelBottom - teaserTop,
+          background: "linear-gradient(90deg, rgba(118,94,12,0.9), rgba(118,94,12,0.74))",
+        }}
+      />
+      {lines.map((line, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: 120,
+            top: TITLE_TOP + i * LINE,
+            fontFamily: FONT_TODAY,
+            fontStyle: "italic",
+            fontWeight: 700,
+            fontSize: 106,
+            lineHeight: 1,
+            letterSpacing: -1,
+            color: TODAY_YELLOW,
+            textShadow: "0 4px 18px rgba(0,0,0,0.6), 0 2px 3px rgba(0,0,0,0.55)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {line}
+        </div>
+      ))}
+      <div
+        style={{
+          position: "absolute",
+          left: 136,
+          width: 790,
+          top: teaserTop,
+          height: panelBottom - teaserTop,
+          display: "flex",
+          alignItems: "center",
+          fontFamily: FONT_BODY,
+          fontWeight: 500,
+          fontSize: 40,
+          lineHeight: 1.42,
+          color: COLORS.white,
+          textShadow: "0 2px 6px rgba(0,0,0,0.35)",
+        }}
+      >
+        {hook.teaser}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -4297,10 +4475,13 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <GlobeHook hook={hook} total={total} />;
       case "zone":
         return <ZoneHook hook={hook} total={total} />;
+      case "today":
+        return <TodayHook hook={hook} total={total} channel={channel} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.
-  const calm = hook.style === "receipt" || hook.style === "split" || hook.style === "notification" || hook.style === "fineprint";
+  const calm =
+    hook.style === "receipt" || hook.style === "split" || hook.style === "notification" || hook.style === "fineprint" || hook.style === "today";
   return (
     <AbsoluteFill
       style={{
@@ -4310,7 +4491,7 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
       }}
     >
       {body}
-      <Frame channel={channel} credit={hook.credit} />
+      <Frame channel={hook.style === "today" ? "" : channel} credit={hook.credit} />
       {calm ? null : <Sfx at={total - EXIT - 3} name="whoosh" volume={0.3} />}
     </AbsoluteFill>
   );

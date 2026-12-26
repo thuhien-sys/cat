@@ -26,6 +26,7 @@ export const HOOK_NAMES: Record<Hook["style"], string> = {
   hold: "Tạm giữ",
   globe: "Quả địa cầu",
   zone: "Vùng trên bản đồ",
+  today: "Bản tin hôm nay",
 };
 
 export const hookReelFrames = (hooks: Hook[]) =>

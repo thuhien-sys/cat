@@ -4,20 +4,26 @@ import { TIMING as T } from "./2026-12-25-remit.timing";
 type Shot = { src: string; credit: string; focus?: string };
 
 /**
- * The Tết photos are the channel's own (photos/wages-2026-12-15); the dollar photos, Saigon and
- * the plane wing are CC0 (see the CREDITS.md in fed-2026-12-16, ai-2026-12-13 and
- * flights-2026-12-18). None shows a credit line. The globe in the opening is drawn from Natural
- * Earth's public-domain map, with Hoàng Sa and Trường Sa marked as Viet Nam's.
+ * Real photos only. The dollar photos and Saigon are CC0 (see the CREDITS.md in fed-2026-12-16
+ * and ai-2026-12-13); the phone, airport and phone-with-dollars photos are from Wikimedia Commons
+ * (photos/remit-2026-12-25/CREDITS.md), with a small credit line where the licence asks for one.
+ * The globe behind the opening is drawn from Natural Earth's public-domain map, with Hoàng Sa
+ * and Trường Sa marked as Viet Nam's.
  */
 const M = {
-  liXi: { src: "photos/wages-2026-12-15/li-xi.jpg", credit: "" },
-  lanterns: { src: "photos/wages-2026-12-15/lantern-shop.jpg", credit: "" },
-  flowers: { src: "photos/wages-2026-12-15/chrysanthemum-farm.jpg", credit: "" },
-  hangMa: { src: "photos/wages-2026-12-15/hang-ma-street.jpg", credit: "" },
   dollars: { src: "photos/fed-2026-12-16/dollars.jpg", credit: "" },
   dollarPile: { src: "photos/fed-2026-12-16/dollar-pile.jpg", credit: "" },
   saigon: { src: "photos/ai-2026-12-13/hcmc-saigon.jpg", credit: "" },
-  planeWing: { src: "photos/flights-2026-12-18/plane-wing.jpg", credit: "" },
+  // Real photos from Wikimedia Commons (photos/remit-2026-12-25/CREDITS.md).
+  phoneDollars: {
+    src: "photos/remit-2026-12-25/phone-dollars.jpg",
+    credit: "Photo: Intel Free Press / CC BY-SA 2.0 / Wikimedia Commons",
+  },
+  phoneTap: { src: "photos/remit-2026-12-25/phone-tap.jpg", credit: "" },
+  airport: {
+    src: "photos/remit-2026-12-25/airport-waiting.jpg",
+    credit: "Photo: Kenichi Shirakawa / CC BY 2.0 / Wikimedia Commons",
+  },
 } satisfies Record<string, Shot>;
 
 /**
@@ -25,7 +31,46 @@ const M = {
  * "send money home" with a picture of it. Red Tết envelopes fly to Viet Nam from where
  * Vietnamese people live and work abroad, while the voice says the phrase and then explains it.
  */
+const GLOBE = {
+  home: { lat: 14.2, lon: 108.1, label: "VIETNAM" },
+  arcs: [
+    { label: "KOREA", lat: 36.5, lon: 127.9, start: -0.3, arrive: 1.1, nudge: [-70, -6] as [number, number] },
+    { label: "JAPAN", lat: 36.2, lon: 138.3, start: 0.1, arrive: 1.7, nudge: [60, 40] as [number, number] },
+    { label: "AUSTRALIA", lat: -33.5, lon: 150.0, start: 0.6, arrive: 2.4 },
+    { label: "EUROPE", lat: 50.5, lon: 10.0, start: 1.1, arrive: 3.2 },
+    { label: "USA", lat: 34.0, lon: -118.0, start: 1.6, arrive: T.intro.cues.families - 0.2 },
+  ],
+  spin: { from: 134, to: 118, lat: 12 },
+};
+
 export const remitHookOptions = {
+  /**
+   * The fixed "Today News" opening (the owner's Canva design) over the globe, where the money
+   * flies home: the owner asked to keep that picture as this episode's background. The teaser is
+   * the owner's own line.
+   */
+  today: {
+    style: "today",
+    seconds: T.intro.cues.families + 0.4,
+    shots: [],
+    tag: "Today News",
+    date: { month: "December", day: 25, year: 2026 },
+    title: "Sending money\nhome",
+    teaser: "Kiều hối = tiền gửi về nhà dịp cận Tết đang có nhiều biến động. Cùng theo dõi bản tin hôm nay cập nhật.",
+    // The globe is smaller and higher behind the opening, so two labels move apart.
+    globe: {
+      ...GLOBE,
+      arcs: GLOBE.arcs.map((a) =>
+        a.label === "EUROPE"
+          ? { ...a, nudge: [-70, 24] as [number, number] }
+          : a.label === "KOREA"
+            ? { ...a, nudge: [-20, -14] as [number, number] }
+            : a.label === "JAPAN"
+              ? { ...a, nudge: [80, 74] as [number, number] }
+              : a,
+      ),
+    },
+  },
   globe: {
     style: "globe",
     seconds: T.intro.cues.families + 0.4,
@@ -77,7 +122,7 @@ export const remit20261225: Episode = {
       seconds: T.intro.seconds,
       voice: T.intro.voice,
       opener: "none",
-      hook: remitHookOptions.globe,
+      hook: remitHookOptions.today,
       category: "ECONOMY",
       location: "VIETNAM",
       headline: "Money comes home for Tết",
@@ -87,7 +132,7 @@ export const remit20261225: Episode = {
         title: "SENDING MONEY HOME",
         subtitle: "Vietnam 2026: about $18 billion",
       },
-      photos: [{ ...M.liXi, mode: "backdrop", dim: 0.62, zoom: "out" }],
+      photos: [{ ...M.phoneDollars, mode: "backdrop", dim: 0.4, zoom: "out" }],
       english:
         "**Sending money home**: before Tết, Vietnamese people around the world send money to their families. This money is called a **remittance**. In 2026, Vietnam may receive about $18 billion from **abroad**.",
       vietnamese:
@@ -106,18 +151,14 @@ export const remit20261225: Episode = {
       location: "HO CHI MINH CITY",
       headline: "A slump, then a bounce back",
       visual: {
-        type: "chain",
+        type: "title",
         kicker: "THE TWIST",
-        title: "HO CHI MINH CITY, 2026",
-        items: [
-          { label: "First half: down 23%", direction: "down", at: T.twist.cues.s1 + 1.6 },
-          { label: "1% U.S. tax on cash transfers", direction: "up", at: T.twist.cues.s2 + 0.9 },
-          { label: "Third quarter: bounced back", direction: "up", at: T.twist.cues.s3 + 1.0 },
-        ],
+        title: "SLUMP, BOUNCE BACK",
+        subtitle: "Ho Chi Minh City: down 23%, then up in Q3",
       },
       photos: [
         { ...M.saigon, until: T.twist.cues.s1 + 0.3, pan: 40 },
-        { ...M.dollars, mode: "backdrop", at: T.twist.cues.s1 + 0.3, dim: 0.8, zoom: "out" },
+        { ...M.saigon, mode: "backdrop", at: T.twist.cues.s1 + 0.3, dim: 0.42, zoom: "out" },
       ],
       english:
         "But this year had a **twist**. Remittances to Ho Chi Minh City hit a **slump**, down 23% in the first half. One reason: a new 1% U.S. tax on transfers paid in cash. Then, in the third quarter, they **bounced back**.",
@@ -137,18 +178,14 @@ export const remit20261225: Episode = {
       location: "SMART MOVES",
       headline: "3 tips before you send money",
       visual: {
-        type: "checklist",
+        type: "title",
         kicker: "SMART MOVES",
-        title: "SENDING MONEY HOME",
-        items: [
-          { label: "Compare the exchange rate", note: "Not just the fee", at: T.tips.cues.s1 + 0.4 },
-          { label: "Use a bank or a licensed company", at: T.tips.cues.s2 + 0.3 },
-          { label: "Tax-free in Vietnam", note: "Remittances", at: T.tips.cues.s3 + 1.2 },
-        ],
+        title: "BEFORE YOU SEND",
+        subtitle: "Exchange rate · Licensed · Tax-free",
       },
       photos: [
-        { ...M.dollarPile, until: T.tips.cues.s1 + 0.3, pan: -40 },
-        { ...M.lanterns, mode: "backdrop", at: T.tips.cues.s1 + 0.3, dim: 0.8, zoom: "out" },
+        { ...M.phoneTap, until: T.tips.cues.s1 + 0.3, pan: -40 },
+        { ...M.dollars, mode: "backdrop", at: T.tips.cues.s1 + 0.3, dim: 0.42, zoom: "out" },
       ],
       english:
         "Sending money home? Compare the **exchange rate**, not just the fee. Use a bank or a **licensed** company. And good news: in Vietnam, remittances are **tax-free**.",
@@ -173,7 +210,7 @@ export const remit20261225: Episode = {
           ipa: "/send ˈmʌni hoʊm/",
           meaning: "gửi tiền về nhà",
           example: "She **sends money home** every month.",
-          image: M.liXi.src,
+          image: M.phoneDollars.src,
           at: T.review.cues.c1 - 0.35,
           flipAt: T.review.cues.f1 - 0.1,
         },
@@ -203,12 +240,13 @@ export const remit20261225: Episode = {
           ipa: "/ˌtæks ˈfriː/",
           meaning: "được miễn thuế",
           example: "Remittances are **tax-free** in Vietnam.",
-          image: M.flowers.src,
+          image: M.dollarPile.src,
           at: T.review.cues.c4 - 0.35,
           flipAt: T.review.cues.f4 - 0.1,
         },
       ],
       cta: { text: "Lưu video để ôn lại", at: T.review.cues.cta },
+      credit: "Photo (card 1): Intel Free Press / CC BY-SA 2.0 / Wikimedia Commons",
     },
     {
       type: "card",
@@ -218,8 +256,7 @@ export const remit20261225: Episode = {
       location: "YOUR VIEW",
       headline: "Would you work abroad?",
       visual: { type: "title", kicker: "YOUR VIEW", title: "WORK ABROAD?", subtitle: "Tell us in the comments" },
-      art: { icon: "plane", satellites: ["banknote", "house", "handCoins"] },
-      photos: [{ ...M.planeWing, mode: "backdrop", dim: 0.55, zoom: "out" }],
+      photos: [{ ...M.airport, mode: "backdrop", dim: 0.4, zoom: "out" }],
       lines: [
         { text: "Would you **work abroad**?", size: "md", at: T.card.cues.question },
         { text: "Tell us in the **comments**.", size: "md", at: T.card.cues.options },

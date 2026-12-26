@@ -545,6 +545,23 @@ export type Hook =
       /** The lake's name, under it. */
       lake: string;
     })
+  /**
+   * The fixed opening from the owner's Canva design: the channel name at the top, a yellow
+   * "Today News" tag over a black date tag, today's English title in big yellow italics and a
+   * short Vietnamese line under it on a golden panel. All of it is on screen from frame 0. The
+   * background is `shots` (real photos, drifting slowly, one after another) or, for stories
+   * about money flowing home, `globe`.
+   */
+  | (HookBase & {
+      style: "today";
+      tag: string;
+      date: { month: string; day: number; year: number };
+      /** English; `\n` breaks a line. */
+      title: string;
+      /** Vietnamese: what today's news is about, in two or three lines. */
+      teaser: string;
+      globe?: Omit<Extract<Hook, { style: "globe" }>, "style" | "seconds" | "shots" | "kicker" | "headline" | "textAt">;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

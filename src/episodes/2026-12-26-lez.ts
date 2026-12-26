@@ -4,32 +4,51 @@ import { TIMING as T } from "./2026-12-26-lez.timing";
 type Shot = { src: string; credit: string; focus?: string };
 
 /**
- * Hàng Mã street, in Hoàn Kiếm (inside the zone), is the channel's own photo
- * (photos/wages-2026-12-15); the pump nozzles and the refinery are CC0 (photos/fuel-2026-12-17).
- * None shows a credit line. The map in the opening is drawn: a sketch of the centre round Hồ
- * Gươm, not a survey map.
+ * Real photos from Wikimedia Commons (see photos/lez-2026-12-26/CREDITS.md): the CC BY and
+ * CC BY-SA ones carry a small credit line; Daderot's Hoàn Kiếm Lake is CC0.
  */
 const M = {
-  hangMa: { src: "photos/wages-2026-12-15/hang-ma-street.jpg", credit: "" },
-  pump: { src: "photos/fuel-2026-12-17/pump-nozzle.jpg", credit: "" },
-  refinery: { src: "photos/fuel-2026-12-17/refinery-night.jpg", credit: "" },
-  flowers: { src: "photos/wages-2026-12-15/chrysanthemum-farm.jpg", credit: "" },
+  oldQuarter: {
+    src: "photos/lez-2026-12-26/old-quarter-motorbikes.jpg",
+    credit: "Photo: Hector Garcia / CC BY-SA 2.0 / Wikimedia Commons",
+  },
+  hoanKiem: {
+    src: "photos/lez-2026-12-26/hoan-kiem-traffic.jpg",
+    credit: "Photo: Caitriana Nicholson / CC BY-SA 2.0 / Wikimedia Commons",
+  },
+  riders: {
+    src: "photos/lez-2026-12-26/hoan-kiem-riders.jpg",
+    credit: "Photo: Caitriana Nicholson / CC BY-SA 2.0 / Wikimedia Commons",
+  },
+  haze: {
+    src: "photos/lez-2026-12-26/hanoi-traffic-haze.jpg",
+    credit: "Photo: Benjamin Arnold / CC BY 3.0 / Wikimedia Commons",
+  },
+  lake: { src: "photos/lez-2026-12-26/hoan-kiem-lake.jpg", credit: "" },
 } satisfies Record<string, Shot>;
 
 /**
- * Knowledge first (see "Định hướng kênh" in docs/FORMAT.md): the opening shows what a
- * low-emission zone is while the voice says it. The petrol bike is stopped on "only cleaner",
- * the electric one goes in on "go", the date lands on "From January first" and the zone grows on
- * "expands". The kicker says the term in plain Vietnamese.
+ * The fixed "Today News" opening (the owner's Canva design, see docs/FORMAT.md) over rows of
+ * petrol motorbikes in Hanoi's Old Quarter, inside the zone. The drawn-map opening is kept as an
+ * option for the hook reel.
  */
 export const lezHookOptions = {
+  today: {
+    style: "today",
+    seconds: T.intro.cues.s2 + 0.2,
+    shots: [{ src: M.oldQuarter.src, focus: "50% 62%" }],
+    credit: M.oldQuarter.credit,
+    tag: "Today News",
+    date: { month: "December", day: 26, year: 2026 },
+    title: "Low-emission\nzone",
+    teaser: "Vùng phát thải thấp = khu hạn chế xe xả khói, sắp mở rộng ở Hà Nội từ 1/1/2027. Cùng theo dõi bản tin hôm nay nhé.",
+  },
   zone: {
     style: "zone",
     seconds: T.intro.cues.s3 + 1.0,
     shots: [],
     kicker: "KHU HẠN CHẾ XE XẢ KHÓI",
     headline: "Low-emission\n**zone**",
-    // A few frames before the start, so the first word is already landing on frame 0.
     textAt: -0.15,
     blocked: "PETROL",
     allowed: "ELECTRIC",
@@ -73,7 +92,7 @@ export const lez20261226: Episode = {
       seconds: T.intro.seconds,
       voice: T.intro.voice,
       opener: "none",
-      hook: lezHookOptions.zone,
+      hook: lezHookOptions.today,
       category: "CITY",
       location: "HANOI",
       headline: "Hanoi's clean-air zone gets bigger",
@@ -83,7 +102,7 @@ export const lez20261226: Episode = {
         title: "LOW-EMISSION ZONE",
         subtitle: "Hoan Kiem & Cua Nam wards",
       },
-      photos: [{ ...M.hangMa, mode: "backdrop", dim: 0.6, zoom: "out" }],
+      photos: [{ ...M.hoanKiem, mode: "backdrop", dim: 0.36, zoom: "out" }],
       english:
         "A **low-emission zone** is an area where only cleaner vehicles can go. From January 1, 2027, Hanoi's zone **expands**. It will cover Hoan Kiem and Cua Nam **wards**, in the heart of the city.",
       vietnamese:
@@ -102,14 +121,14 @@ export const lez20261226: Episode = {
       location: "WHO CAN'T GO IN?",
       headline: "Petrol ride-hailing bikes stay out",
       visual: {
-        type: "versus",
-        kicker: "FROM JANUARY 1",
-        left: { name: "NOT ALLOWED", note: "Petrol ride-hailing bikes", color: "#d0202e", icon: "ban" },
-        right: { name: "STILL ALLOWED", note: "Private bikes, for now", color: "#1f8a4c", icon: "check" },
+        type: "title",
+        kicker: "PETROL · NOT ALLOWED IN",
+        title: "RIDE-HAILING BIKES",
+        subtitle: "Private motorbikes: still allowed, for now",
       },
       photos: [
-        { ...M.pump, until: T.who.cues.s1 + 0.3, pan: 40 },
-        { ...M.hangMa, mode: "backdrop", at: T.who.cues.s1 + 0.3, dim: 0.8, zoom: "out" },
+        { ...M.riders, until: T.who.cues.s1 + 0.3, pan: 40 },
+        { ...M.oldQuarter, mode: "backdrop", at: T.who.cues.s1 + 0.3, dim: 0.4, zoom: "out", focus: "50% 62%" },
       ],
       english:
         "So, who can't get in? Petrol motorbikes that work for **ride-hailing** apps. Cars must meet **emission standard** level 4, and trucks over 3.5 tonnes are banned. Private motorbikes can still go in, **for now**.",
@@ -129,18 +148,14 @@ export const lez20261226: Episode = {
       location: "WHY NOW?",
       headline: "Cleaner air, one zone at a time",
       visual: {
-        type: "chain",
+        type: "title",
         kicker: "WHY NOW?",
-        title: "HANOI'S AIR",
-        items: [
-          { label: "Air quality: purple days", direction: "down", at: T.why.cues.s1 + 2.2 },
-          { label: "Traffic fumes add to the smog", direction: "up", at: T.why.cues.s2 + 0.4 },
-          { label: "2028: all of Ring Road 1", direction: "up", at: T.why.cues.s3 + 0.6 },
-        ],
+        title: "SMOG OVER HANOI",
+        subtitle: "2028: the zone may cover all of Ring Road 1",
       },
       photos: [
-        { ...M.refinery, until: T.why.cues.s1 + 0.3, pan: -40 },
-        { ...M.hangMa, mode: "backdrop", at: T.why.cues.s1 + 0.3, dim: 0.82, zoom: "out" },
+        { ...M.haze, until: T.why.cues.s1 + 0.3, pan: -40 },
+        { ...M.haze, mode: "backdrop", at: T.why.cues.s1 + 0.3, dim: 0.4, zoom: "out" },
       ],
       english:
         "Why now? On several days this December, Hanoi's **air quality** hit purple: very unhealthy. Traffic is a main source of the **smog**. By 2028, the zone may cover all of Ring Road 1. Ride for an app? It may be time to **go electric**.",
@@ -165,7 +180,7 @@ export const lez20261226: Episode = {
           ipa: "/loʊ ɪˈmɪʃn zoʊn/",
           meaning: "vùng phát thải thấp",
           example: "Hanoi's **low-emission zone** is getting bigger.",
-          image: M.hangMa.src,
+          image: M.hoanKiem.src,
           at: T.review.cues.c1 - 0.35,
           flipAt: T.review.cues.f1 - 0.1,
         },
@@ -175,7 +190,7 @@ export const lez20261226: Episode = {
           ipa: "/ˈraɪd heɪlɪŋ/",
           meaning: "gọi xe công nghệ",
           example: "He drives for a **ride-hailing** app.",
-          image: M.pump.src,
+          image: M.riders.src,
           at: T.review.cues.c2 - 0.35,
           flipAt: T.review.cues.f2 - 0.1,
         },
@@ -185,7 +200,7 @@ export const lez20261226: Episode = {
           ipa: "/fər naʊ/",
           meaning: "tạm thời, trước mắt",
           example: "Private motorbikes can go in, **for now**.",
-          image: M.hangMa.src,
+          image: M.oldQuarter.src,
           at: T.review.cues.c3 - 0.35,
           flipAt: T.review.cues.f3 - 0.1,
         },
@@ -195,12 +210,13 @@ export const lez20261226: Episode = {
           ipa: "/ɡoʊ ɪˈlektrɪk/",
           meaning: "chuyển sang xe điện",
           example: "Many drivers plan to **go electric**.",
-          image: M.flowers.src,
+          image: M.lake.src,
           at: T.review.cues.c4 - 0.35,
           flipAt: T.review.cues.f4 - 0.1,
         },
       ],
       cta: { text: "Lưu video để ôn lại", at: T.review.cues.cta },
+      credit: "Photos: Caitriana Nicholson, Hector Garcia / CC BY-SA 2.0; Daderot / CC0 / Wikimedia Commons",
     },
     {
       type: "card",
@@ -210,8 +226,7 @@ export const lez20261226: Episode = {
       location: "YOUR VIEW",
       headline: "Would you go electric?",
       visual: { type: "title", kicker: "YOUR VIEW", title: "GO ELECTRIC?", subtitle: "Tell us in the comments" },
-      art: { icon: "plugZap", satellites: ["leaf", "wind", "zap"] },
-      photos: [{ ...M.hangMa, mode: "backdrop", dim: 0.6, zoom: "out" }],
+      photos: [{ ...M.lake, mode: "backdrop", dim: 0.4, zoom: "out" }],
       lines: [
         { text: "Would you **go electric**?", size: "md", at: T.card.cues.question },
         { text: "Tell us in the **comments**.", size: "md", at: T.card.cues.options },
