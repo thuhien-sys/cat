@@ -18,7 +18,7 @@ Từ 26/12, mọi tập mở đầu bằng một khung cố định (kiểu `tod
 
 - Trên cùng: tên kênh **• THE ECONOMIC ENGLISH BRIEF** đúng kiểu cũ (chữ đậm, chấm đỏ), chủ kênh chốt ngày 26/12.
 - Nhãn vàng **Today News**, ngay dưới là nhãn đen ghi ngày bằng tiếng Anh ("December 26th 2026").
-- Tiêu đề hôm nay bằng tiếng Anh, chữ vàng nghiêng thật to, 1–2 dòng ("Sending money home", "Low-emission zone"). Sau chữ có khối vàng trong mờ và thanh vàng dọc bên trái.
+- Tiêu đề hôm nay bằng tiếng Anh, chữ vàng nghiêng thật to, 1–2 dòng ("Sending money home", "Low-emission zone"). Tiêu đề chỉ có chữ, nằm thẳng trên ảnh, KHÔNG có khối nền phía sau (chủ kênh nhắc ngày 26/12); chỉ có thanh vàng dọc bên trái chạy xuống tới khung vàng đậm.
 - Dưới tiêu đề là khung vàng đậm có 2–3 dòng chữ trắng tiếng Việt: giải nghĩa thuật ngữ rồi nói hôm nay cập nhật gì ("Sàn chứng khoán: nơi mua bán cổ phiếu. Từ thứ Hai 28/12, 299 mã ở HNX chuyển sang HOSE. Nhà đầu tư cần biết gì?"). Giải nghĩa bằng dấu hai chấm, không dùng dấu "=" (chủ kênh nhắc ngày 26/12).
 - Chữ đứng yên từ khung đầu, không nháy, không nảy. Chỉ có nền chuyển động nhẹ.
 - Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0, hoặc CC BY/BY-SA có dòng ghi nguồn nhỏ). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).

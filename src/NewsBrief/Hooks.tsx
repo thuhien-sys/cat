@@ -4345,9 +4345,8 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
         {hook.date.month} {hook.date.day}
         <span style={{ fontSize: 26, position: "relative", top: -18, marginLeft: 2 }}>{ordinal(hook.date.day)}</span> {hook.date.year}
       </div>
-      {/* The yellow bar down the left, the translucent block behind the title, and the golden panel. */}
+      {/* The yellow bar down the left and the golden panel. The title itself has no background: only its letters, on the photo (the owner, 26/12). */}
       <div style={{ position: "absolute", left: 0, width: 96, top: TITLE_TOP - 34, height: panelBottom - TITLE_TOP + 34, background: "rgba(255,216,77,0.7)" }} />
-      <div style={{ position: "absolute", left: 96, width: 360, top: TITLE_TOP - 34, height: teaserTop - TITLE_TOP + 34, background: "rgba(255,216,77,0.26)" }} />
       <div
         style={{
           position: "absolute",
