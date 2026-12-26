@@ -4,22 +4,16 @@ import { TIMING as T } from "./2026-12-27-stocks.timing";
 type Shot = { src: string; credit: string; focus?: string };
 
 /**
- * Real photos from Wikimedia Commons (see photos/stocks-2026-12-27/CREDITS.md). Syced's two
- * photos of the Ho Chi Minh City Stock Exchange and the two Pixabay price screens are CC0; the
- * HOSE building (Ngô Trung, CC BY-SA 3.0) and the Hanoi Stock Exchange (Richard Mortel, CC BY
- * 2.0) carry a small credit line.
+ * Real photos from Wikimedia Commons, all CC0, so no credit line shows on screen (the owner asked
+ * for none on 27/12; see photos/stocks-2026-12-27/CREDITS.md): Syced's Ho Chi Minh City Stock
+ * Exchange by day and night, Gary Todd's Hanoi Stock Exchange sign and lobby bull, and two
+ * Pixabay/pxhere price screens.
  */
 const M = {
   hoseNight: { src: "photos/stocks-2026-12-27/hose-night.jpg", credit: "" },
   hoseDay: { src: "photos/stocks-2026-12-27/hose-day-aerial.jpg", credit: "" },
-  hoseOld: {
-    src: "photos/stocks-2026-12-27/hose-old-building.jpg",
-    credit: "Photo: Ngô Trung / CC BY-SA 3.0 / Wikimedia Commons",
-  },
-  hnx: {
-    src: "photos/stocks-2026-12-27/hnx-hanoi.jpg",
-    credit: "Photo: Richard Mortel / CC BY 2.0 / Wikimedia Commons",
-  },
+  hnxSign: { src: "photos/stocks-2026-12-27/hnx-sign.jpg", credit: "" },
+  hnxBull: { src: "photos/stocks-2026-12-27/hnx-bull.jpg", credit: "" },
   board: { src: "photos/stocks-2026-12-27/price-board.jpg", credit: "" },
   charts: { src: "photos/stocks-2026-12-27/charts-monitor.jpg", credit: "" },
 } satisfies Record<string, Shot>;
@@ -82,7 +76,7 @@ export const stocks20261227: Episode = {
         subtitle: "From Hanoi (HNX) to HCMC (HOSE)",
       },
       photos: [
-        { ...M.hnx, until: T.intro.cues.hcm - 0.1, pan: 40 },
+        { ...M.hnxSign, until: T.intro.cues.hcm - 0.1, pan: 40 },
         { ...M.hoseDay, mode: "backdrop", at: T.intro.cues.hcm - 0.1, dim: 0.38, zoom: "out", focus: "50% 60%" },
       ],
       english:
@@ -136,7 +130,7 @@ export const stocks20261227: Episode = {
         subtitle: "Hanoi: bonds & derivatives",
       },
       photos: [
-        { ...M.hoseOld, until: T.why.cues.s2 + 0.3, pan: -40 },
+        { ...M.hnxBull, until: T.why.cues.s2 + 0.3, pan: -40, focus: "45% 50%" },
         { ...M.charts, mode: "backdrop", at: T.why.cues.s2 + 0.3, dim: 0.42, zoom: "out" },
       ],
       english:

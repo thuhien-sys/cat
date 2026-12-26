@@ -21,7 +21,7 @@ Từ 26/12, mọi tập mở đầu bằng một khung cố định (kiểu `tod
 - Tiêu đề hôm nay bằng tiếng Anh, chữ vàng nghiêng thật to, 1–2 dòng ("Sending money home", "Low-emission zone"). Tiêu đề chỉ có chữ, nằm thẳng trên ảnh, KHÔNG có khối nền phía sau (chủ kênh nhắc ngày 26/12); chỉ có thanh vàng dọc bên trái chạy xuống tới khung vàng đậm.
 - Dưới tiêu đề là khung vàng đậm có 2–3 dòng chữ trắng tiếng Việt: giải nghĩa thuật ngữ rồi nói hôm nay cập nhật gì ("Sàn chứng khoán: nơi mua bán cổ phiếu. Từ thứ Hai 28/12, 299 mã ở HNX chuyển sang HOSE. Nhà đầu tư cần biết gì?"). Giải nghĩa bằng dấu hai chấm, không dùng dấu "=" (chủ kênh nhắc ngày 26/12).
 - Chữ đứng yên từ khung đầu, không nháy, không nảy. Chỉ có nền chuyển động nhẹ.
-- Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0, hoặc CC BY/BY-SA có dòng ghi nguồn nhỏ). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).
+- Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0 hoặc public domain; không hiện dòng ghi nguồn). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).
 - Font: Poppins nghiêng cho chữ tiếng Anh; Be Vietnam Pro cho dòng tiếng Việt (Poppins không có dấu tiếng Việt).
 - Vị trí: tiêu đề và khung chữ nằm thấp như mẫu Canva (khung chữ kết thúc khoảng y 1680, chủ kênh muốn để thấp hơn); chữ không vượt x 930 để nút bên phải TikTok không che.
 
@@ -88,9 +88,9 @@ Bốn tập 20–22/12 (`receipt`, `split`, `notification`, `fineprint`) mở đ
 
 ## Ảnh và video
 
-- Chỉ dùng ảnh hoặc clip có giấy phép tự do: Wikimedia Commons hoặc Flickr qua Openverse (CC0, CC BY, CC BY-SA, public domain). Ghi nguồn nhỏ trên màn hình và liệt kê trong `public/photos/<tập>/CREDITS.md`.
+- **Không hiện dòng ghi nguồn trên hình** (chủ kênh chốt ngày 27/12). Vì vậy chỉ dùng ảnh của chủ kênh, hoặc ảnh, clip **CC0 hay public domain** (Wikimedia Commons, Flickr qua Openverse), và liệt kê trong `public/photos/<tập>/CREDITS.md`.
 - Ảnh của kênh: lưu vào thư mục của tập, liệt kê trong `CREDITS.md`, không hiện dòng nguồn trên video (`credit: ""`, bỏ `credit` ở phần mở đầu và phần ôn từ).
-- Ảnh CC BY và CC BY-SA bắt buộc ghi tác giả trên video. Tập nào không muốn có dòng nguồn thì chỉ dùng ảnh của kênh, hoặc ảnh CC0 hay public domain.
+- Ảnh CC BY và CC BY-SA bắt buộc ghi tác giả, nên mặc định không dùng. Nếu thật sự không có ảnh CC0 thay thế thì hỏi chủ kênh trước: hoặc chủ kênh gửi ảnh, hoặc ghi nguồn ở phần mô tả bài đăng TikTok (không ghi trên hình).
 - Không dùng ảnh có watermark của người khác, và không cắt hay che watermark để dùng.
 - Ảnh nhỏ (cạnh ngắn dưới 1100px) được phóng bằng Lanczos và làm nét nhẹ trước khi đưa vào `public/`.
 - Ghi nguồn **không** làm cho việc dùng ảnh hay clip có bản quyền trở nên hợp pháp. Clip lấy từ TikTok, YouTube hay báo chí chỉ dùng khi đã có giấy phép.
