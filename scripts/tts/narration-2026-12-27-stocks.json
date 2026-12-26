@@ -1,0 +1,115 @@
+{
+  "name": "stocks-2026-12-27",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "Stocks move house.",
+        "A stock exchange is a market where people buy and sell shares in companies.",
+        "From Monday, December twenty-eighth, two hundred and ninety-nine stocks listed in Hanoi move to the Ho Chi Minh City Stock Exchange.",
+        "It will then list about seven hundred stocks."
+      ],
+      "cues": {
+        "s0": [0, "Stocks"],
+        "s1": [1, "A"],
+        "s2": [2, "From"],
+        "hcm": [2, "Ho"],
+        "s3": [3, "It"]
+      }
+    },
+    {
+      "id": "what",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "So, what changes for investors?",
+        "No action needed: you don't have to sell your shares or fill in any forms.",
+        "But the daily price limit gets tighter.",
+        "These stocks can now rise or fall by up to seven percent a day, not ten.",
+        "And the HNX index stops. These stocks join the VN index."
+      ],
+      "cues": {
+        "s0": [0, "So"],
+        "s1": [1, "No"],
+        "s2": [2, "But"],
+        "s3": [3, "These"],
+        "s4": [4, "And"]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Why the move?",
+        "Vietnam wants all stocks on one exchange, and the Hanoi exchange will specialize in bonds and derivatives.",
+        "Trading in Hanoi was only about five percent of the value in Ho Chi Minh City.",
+        "So these stocks may get more liquidity: they could be easier to buy and sell."
+      ],
+      "cues": {
+        "s0": [0, "Why"],
+        "s1": [1, "Vietnam"],
+        "s2": [2, "Trading"],
+        "s3": [3, "So"]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Stock exchange.",
+        "<pause 0.8>",
+        "Her shares trade on the stock exchange.",
+        "Listed.",
+        "<pause 0.8>",
+        "These stocks are now listed in Ho Chi Minh City.",
+        "Price limit.",
+        "<pause 0.8>",
+        "The daily price limit is seven percent.",
+        "Liquidity.",
+        "<pause 0.8>",
+        "More buyers and sellers mean more liquidity.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [0, "Stock"],
+        "f1": [2, "Her"],
+        "c2": [3, "Listed"],
+        "f2": [5, "These"],
+        "c3": [6, "Price"],
+        "f3": [8, "The"],
+        "c4": [9, "Liquidity"],
+        "f4": [11, "More"],
+        "cta": [12, "Save"]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Do you invest in stocks?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [0, "Do"],
+        "options": [1, "Tell"]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [0, "Understand"]
+      }
+    }
+  ]
+}
