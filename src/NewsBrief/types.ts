@@ -518,6 +518,33 @@ export type Hook =
       /** The globe's centre longitude turns from `from` to `to` over the hook, at latitude `lat`. */
       spin: { from: number; to: number; lat: number };
     })
+  /**
+   * A rule drawn on a map: a stylised night map of a city centre (a lake, streets, a river) where
+   * a glowing zone boundary draws itself. A petrol motorbike puffing smoke rides up to the line
+   * and is stopped (`stopAt`); an electric one glides through (`passAt`). At `dateAt` a date chip
+   * pops in, and at `growAt` the zone grows to its new size and the area names appear. The
+   * headline (an English term) sits above. For rules about where vehicles or people may go.
+   */
+  | (HookBase & {
+      style: "zone";
+      kicker: string;
+      /** `\n` breaks a line; `**x**` puts words on the yellow box. */
+      headline: string;
+      textAt: number;
+      /** English labels on the two motorbikes, e.g. "PETROL" and "ELECTRIC". */
+      blocked: string;
+      allowed: string;
+      stopAt: number;
+      passAt: number;
+      date: { text: string; at: number };
+      growAt: number;
+      /** Names shown inside the grown zone, left to right. */
+      areas: string[];
+      /** Label on the zone's edge, e.g. its name in Vietnamese. */
+      zoneLabel: string;
+      /** The lake's name, under it. */
+      lake: string;
+    })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
 

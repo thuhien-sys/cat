@@ -3985,6 +3985,267 @@ const GlobeHook: React.FC<{ hook: Extract<Hook, { style: "globe" }>; total: numb
   );
 };
 
+/** The zone's outline: an ellipse with a gentle wobble, growing from the small shape to the big. */
+const ZONE_SMALL = { cx: 560, cy: 1135, rx: 230, ry: 300, bulge: 0 };
+const ZONE_BIG = { cx: 500, cy: 1120, rx: 395, ry: 420, bulge: 0.1 };
+const zoneAt = (m: number) => {
+  const mix = (a: number, b: number) => a + (b - a) * m;
+  return {
+    cx: mix(ZONE_SMALL.cx, ZONE_BIG.cx),
+    cy: mix(ZONE_SMALL.cy, ZONE_BIG.cy),
+    rx: mix(ZONE_SMALL.rx, ZONE_BIG.rx),
+    ry: mix(ZONE_SMALL.ry, ZONE_BIG.ry),
+    bulge: mix(ZONE_SMALL.bulge, ZONE_BIG.bulge),
+  };
+};
+/** The point of the zone's edge in direction `a` (degrees, y pointing down). */
+const zoneEdge = (z: ReturnType<typeof zoneAt>, a: number) => {
+  const t = a * RAD;
+  const k = 1 + 0.045 * Math.sin(3 * t + 0.6) + z.bulge * Math.max(0, Math.cos(t - 135 * RAD));
+  return { x: z.cx + z.rx * k * Math.cos(t), y: z.cy + z.ry * k * Math.sin(t) };
+};
+const zonePath = (z: ReturnType<typeof zoneAt>) => {
+  let d = "";
+  for (let i = 0; i < 96; i++) {
+    const p = zoneEdge(z, (i * 360) / 96);
+    d += `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  }
+  return d + "Z";
+};
+
+/** A side-on motorbike with its rider, facing right, about 180 px wide; `electric` paints it green. */
+const Motorbike: React.FC<{ electric?: boolean }> = ({ electric }) => {
+  const body = electric ? "#21c07a" : "#9aa1ad";
+  const trim = electric ? "#0f7a4b" : "#c9363e";
+  return (
+    <g>
+      <circle cx={-58} cy={34} r={26} fill="#1b2230" stroke="#cfd6e4" strokeWidth={6} />
+      <circle cx={62} cy={34} r={26} fill="#1b2230" stroke="#cfd6e4" strokeWidth={6} />
+      <path d="M-86 22 C-80 -6 -40 -14 -10 -10 L40 -10 C58 -10 70 0 78 22 Z" fill={body} />
+      <path d="M-30 -10 L30 -10 L22 8 L-24 8 Z" fill={trim} />
+      <rect x={-52} y={-24} width={62} height={14} rx={7} fill="#20242c" />
+      <path d="M60 -8 L80 -56" stroke="#20242c" strokeWidth={9} strokeLinecap="round" />
+      <path d="M72 -56 L92 -56" stroke="#20242c" strokeWidth={9} strokeLinecap="round" />
+      {/* The rider. */}
+      <path d="M-16 -26 L6 -92" stroke="#2b3548" strokeWidth={26} strokeLinecap="round" />
+      <path d="M2 -78 L70 -58" stroke="#2b3548" strokeWidth={14} strokeLinecap="round" />
+      <path d="M-14 -28 L30 -18 L36 14" stroke="#2b3548" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx={12} cy={-116} r={22} fill={electric ? "#ffcd3c" : "#e8edf6"} />
+      {electric ? <path d="M-6 6 L6 -16 L2 -4 L12 -4 L0 18 L4 6 Z" fill="#ffffff" transform="translate(-34 -2) scale(1.2)" /> : null}
+    </g>
+  );
+};
+
+/** A round badge: a red no-entry sign or a green tick. */
+const ZoneBadge: React.FC<{ ok: boolean; size: number }> = ({ ok, size }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{ filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.55))" }}>
+    <circle cx={50} cy={50} r={46} fill={ok ? "#1fbf75" : "#ffffff"} stroke={ok ? "#ffffff" : "#d0202e"} strokeWidth={ok ? 6 : 12} />
+    {ok ? (
+      <path d="M28 52 L44 67 L73 35" fill="none" stroke="#ffffff" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
+    ) : (
+      <path d="M22 78 L78 22" stroke="#d0202e" strokeWidth={12} />
+    )}
+  </svg>
+);
+
+const chipStyle = (bg: string, color = COLORS.white): React.CSSProperties => ({
+  padding: "6px 18px",
+  borderRadius: 24,
+  background: bg,
+  color,
+  fontFamily: FONT_BODY,
+  fontWeight: 900,
+  fontSize: 32,
+  letterSpacing: 2,
+  whiteSpace: "nowrap",
+  boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
+});
+
+/**
+ * A rule drawn on a night map. The zone's glowing edge draws itself round the lake; a petrol
+ * motorbike in a cloud of smoke rides up and is stopped at the line with a no-entry sign and a
+ * buzz; an electric one glides in with a tick and a chime. Then a date chip lands, the zone grows
+ * (pushing the petrol bike back) and the area names appear.
+ */
+const ZoneHook: React.FC<{ hook: Extract<Hook, { style: "zone" }>; total: number }> = ({ hook }) => {
+  const frame = useCurrentFrame();
+  const stop = sec(hook.stopAt);
+  const pass = sec(hook.passAt);
+  const dateAt = sec(hook.date.at);
+  const grow = sec(hook.growAt);
+  const textAt = sec(hook.textAt);
+  const m = frame >= grow ? spring({ frame: frame - grow, fps, config: { damping: 16, stiffness: 200, mass: 0.7 } }) : 0;
+  const zone = zoneAt(m);
+  const path = zonePath(zone);
+  const draw = interpolate(frame, [0, 22], [0.45, 1], clamp);
+  // The petrol bike rides in from the left and stops just outside the edge, which later pushes it back.
+  const stopEdge = zoneEdge(zone, 182);
+  const stopX = stopEdge.x - 150;
+  const petrolX = frame < stop ? interpolate(frame, [0, stop], [90, stopX], { ...clamp, easing: Easing.out(Easing.quad) }) : stopX;
+  const petrolY = stopEdge.y + 50;
+  const shake = frame >= stop ? 12 * kickAfter(frame - stop, 10) * (frame % 2 ? 1 : -1) : 0;
+  // The electric bike comes up from the bottom right towards the lake and crosses the edge at `pass`.
+  const passEdge = zoneEdge(zoneAt(0), 55);
+  const from = { x: 930, y: 1780 };
+  const to = { x: 770, y: 1270 };
+  const u = interpolate(frame, [pass - 40, pass + 30], [0, 1], clamp);
+  const crossU = 40 / 70;
+  const eX = interpolate(u, [0, crossU, 1], [from.x, passEdge.x, to.x]);
+  const eY = interpolate(u, [0, crossU, 1], [from.y, passEdge.y, to.y]);
+  const pulse = frame >= pass ? interpolate(frame - pass, [0, 18], [1, 0], clamp) : 0;
+  const streets: string[] = [];
+  for (let i = 0; i < 13; i++) {
+    const y = 560 + i * 100 + rand(i) * 30;
+    streets.push(`M-20 ${y.toFixed(0)} Q540 ${(y + (rand(i + 50) - 0.5) * 120).toFixed(0)} 1100 ${(y + (rand(i + 90) - 0.5) * 80).toFixed(0)}`);
+  }
+  for (let i = 0; i < 10; i++) {
+    const x = 40 + i * 110 + rand(i + 7) * 30;
+    streets.push(`M${x.toFixed(0)} 520 Q${(x + (rand(i + 30) - 0.5) * 140).toFixed(0)} 1200 ${(x + (rand(i + 70) - 0.5) * 90).toFixed(0)} 1950`);
+  }
+  const pop = (at: number) => (frame >= at ? spring({ frame: frame - at, fps, config: { damping: 11, stiffness: 300, mass: 0.5 } }) : 0);
+  return (
+    <AbsoluteFill style={{ background: "#0a1324" }}>
+      <svg width={VIDEO.width} height={VIDEO.height} viewBox={`0 0 ${VIDEO.width} ${VIDEO.height}`} style={{ position: "absolute", inset: 0 }}>
+        {/* The river along the east side. */}
+        <path d="M930 420 C900 900 1010 1300 960 1950 L1120 1950 L1120 420 Z" fill="#14305a" />
+        {streets.map((d, i) => (
+          <path key={i} d={d} fill="none" stroke="#7d9bd0" strokeWidth={i % 4 === 0 ? 9 : 4} opacity={i % 4 === 0 ? 0.5 : 0.32} />
+        ))}
+        {/* Outside the zone is a little darker. */}
+        <path d={`M0 0 H1080 V1920 H0 Z ${path}`} fill="rgba(3,6,14,0.35)" fillRule="evenodd" />
+        <path d={path} fill="rgba(61,220,132,0.12)" />
+        {/* The lake, its red bridge and the little tower. */}
+        <g transform="translate(556 1150) scale(1.25) translate(-556 -1150)">
+          <path d="M548 1010 C600 1014 612 1080 604 1150 C598 1230 590 1290 556 1296 C520 1300 506 1240 508 1170 C510 1090 500 1008 548 1010 Z" fill="#1b6f8c" stroke="#4fb6d6" strokeWidth={4} />
+          <path d="M600 1060 L640 1040" stroke="#e0443e" strokeWidth={8} strokeLinecap="round" />
+          <circle cx={646} cy={1037} r={9} fill="#e8c36a" />
+          <rect x={548} y={1196} width={14} height={18} fill="#e8c36a" />
+        </g>
+        <text x={556} y={1350} textAnchor="middle" fill="#bfe8f5" fontFamily={FONT_BODY} fontWeight={800} fontSize={30} letterSpacing={2}>
+          {hook.lake}
+        </text>
+        <path
+          d={path}
+          fill="none"
+          stroke="#3ddc84"
+          strokeWidth={7 + 5 * pulse}
+          strokeDasharray="26 16"
+          strokeDashoffset={-frame * 2.2}
+          pathLength={1000}
+          style={{ filter: `drop-shadow(0 0 ${10 + 18 * pulse}px rgba(61,220,132,0.95))` }}
+          opacity={draw}
+        />
+        {/* The petrol bike and its smoke. */}
+        {Array.from({ length: 9 }, (_, k) => {
+          const born = Math.floor(frame / 4) * 4 - k * 4;
+          const age = frame - born;
+          const life = age / 36;
+          if (life > 1 || born < -12) return null;
+          const bx = frame < stop ? petrolX - (age * (frame < stop ? 7 : 0)) : stopX;
+          return (
+            <circle
+              key={k}
+              cx={bx - 140 - age * 2.6 + shake}
+              cy={petrolY + 18 - age * 1.8}
+              r={18 + age * 1.8}
+              fill="#8b8f96"
+              opacity={0.5 * (1 - life)}
+            />
+          );
+        })}
+        <g transform={`translate(${(petrolX + shake).toFixed(1)} ${petrolY.toFixed(1)}) scale(1.3)`}>
+          <Motorbike />
+        </g>
+        <g transform={`translate(${eX.toFixed(1)} ${eY.toFixed(1)}) scale(-1.3 1.3) rotate(-12)`}>
+          <Motorbike electric />
+        </g>
+      </svg>
+      {/* Labels on the bikes, and their badges. */}
+      <div style={{ position: "absolute", left: petrolX + shake, top: petrolY - 265, transform: "translateX(-50%)", ...chipStyle("#c9363e"), opacity: 1 - m }}>{hook.blocked}</div>
+      <div style={{ position: "absolute", left: eX, top: eY - 260, transform: "translateX(-50%)", ...chipStyle("#13995e") }}>{hook.allowed}</div>
+      {frame >= stop ? (
+        <div style={{ position: "absolute", left: stopEdge.x - 60, top: stopEdge.y - 40, transform: `scale(${pop(stop)})`, opacity: 1 - m }}>
+          <ZoneBadge ok={false} size={140} />
+        </div>
+      ) : null}
+      {frame >= pass && frame < grow ? (
+        <div style={{ position: "absolute", left: passEdge.x + 10, top: passEdge.y - 150, transform: `scale(${pop(pass)})` }}>
+          <ZoneBadge ok size={120} />
+        </div>
+      ) : null}
+      {/* The zone's name on its top edge, the date, and the areas once it has grown. */}
+      <div
+        style={{
+          position: "absolute",
+          left: zone.cx,
+          top: zone.cy - zone.ry - 30,
+          transform: "translate(-50%, -50%)",
+          ...chipStyle("#3ddc84", "#062014"),
+          opacity: draw,
+        }}
+      >
+        {hook.zoneLabel}
+      </div>
+      {frame >= dateAt ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 540,
+            top: 1600,
+            transform: `translate(-50%, 0) scale(${pop(dateAt)}) rotate(-2deg)`,
+            ...chipStyle("#ffcd3c", COLORS.navyDeep),
+            fontSize: 50,
+            padding: "10px 30px",
+          }}
+        >
+          {hook.date.text}
+        </div>
+      ) : null}
+      {hook.areas.map((name, i) => {
+        const at = grow + 10 + i * 6;
+        if (frame < at) return null;
+        const spot = i === 0 ? { x: zone.cx + 150, y: zone.cy - 280 } : { x: zone.cx - 170, y: zone.cy + 250 };
+        return (
+          <div
+            key={name}
+            style={{
+              position: "absolute",
+              left: spot.x,
+              top: spot.y,
+              transform: `translate(-50%, -50%) scale(${pop(at)})`,
+              fontFamily: FONT_BODY,
+              fontWeight: 900,
+              fontSize: 44,
+              letterSpacing: 3,
+              color: COLORS.white,
+              textShadow: outline(2.5),
+              whiteSpace: "nowrap",
+            }}
+          >
+            {name}
+          </div>
+        );
+      })}
+      {/* The headline over a dark band at the top. */}
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(5,9,20,0.92) 0%, rgba(5,9,20,0.8) 26%, rgba(5,9,20,0) 36%)" }} />
+      <div style={{ position: "absolute", left: 60, right: 60, top: 270, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Kicker text={hook.kicker} style={{ transform: "rotate(-2deg)" }} />
+        <div style={{ marginTop: 26 }}>
+          {hook.headline.split("\n").map((line, i) => (
+            <Caption key={i} text={line} size={104} start={textAt + i * 14} perWord={8} style={{ marginTop: i ? 10 : 0 }} />
+          ))}
+        </div>
+      </div>
+      <Sfx at={stop} name="buzz" volume={0.3} seconds={0.7} />
+      <Sfx at={stop} name="snap" volume={0.3} />
+      <Sfx at={pass} name="chime" volume={0.28} />
+      <Sfx at={dateAt} name="pop" volume={0.22} />
+      <Sfx at={grow} name="riser" volume={0.18} seconds={1} />
+      <Sfx at={grow + 10} name="pop" volume={0.2} />
+    </AbsoluteFill>
+  );
+};
+
 /** The hook for an episode's first scene, over the whole frame, whatever its style. */
 export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
   hook,
@@ -4034,6 +4295,8 @@ export const HookView: React.FC<{ hook: Hook; channel: string }> = ({
         return <HoldHook hook={hook} total={total} />;
       case "globe":
         return <GlobeHook hook={hook} total={total} />;
+      case "zone":
+        return <ZoneHook hook={hook} total={total} />;
     }
   })();
   // The calm styles leave with a plain fade; the others zoom through with a whoosh.

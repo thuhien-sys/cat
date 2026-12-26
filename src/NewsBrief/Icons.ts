@@ -59,6 +59,12 @@ import {
   Factory,
   Plane,
   Wheat,
+  Ban,
+  CloudFog,
+  Leaf,
+  Truck,
+  PlugZap,
+  Wind,
 } from "lucide-react";
 
 /** Icons available to episodes, by short name. */
@@ -122,6 +128,12 @@ export const ICONS = {
   factory: Factory,
   plane: Plane,
   wheat: Wheat,
+  ban: Ban,
+  cloudFog: CloudFog,
+  leaf: Leaf,
+  truck: Truck,
+  plugZap: PlugZap,
+  wind: Wind,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

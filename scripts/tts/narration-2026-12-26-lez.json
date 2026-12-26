@@ -1,0 +1,205 @@
+{
+  "name": "lez-2026-12-26",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "Low-emission zone.",
+        "It's an area where only cleaner vehicles can go.",
+        "From January first, Hanoi's zone expands.",
+        "It will cover Hoan Kiem and Cua Nam wards, in the heart of the city."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "Low-emission"
+        ],
+        "s1": [
+          1,
+          "It's"
+        ],
+        "only": [
+          1,
+          "only"
+        ],
+        "cleaner": [
+          1,
+          "cleaner"
+        ],
+        "go": [
+          1,
+          "go"
+        ],
+        "s2": [
+          2,
+          "From"
+        ],
+        "s3": [
+          3,
+          "It"
+        ],
+        "expands": [
+          2,
+          "expands"
+        ]
+      }
+    },
+    {
+      "id": "who",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "So, who can't get in?",
+        "Petrol motorbikes that work for ride-hailing apps.",
+        "Cars must meet emission standard level four, and trucks over three and a half tonnes are banned.",
+        "Private motorbikes can still go in, for now."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "So"
+        ],
+        "s1": [
+          1,
+          "Petrol"
+        ],
+        "s2": [
+          2,
+          "Cars"
+        ],
+        "s3": [
+          3,
+          "Private"
+        ]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Why now?",
+        "On several days this December, Hanoi's air quality hit purple: very unhealthy.",
+        "Traffic is a main source of the smog.",
+        "By twenty twenty-eight, the zone may cover all of Ring Road One.",
+        "Ride for an app? It may be time to go electric."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "Why"
+        ],
+        "s1": [
+          1,
+          "On"
+        ],
+        "s2": [
+          2,
+          "Traffic"
+        ],
+        "s3": [
+          3,
+          "By"
+        ],
+        "s4": [
+          4,
+          "Ride"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Low-emission zone.",
+        "<pause 0.8>",
+        "Hanoi's low-emission zone is getting bigger.",
+        "Ride-hailing.",
+        "<pause 0.8>",
+        "He drives for a ride-hailing app.",
+        "For now.",
+        "<pause 0.8>",
+        "Private motorbikes can go in, for now.",
+        "Go electric.",
+        "<pause 0.8>",
+        "Many drivers plan to go electric.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [
+          0,
+          "Low-emission"
+        ],
+        "f1": [
+          2,
+          "Hanoi's"
+        ],
+        "c2": [
+          3,
+          "Ride-hailing"
+        ],
+        "f2": [
+          5,
+          "He"
+        ],
+        "c3": [
+          6,
+          "For"
+        ],
+        "f3": [
+          8,
+          "Private"
+        ],
+        "c4": [
+          9,
+          "Go"
+        ],
+        "f4": [
+          11,
+          "Many"
+        ],
+        "cta": [
+          12,
+          "Save"
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Would you go electric?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [
+          0,
+          "Would"
+        ],
+        "options": [
+          1,
+          "Tell"
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [
+          0,
+          "Understand"
+        ]
+      }
+    }
+  ]
+}
