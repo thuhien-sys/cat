@@ -36,7 +36,7 @@ export const stocksHookOptions = {
     tag: "Today News",
     date: { month: "December", day: 27, year: 2026 },
     title: "Stocks move\nhouse",
-    teaser: "Sàn chứng khoán = nơi mua bán cổ phiếu. Từ thứ Hai 28/12, 299 mã trên sàn HNX chuyển sang HOSE. Nhà đầu tư cần biết gì?",
+    teaser: "Sàn chứng khoán: nơi mua bán cổ phiếu. Từ thứ Hai 28/12, 299 mã ở HNX chuyển sang HOSE. Nhà đầu tư cần biết gì?",
   },
 } satisfies Partial<Record<Hook["style"], Hook>>;
 
