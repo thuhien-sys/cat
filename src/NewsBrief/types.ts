@@ -561,9 +561,30 @@ export type Hook =
       /** Vietnamese: what today's news is about, in two or three lines. */
       teaser: string;
       globe?: Omit<Extract<Hook, { style: "globe" }>, "style" | "seconds" | "shots" | "kicker" | "headline" | "textAt">;
+      /** A paper form that slides in over the photo and is filled in, signed and stamped. */
+      doc?: TodayDoc;
     })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
+
+/**
+ * A printed form for the "today" opening: it slides in over the photo, the pen fills in each
+ * `value`, signs, and a red stamp lands on it. Everything on it is real paperwork, no people.
+ */
+export type TodayDoc = {
+  /** Small centred lines at the top, e.g. the national motto. */
+  header: string[];
+  title: string;
+  subtitle?: string;
+  /** Printed labels on dotted lines; `value` is written in by hand, in blue ink. */
+  fields: { label: string; value: string; big?: boolean }[];
+  /** Over the signature, e.g. "Người vay". */
+  signer: string;
+  /** The red rubber stamp, e.g. "ĐÃ DUYỆT". */
+  stamp: string;
+  /** Frame the form starts to slide in. */
+  enterAt: number;
+};
 
 export type FinePrintPoster = {
   /** Small gold ribbon at the top right, e.g. "ƯU ĐÃI CUỐI NĂM". */

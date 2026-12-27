@@ -11,7 +11,7 @@ All from Wikimedia Commons and all CC0 or public domain, so the video shows no c
 | coins.jpg | File:Stacks_of_Coins.jpg (from Pixabay) | Kevin Schneider | CC0 1.0 |
 | library-study.jpg | File:Sias_Library_-_Students_Studying_2017.jpg (Xinzheng, China) | Gary Todd (Flickr) | CC0 1.0 |
 | desk-study.jpg | File:Studying.jpg (University of British Columbia) | Gnarlycraig | Public domain |
-| outdoor-study.jpg | File:Students_learning_together_(Unsplash).jpg (2016, before Unsplash's licence change) | Alexis Brown | CC0 1.0 |
+| outdoor-study.jpg | File:Students_learning_together_(Unsplash).jpg (2016, before Unsplash's licence change); the table under the loan form in the opening | Alexis Brown | CC0 1.0 |
 | lecture-hall.jpg | File:People-auditorium-meeting-sitting-student-education-1246944.jpg (from pxhere) | unknown | CC0 1.0 |
 
 Note: the áo dài photo's Commons page carries a personality-rights warning. It is used only as a general picture of students, never to say these people took a loan.

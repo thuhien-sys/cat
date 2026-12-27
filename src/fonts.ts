@@ -14,6 +14,10 @@ import "@fontsource/poppins/800-italic.css";
 import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/400-italic.css";
 import "@fontsource/noto-sans/600-italic.css";
+import "@fontsource/noto-serif/400.css";
+import "@fontsource/noto-serif/400-italic.css";
+import "@fontsource/noto-serif/700.css";
+import "@fontsource/patrick-hand/400.css";
 
 export const FONT_DISPLAY = "'Montserrat', sans-serif";
 export const FONT_BODY = "'Be Vietnam Pro', 'Noto Sans', sans-serif";
@@ -22,5 +26,8 @@ export const FONT_BODY = "'Be Vietnam Pro', 'Noto Sans', sans-serif";
 // Poppins has no Vietnamese glyphs, so Vietnamese text stays in FONT_BODY.
 export const FONT_TODAY = "'Poppins', 'Be Vietnam Pro', sans-serif";
 export const FONT_SERIF = "'Merriweather', serif";
+// A printed paper form (like Times New Roman on Vietnamese forms) and blue-pen handwriting on it.
+export const FONT_FORM = "'Noto Serif', serif";
+export const FONT_HAND = "'Patrick Hand', cursive";
 // Noto Sans has the IPA glyphs used in phonetic transcriptions.
 export const FONT_IPA = "'Noto Sans', sans-serif";

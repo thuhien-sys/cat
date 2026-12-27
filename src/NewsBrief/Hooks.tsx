@@ -11,14 +11,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { FONT_BODY, FONT_DISPLAY, FONT_SERIF, FONT_TODAY } from "../fonts";
+import { FONT_BODY, FONT_DISPLAY, FONT_FORM, FONT_HAND, FONT_SERIF, FONT_TODAY } from "../fonts";
 import { COLORS, SAFE, VIDEO } from "../theme";
 import { FlagDisc } from "./Flags";
 import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
 import { ICONS } from "./Icons";
 import { LAND_DOTS, VIETNAM_DOTS, VIETNAM_ISLANDS } from "./worldDots";
-import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf } from "./types";
+import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf, TodayDoc } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -4298,6 +4298,165 @@ const TodayPhotos: React.FC<{ shots: HookShot[]; total: number }> = ({ shots, to
   );
 };
 
+const INK = "#1c3c96";
+const STAMP_RED = "rgba(196,26,34,0.9)";
+/** Frames the pen takes for each handwritten value on the form. */
+const DOC_WRITE = 22;
+
+/** When each step of the paper form happens, from `enterAt`. */
+const docTimes = (doc: TodayDoc) => {
+  // On screen from the first frame (enterAt 0), the pen starts almost at once.
+  const write = doc.enterAt > 0 ? doc.enterAt + 18 : 8;
+  const sign = write + doc.fields.length * DOC_WRITE;
+  return { write, sign, stamp: sign + 18 };
+};
+
+/**
+ * The paper form over the opening's photo: it slides up onto the frame, the pen writes in each
+ * value in blue ink and signs, then a red rubber stamp lands with a thump. Real paperwork, drawn
+ * like paper (grain, shadow, a slight tilt), so the only people on screen are the real ones in
+ * the photo behind it.
+ */
+const TodayDocView: React.FC<{ doc: TodayDoc }> = ({ doc }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const at = docTimes(doc);
+  const enter = doc.enterAt > 0 ? spring({ frame: frame - doc.enterAt, fps, config: { damping: 17, stiffness: 110, mass: 0.9 } }) : 1;
+  // Already lying there at frame 0: it only settles a touch, so it reads from the first frame.
+  const settle = doc.enterAt > 0 ? 1 : interpolate(frame, [0, 12], [1.025, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  const s = frame - at.stamp;
+  const stampScale = interpolate(s, [0, 5], [1.9, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const stampOpacity = interpolate(s, [0, 3], [0, 1], clamp);
+  const shake = s >= 5 && s < 14 ? Math.sin((s - 5) * 2.4) * (14 - s) * 0.9 : 0;
+  const dim = doc.enterAt > 0 ? interpolate(frame, [doc.enterAt, doc.enterAt + 14], [0, 0.4], clamp) : 0.22;
+  const pen = (k: number) => interpolate(frame, [at.write + k * DOC_WRITE, at.write + (k + 1) * DOC_WRITE - 2], [0, 1], clamp);
+  const sign = interpolate(frame, [at.sign, at.sign + 14], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  if (frame < doc.enterAt - 1) return null;
+  return (
+    <AbsoluteFill>
+      <svg width={0} height={0} style={{ position: "absolute" }}>
+        <filter id="today-doc-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" />
+          <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0 0.32  0 0 0 0.55 0" />
+        </filter>
+        <filter id="today-doc-ink">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="4" result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="mask" />
+          <feComposite in="SourceGraphic" in2="mask" operator="in" />
+        </filter>
+      </svg>
+      <AbsoluteFill style={{ background: `rgba(5,8,16,${dim})` }} />
+      <div
+        style={{
+          position: "absolute",
+          left: 190,
+          top: 446,
+          width: 700,
+          padding: "30px 40px 26px",
+          background: "linear-gradient(160deg, #fdfbf4 0%, #f6f1e3 60%, #efe8d6 100%)",
+          borderRadius: 4,
+          boxShadow: "0 30px 60px rgba(0,0,0,0.5), 0 6px 12px rgba(0,0,0,0.35)",
+          transform: `translate(${shake}px, ${(1 - enter) * 1150}px) rotate(${-2.5 + (1 - enter) * 9}deg) scale(${settle})`,
+          transformOrigin: "50% 100%",
+          overflow: "hidden",
+          color: "#1d1d1f",
+          fontFamily: FONT_FORM,
+        }}
+      >
+        <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.16, mixBlendMode: "multiply" }}>
+          <rect width="100%" height="100%" filter="url(#today-doc-grain)" />
+        </svg>
+        <div style={{ position: "relative", textAlign: "center", fontWeight: 700, fontSize: 21, lineHeight: 1.35 }}>
+          {doc.header.map((line, i) => (
+            <div key={i} style={i ? { fontSize: 20, textDecoration: "underline", textUnderlineOffset: 5 } : undefined}>
+              {line}
+            </div>
+          ))}
+          <div style={{ marginTop: 22, fontSize: 38, letterSpacing: 0.5 }}>{doc.title}</div>
+          {doc.subtitle ? <div style={{ fontWeight: 400, fontStyle: "italic", fontSize: 21, marginTop: 2 }}>{doc.subtitle}</div> : null}
+        </div>
+        <div style={{ position: "relative", marginTop: 20 }}>
+          {doc.fields.map((field, i) => (
+            <div key={i} style={{ display: "flex", flexWrap: field.big ? "wrap" : "nowrap", alignItems: "flex-end", marginTop: 14, fontSize: 24 }}>
+              <span style={{ whiteSpace: "nowrap", paddingBottom: 6 }}>{field.label}</span>
+              <span
+                style={{
+                  position: "relative",
+                  flex: 1,
+                  minWidth: field.big ? "100%" : 0,
+                  marginLeft: field.big ? 0 : 12,
+                  borderBottom: "2px dotted rgba(30,30,30,0.55)",
+                  height: field.big ? 66 : 40,
+                }}
+              >
+                <span
+                  style={{
+                    position: "absolute",
+                    left: field.big ? 40 : 6,
+                    bottom: field.big ? -4 : -2,
+                    fontFamily: FONT_HAND,
+                    fontSize: field.big ? 60 : 38,
+                    lineHeight: 1,
+                    color: INK,
+                    whiteSpace: "nowrap",
+                    transform: "rotate(-1.2deg)",
+                    clipPath: `inset(-20% ${(1 - pen(i)) * 100}% -20% -5%)`,
+                  }}
+                >
+                  {field.value}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", marginTop: 16 }}>
+          <div style={{ width: 280, textAlign: "center" }}>
+            <div style={{ fontWeight: 700, fontSize: 22 }}>{doc.signer}</div>
+            <div style={{ fontStyle: "italic", fontSize: 17 }}>(Ký, ghi rõ họ tên)</div>
+            <svg width={260} height={92} viewBox="0 0 260 92" style={{ marginTop: 2 }}>
+              <path
+                d="M14 62 C 26 20, 44 12, 42 52 C 40 76, 58 70, 70 44 C 80 22, 92 26, 88 56 C 86 72, 100 66, 112 46 C 122 30, 132 36, 128 58 C 126 70, 142 62, 156 40 C 168 22, 186 24, 178 50 C 172 68, 196 58, 214 44 L 246 34"
+                fill="none"
+                stroke={INK}
+                strokeWidth={3.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength={1}
+                strokeDasharray={1}
+                strokeDashoffset={1 - sign}
+              />
+            </svg>
+          </div>
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: 30,
+            bottom: 34,
+            padding: "8px 26px 6px",
+            border: `6px double ${STAMP_RED}`,
+            borderRadius: 10,
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 900,
+            fontSize: 62,
+            letterSpacing: 4,
+            color: STAMP_RED,
+            whiteSpace: "nowrap",
+            mixBlendMode: "multiply",
+            filter: "url(#today-doc-ink)",
+            opacity: stampOpacity,
+            transform: `rotate(-13deg) scale(${stampScale})`,
+          }}
+        >
+          {doc.stamp}
+        </div>
+      </div>
+      {doc.enterAt > 0 ? <Sfx at={doc.enterAt} name="whoosh" volume={0.22} /> : null}
+      <Sfx at={at.stamp + 4} name="snap" volume={0.45} />
+    </AbsoluteFill>
+  );
+};
+
 /**
  * The fixed opening, after the owner's Canva design: the channel's usual name line at the top; a yellow tag
  * ("Today News") over a black date tag; today's English title in big yellow italics on a
@@ -4338,6 +4497,7 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
             "linear-gradient(180deg, rgba(5,8,16,0.6) 0%, rgba(5,8,16,0.2) 22%, rgba(5,8,16,0) 32%, rgba(5,8,16,0) 44%, rgba(5,8,16,0.5) 58%, rgba(5,8,16,0.72) 100%)",
         }}
       />
+      {hook.doc ? <TodayDocView doc={hook.doc} /> : null}
       <div style={{ ...tag, top: 226, left: 96, padding: "8px 52px 10px 34px", background: TODAY_YELLOW, fontWeight: 800, fontSize: 62, color: "#141414" }}>
         {hook.tag}
       </div>

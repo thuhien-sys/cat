@@ -22,17 +22,33 @@ const M = {
 
 /**
  * The fixed "Today News" opening (the owner's Canva design, see docs/FORMAT.md) over Vietnamese
- * students in white áo dài at Saigon University.
+ * students in white áo dài at Saigon University; a student loan form then slides in over them.
  */
 export const loansHookOptions = {
   today: {
     style: "today",
     seconds: T.intro.cues.s2 + 0.2,
-    shots: [{ src: "photos/loans-2026-12-27/students-aodai-portrait.jpg", focus: "50% 60%" }],
+    shots: [{ src: "photos/loans-2026-12-27/outdoor-study.jpg", focus: "50% 50%" }],
     tag: "Today News",
     date: { month: "December", day: 27, year: 2026 },
     title: "Student\nloans",
     teaser: "Vay vốn sinh viên: mượn tiền đi học, học xong mới trả. Từ 1/1/2027, sinh viên khó khăn được vay tối đa 8 triệu/tháng.",
+    // The owner wanted a moving scene of a student borrowing, with the loan form there from the
+    // very start on another background (27/12): the form lies on a study table from frame 0, the
+    // pen fills it in and signs, and the "approved" stamp lands.
+    doc: {
+      enterAt: 0,
+      header: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"],
+      title: "GIẤY ĐỀ NGHỊ VAY VỐN",
+      subtitle: "(Dành cho học sinh, sinh viên)",
+      fields: [
+        { label: "Mục đích vay:", value: "Học phí, sinh hoạt phí" },
+        { label: "Số tiền đề nghị vay:", value: "8.000.000 đồng/tháng", big: true },
+        { label: "Bắt đầu trả nợ:", value: "Sau khi ra trường" },
+      ],
+      signer: "Người vay",
+      stamp: "ĐÃ DUYỆT",
+    },
   },
 } satisfies Partial<Record<Hook["style"], Hook>>;
 
