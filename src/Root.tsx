@@ -34,6 +34,7 @@ import { hold20261225, holdHookOptions } from "./episodes/2026-12-25-hold";
 import { remit20261225, remitHookOptions } from "./episodes/2026-12-25-remit";
 import { lez20261226, lezHookOptions } from "./episodes/2026-12-26-lez";
 import { stocks20261227, stocksHookOptions } from "./episodes/2026-12-27-stocks";
+import { loans20261227, loansHookOptions } from "./episodes/2026-12-27-loans";
 import { HookReel, hookReelFrames } from "./NewsBrief/HookReel";
 import { episodeFrames, NewsBrief } from "./NewsBrief/NewsBrief";
 import { Episode } from "./NewsBrief/types";
@@ -76,6 +77,7 @@ const EPISODES: Record<string, Episode> = {
   "EP-2026-12-25-remit": remit20261225,
   "EP-2026-12-26-lez": lez20261226,
   "EP-2026-12-27-stocks": stocks20261227,
+  "EP-2026-12-27-loans": loans20261227,
 };
 
 // Every hook style for an episode back to back, for choosing its opener.
@@ -98,6 +100,7 @@ const HOOK_OPTIONS = {
   "HOOKS-2026-12-25-remit": { hooks: Object.values(remitHookOptions), channel: remit20261225.channel },
   "HOOKS-2026-12-26-lez": { hooks: Object.values(lezHookOptions), channel: lez20261226.channel },
   "HOOKS-2026-12-27-stocks": { hooks: Object.values(stocksHookOptions), channel: stocks20261227.channel },
+  "HOOKS-2026-12-27-loans": { hooks: Object.values(loansHookOptions), channel: loans20261227.channel },
 };
 
 export const RemotionRoot: React.FC = () => {
