@@ -22,6 +22,8 @@ Từ 26/12, mọi tập mở đầu bằng một khung cố định (kiểu `tod
 - Dưới tiêu đề là khung vàng đậm có 2–3 dòng chữ trắng tiếng Việt: giải nghĩa thuật ngữ rồi nói hôm nay cập nhật gì ("Sàn chứng khoán: nơi mua bán cổ phiếu. Từ thứ Hai 28/12, 299 mã ở HNX chuyển sang HOSE. Nhà đầu tư cần biết gì?"). Giải nghĩa bằng dấu hai chấm, không dùng dấu "=" (chủ kênh nhắc ngày 26/12).
 - Chữ đứng yên từ khung đầu, không nháy, không nảy. Chỉ có nền chuyển động nhẹ.
 - Nền là **ảnh thật** khớp nội dung (ảnh của chủ kênh, CC0 hoặc public domain; không hiện dòng ghi nguồn). Riêng tin tiền chảy về Việt Nam thì giữ quả địa cầu có tiền bay về làm nền (chủ kênh thích).
+- **Chủ kênh thích cảnh động** cho mở đầu (như cảnh chuyển tiền bị khoá, tiền bay về): có một hành động diễn ra ngay trên nền. Nhưng **người trong cảnh phải là người thật trong ảnh/video thật**, không vẽ người kiểu hoạt hình (chủ kênh nhắc ngày 27/12). Không có ảnh/video thật đúng cảnh thì dựng chuyển động bằng đồ vật thật (giấy tờ, chữ viết tay, con dấu...), không ghép người thật vào cảnh họ không có mặt; hoặc xin chủ kênh gửi ảnh/video (ví dụ từ Canva).
+- Ví dụ 27/12 (vay vốn sinh viên): `doc` trong hook `today` vẽ tờ "GIẤY ĐỀ NGHỊ VAY VỐN" nằm trên bàn học ngay từ khung đầu (`enterAt: 0`, chủ kênh muốn tờ đơn có mặt từ đầu bài, nền khác ảnh người), bút mực xanh điền từng dòng, ký tên, rồi con dấu đỏ "ĐÃ DUYỆT" đóng xuống.
 - Font: Poppins nghiêng cho chữ tiếng Anh; Be Vietnam Pro cho dòng tiếng Việt (Poppins không có dấu tiếng Việt).
 - Vị trí: tiêu đề và khung chữ nằm thấp như mẫu Canva (khung chữ kết thúc khoảng y 1680, chủ kênh muốn để thấp hơn); chữ không vượt x 930 để nút bên phải TikTok không che.
 
