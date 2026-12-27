@@ -563,6 +563,8 @@ export type Hook =
       globe?: Omit<Extract<Hook, { style: "globe" }>, "style" | "seconds" | "shots" | "kicker" | "headline" | "textAt">;
       /** A paper form that slides in over the photo and is filled in, signed and stamped. */
       doc?: TodayDoc;
+      /** A banking app on a phone over the photo: a counter runs up, warnings slide in, a status lands. */
+      phone?: TodayPhone;
     })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
@@ -584,6 +586,25 @@ export type TodayDoc = {
   stamp: string;
   /** Frame the form starts to slide in. */
   enterAt: number;
+};
+
+/**
+ * A phone with a banking app for the "today" opening, on screen from frame 0: the account card,
+ * then a counter (e.g. days with no transactions) runs up, warning rows slide in in red, and a
+ * padlock with a red status slams onto the screen. A made-up app: no real bank's name or logo.
+ */
+export type TodayPhone = {
+  /** The app's screen title, e.g. "Tài khoản của tôi". */
+  title: string;
+  card: { label: string; number: string; balanceLabel: string; balance: string };
+  /** The row under the card, e.g. "Giao dịch gần nhất" and "12/02/2024". */
+  last: { label: string; value: string };
+  /** The counter runs from 0 up to `to`, e.g. "Không có giao dịch", 1113, "ngày", "hơn 3 năm". */
+  counter: { label: string; to: number; unit: string; note?: string };
+  /** Red rows that slide in one by one after the counter. */
+  warnings: string[];
+  /** The red status at the end, e.g. "CÓ THỂ BỊ ĐÓNG". */
+  status: string;
 };
 
 export type FinePrintPoster = {

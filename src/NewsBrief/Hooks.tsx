@@ -18,7 +18,7 @@ import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
 import { ICONS } from "./Icons";
 import { LAND_DOTS, VIETNAM_DOTS, VIETNAM_ISLANDS } from "./worldDots";
-import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf, TodayDoc } from "./types";
+import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf, TodayDoc, TodayPhone } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -4457,6 +4457,174 @@ const TodayDocView: React.FC<{ doc: TodayDoc }> = ({ doc }) => {
   );
 };
 
+/** Thousands with dots, as Vietnamese apps write them: 1113 -> "1.113". */
+const viNumber = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+/** When each step of the phone happens, in frames from the start of the opening. */
+const TODAY_PHONE = { countFrom: 8, countTo: 52, warnFrom: 58, warnStep: 12 };
+
+/**
+ * A phone with a banking app over the opening's photo, on screen from frame 0: the account card,
+ * a counter that runs up (days with no transactions), red warning rows sliding in, then the screen
+ * greys and a padlock slams shut over a red status. The phone fades into the dark under the title
+ * so the yellow title stays readable.
+ */
+const TodayPhoneView: React.FC<{ phone: TodayPhone }> = ({ phone }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const count = interpolate(frame, [TODAY_PHONE.countFrom, TODAY_PHONE.countTo], [0, phone.counter.to], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const counted = frame >= TODAY_PHONE.countTo;
+  const statusAt = TODAY_PHONE.warnFrom + phone.warnings.length * TODAY_PHONE.warnStep + 8;
+  const s = frame - statusAt;
+  const slam = s >= 0 ? spring({ frame: s, fps, config: { damping: 13, stiffness: 240, mass: 0.6 } }) : 0;
+  const grey = interpolate(s, [0, 6], [0, 1], clamp);
+  const shake = s >= 2 && s < 12 ? Math.sin((s - 2) * 2.5) * (12 - s) * 1.1 : 0;
+  const settle = interpolate(frame, [0, 12], [1.02, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  const NAVY = "#0d2a5c";
+  const row = { display: "flex", justifyContent: "space-between", alignItems: "center" } as const;
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: "absolute",
+          left: 238,
+          top: 412,
+          width: 604,
+          height: 1020,
+          borderRadius: 84,
+          padding: 16,
+          background: "linear-gradient(145deg, #3a3d44 0%, #15161a 40%, #2b2d33 100%)",
+          boxShadow: "0 40px 90px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.14)",
+          transform: `translateX(${shake}px) rotate(-2deg) scale(${settle})`,
+          transformOrigin: "50% 30%",
+          WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
+          maskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
+        }}
+      >
+        <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 70, overflow: "hidden", background: "#eef2f8", fontFamily: FONT_BODY, color: NAVY }}>
+          {/* Status bar and the camera pill. */}
+          <div style={{ ...row, padding: "18px 44px 0", fontWeight: 700, fontSize: 24 }}>
+            <span>9:41</span>
+            <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ width: 30, height: 14, borderRadius: 4, border: `2px solid ${NAVY}`, position: "relative" }}>
+                <span style={{ position: "absolute", left: 2, top: 2, bottom: 2, width: 18, borderRadius: 2, background: NAVY }} />
+              </span>
+            </span>
+          </div>
+          <div style={{ position: "absolute", left: "50%", top: 16, width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#0b0b0d" }} />
+          <div style={{ padding: "18px 34px 0", fontWeight: 800, fontSize: 30 }}>{phone.title}</div>
+          {/* The account card. */}
+          <div
+            style={{
+              margin: "12px 28px 0",
+              padding: "18px 28px",
+              borderRadius: 26,
+              background: "linear-gradient(135deg, #123a7a 0%, #1d5fbf 100%)",
+              color: COLORS.white,
+              boxShadow: "0 14px 30px rgba(13,42,92,0.35)",
+            }}
+          >
+            <div style={{ fontWeight: 700, fontSize: 19, letterSpacing: 2, opacity: 0.85 }}>{phone.card.label}</div>
+            <div style={{ marginTop: 6, fontWeight: 600, fontSize: 28, letterSpacing: 4 }}>{phone.card.number}</div>
+            <div style={{ marginTop: 10, fontSize: 19, opacity: 0.8 }}>{phone.card.balanceLabel}</div>
+            <div style={{ fontWeight: 800, fontSize: 38 }}>{phone.card.balance}</div>
+          </div>
+          <div style={{ ...row, margin: "14px 34px 0", paddingBottom: 10, borderBottom: "2px solid rgba(13,42,92,0.12)", fontSize: 24 }}>
+            <span style={{ opacity: 0.7 }}>{phone.last.label}</span>
+            <span style={{ fontWeight: 800 }}>{phone.last.value}</span>
+          </div>
+          {/* The counter. */}
+          <div style={{ margin: "10px 34px 0" }}>
+            <div style={{ fontSize: 22, opacity: 0.7 }}>{phone.counter.label}</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+              <span style={{ fontWeight: 900, fontSize: 72, lineHeight: 1.05, color: counted ? "#c8202a" : NAVY, fontVariantNumeric: "tabular-nums" }}>
+                {viNumber(count)}
+              </span>
+              <span style={{ fontWeight: 800, fontSize: 34 }}>{phone.counter.unit}</span>
+              {phone.counter.note ? (
+                <span style={{ fontSize: 22, opacity: interpolate(frame, [TODAY_PHONE.countTo, TODAY_PHONE.countTo + 6], [0, 0.75], clamp) }}>
+                  ({phone.counter.note})
+                </span>
+              ) : null}
+            </div>
+          </div>
+          {/* Warnings, sliding in. */}
+          <div style={{ margin: "4px 28px 0" }}>
+            {phone.warnings.map((w, i) => {
+              const at = TODAY_PHONE.warnFrom + i * TODAY_PHONE.warnStep;
+              const inn = spring({ frame: frame - at, fps, config: { damping: 15, stiffness: 200, mass: 0.6 } });
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 14,
+                    marginTop: 8,
+                    padding: "10px 18px",
+                    borderRadius: 16,
+                    background: "#fde8e8",
+                    color: "#b3121c",
+                    fontWeight: 700,
+                    fontSize: 23,
+                    opacity: frame < at ? 0 : inn,
+                    transform: `translateX(${(1 - inn) * 80}px)`,
+                  }}
+                >
+                  <span style={{ flex: "none", width: 30, height: 30, borderRadius: 15, background: "#d3222c", color: "#fff", fontWeight: 900, fontSize: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>!</span>
+                  {w}
+                </div>
+              );
+            })}
+          </div>
+          {/* The screen greys, a padlock slams shut over the red status. */}
+          <AbsoluteFill style={{ background: `rgba(40,44,52,${0.55 * grey})` }} />
+          {s >= 0 ? (
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 150,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                transform: `scale(${interpolate(slam, [0, 1], [1.8, 1])})`,
+                opacity: interpolate(s, [0, 3], [0, 1], clamp),
+              }}
+            >
+              <Padlock size={130} shut={interpolate(s, [3, 9], [0, 1], clamp)} />
+              <div
+                style={{
+                  marginTop: 14,
+                  padding: "14px 34px",
+                  borderRadius: 20,
+                  background: "#d3222c",
+                  color: COLORS.white,
+                  fontWeight: 900,
+                  fontSize: 44,
+                  letterSpacing: 1,
+                  whiteSpace: "nowrap",
+                  boxShadow: "0 0 0 5px #fff, 0 18px 40px rgba(0,0,0,0.45)",
+                }}
+              >
+                {phone.status}
+              </div>
+            </div>
+          ) : null}
+          {/* Glass glare. */}
+          <AbsoluteFill style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 32%)", pointerEvents: "none" }} />
+        </div>
+      </div>
+      {phone.warnings.map((_, i) => (
+        <Sfx key={i} at={TODAY_PHONE.warnFrom + i * TODAY_PHONE.warnStep} name="tick" volume={0.2} seconds={0.4} />
+      ))}
+      <Sfx at={statusAt + 3} name="snap" volume={0.45} />
+      <Sfx at={statusAt + 3} name="boom" volume={0.15} />
+    </AbsoluteFill>
+  );
+};
+
 /**
  * The fixed opening, after the owner's Canva design: the channel's usual name line at the top; a yellow tag
  * ("Today News") over a black date tag; today's English title in big yellow italics on a
@@ -4498,6 +4666,7 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
         }}
       />
       {hook.doc ? <TodayDocView doc={hook.doc} /> : null}
+      {hook.phone ? <TodayPhoneView phone={hook.phone} /> : null}
       <div style={{ ...tag, top: 226, left: 96, padding: "8px 52px 10px 34px", background: TODAY_YELLOW, fontWeight: 800, fontSize: 62, color: "#141414" }}>
         {hook.tag}
       </div>

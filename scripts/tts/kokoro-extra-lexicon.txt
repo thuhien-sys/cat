@@ -77,3 +77,6 @@ borrows b ˈ ɑ ɹ O z
 payments p ˈ A m ᵊ n t s
 policies p ˈ ɑ l ə s i z
 students s t ˈ u d ᵊ n t s
+expired ɪ k s p ˈ I ə ɹ d
+transactions t ɹ æ n z ˈ æ k ʃ ə n z
+id ˌ I d ˈ i
