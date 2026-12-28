@@ -1,0 +1,184 @@
+{
+  "name": "usedphones-2026-12-28",
+  "scenes": [
+    {
+      "id": "intro",
+      "lead": 0.2,
+      "tail": 0.6,
+      "sentences": [
+        "Used phones.",
+        "A used phone is one that someone has owned before. We also say second-hand.",
+        "From January first, Vietnam bans imports of used phones, computers, cameras and other digital devices.",
+        "Used parts are banned too."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "Used"
+        ],
+        "s1": [
+          1,
+          "A"
+        ],
+        "s2": [
+          2,
+          "From"
+        ],
+        "s3": [
+          3,
+          "Used"
+        ]
+      }
+    },
+    {
+      "id": "which",
+      "lead": 0.3,
+      "tail": 0.6,
+      "sentences": [
+        "What changes?",
+        "Shops can no longer bring in old phones or laptops from abroad to sell.",
+        "Refurbished devices, old ones fixed up to look new, are on the list too.",
+        "But buying and selling used phones that are already in Vietnam is still allowed."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "What"
+        ],
+        "s1": [
+          1,
+          "Shops"
+        ],
+        "s2": [
+          2,
+          "Refurbished"
+        ],
+        "s3": [
+          3,
+          "But"
+        ]
+      }
+    },
+    {
+      "id": "why",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Why?",
+        "The government does not want Vietnam to become a dumping ground for old electronics.",
+        "Old batteries can catch fire, and old devices can put your data at risk.",
+        "So if you buy a used phone, ask where it came from, and check the warranty."
+      ],
+      "cues": {
+        "s0": [
+          0,
+          "Why"
+        ],
+        "s1": [
+          1,
+          "The"
+        ],
+        "s2": [
+          2,
+          "Old"
+        ],
+        "s3": [
+          3,
+          "So"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "lead": 0.3,
+      "tail": 0.7,
+      "sentences": [
+        "Second-hand.",
+        "<pause 0.8>",
+        "I bought a second-hand laptop for school.",
+        "Import.",
+        "<pause 0.8>",
+        "The shop imports phones from Japan.",
+        "Ban.",
+        "<pause 0.8>",
+        "The new rule bans used phone imports.",
+        "Refurbished.",
+        "<pause 0.8>",
+        "This refurbished phone looks almost new.",
+        "Save this video to review later."
+      ],
+      "cues": {
+        "c1": [
+          0,
+          "Second-hand"
+        ],
+        "f1": [
+          2,
+          "I"
+        ],
+        "c2": [
+          3,
+          "Import"
+        ],
+        "f2": [
+          5,
+          "The"
+        ],
+        "c3": [
+          6,
+          "Ban"
+        ],
+        "f3": [
+          8,
+          "The"
+        ],
+        "c4": [
+          9,
+          "Refurbished"
+        ],
+        "f4": [
+          11,
+          "This"
+        ],
+        "cta": [
+          12,
+          "Save"
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "lead": 0.3,
+      "tail": 0.9,
+      "sentences": [
+        "Would you buy a second-hand phone?",
+        "Tell us in the comments."
+      ],
+      "cues": {
+        "question": [
+          0,
+          "Would"
+        ],
+        "options": [
+          1,
+          "Tell"
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "Understand the news. Learn the language.",
+        "See you tomorrow!"
+      ],
+      "cues": {
+        "slogan": [
+          0,
+          "Understand"
+        ]
+      }
+    }
+  ]
+}

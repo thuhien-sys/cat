@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeftRight, Landmark, Phone, PhoneOff, Plane, QrCode, UserRound } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, Bot, ChevronLeft, Landmark, Phone, PhoneOff, Plane, QrCode, SendHorizontal, UserRound } from "lucide-react";
 import React from "react";
 import {
   AbsoluteFill,
@@ -18,7 +18,7 @@ import { Media } from "./Media";
 import { HookMontage, montageFrames } from "./Montage";
 import { ICONS } from "./Icons";
 import { LAND_DOTS, VIETNAM_DOTS, VIETNAM_ISLANDS } from "./worldDots";
-import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf, TodayDoc, TodayPhone } from "./types";
+import { CalendarTicket, FinePrintPoster, Hook, HookFigure, HookShot, NotificationPhone, ReceiptSpec, ScalePan, SplitHalf, TodayChat, TodayDoc, TodayPhone, TodayScan } from "./types";
 
 /**
  * The opening hooks. Every style opens on a full frame from the very first frame (no fade from
@@ -4457,6 +4457,48 @@ const TodayDocView: React.FC<{ doc: TodayDoc }> = ({ doc }) => {
   );
 };
 
+const PHONE_NAVY = "#0d2a5c";
+
+/**
+ * The phone body the "today" openings draw an app into: a dark frame tilted a little, the camera
+ * pill, a status bar and a glass glare on top. Its bottom fades into the dark under the title.
+ */
+const TodayPhoneShell: React.FC<{ shake: number; settle: number; children: React.ReactNode }> = ({ shake, settle, children }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: 238,
+      top: 412,
+      width: 604,
+      height: 1020,
+      borderRadius: 84,
+      padding: 16,
+      background: "linear-gradient(145deg, #3a3d44 0%, #15161a 40%, #2b2d33 100%)",
+      boxShadow: "0 40px 90px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.14)",
+      transform: `translateX(${shake}px) rotate(-2deg) scale(${settle})`,
+      transformOrigin: "50% 30%",
+      WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
+      maskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
+    }}
+  >
+    <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 70, overflow: "hidden", background: "#eef2f8", fontFamily: FONT_BODY, color: PHONE_NAVY }}>
+      {/* Status bar and the camera pill. */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 44px 0", fontWeight: 700, fontSize: 24 }}>
+        <span>9:41</span>
+        <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ width: 30, height: 14, borderRadius: 4, border: `2px solid ${PHONE_NAVY}`, position: "relative" }}>
+            <span style={{ position: "absolute", left: 2, top: 2, bottom: 2, width: 18, borderRadius: 2, background: PHONE_NAVY }} />
+          </span>
+        </span>
+      </div>
+      <div style={{ position: "absolute", left: "50%", top: 16, width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#0b0b0d" }} />
+      {children}
+      {/* Glass glare. */}
+      <AbsoluteFill style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 32%)", pointerEvents: "none" }} />
+    </div>
+  </div>
+);
+
 /** Thousands with dots, as Vietnamese apps write them: 1113 -> "1.113". */
 const viNumber = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
@@ -4484,34 +4526,7 @@ const TodayPhoneView: React.FC<{ phone: TodayPhone }> = ({ phone }) => {
   const row = { display: "flex", justifyContent: "space-between", alignItems: "center" } as const;
   return (
     <AbsoluteFill>
-      <div
-        style={{
-          position: "absolute",
-          left: 238,
-          top: 412,
-          width: 604,
-          height: 1020,
-          borderRadius: 84,
-          padding: 16,
-          background: "linear-gradient(145deg, #3a3d44 0%, #15161a 40%, #2b2d33 100%)",
-          boxShadow: "0 40px 90px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.14)",
-          transform: `translateX(${shake}px) rotate(-2deg) scale(${settle})`,
-          transformOrigin: "50% 30%",
-          WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
-          maskImage: "linear-gradient(180deg, #000 0%, #000 65%, transparent 72%)",
-        }}
-      >
-        <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 70, overflow: "hidden", background: "#eef2f8", fontFamily: FONT_BODY, color: NAVY }}>
-          {/* Status bar and the camera pill. */}
-          <div style={{ ...row, padding: "18px 44px 0", fontWeight: 700, fontSize: 24 }}>
-            <span>9:41</span>
-            <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span style={{ width: 30, height: 14, borderRadius: 4, border: `2px solid ${NAVY}`, position: "relative" }}>
-                <span style={{ position: "absolute", left: 2, top: 2, bottom: 2, width: 18, borderRadius: 2, background: NAVY }} />
-              </span>
-            </span>
-          </div>
-          <div style={{ position: "absolute", left: "50%", top: 16, width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#0b0b0d" }} />
+      <TodayPhoneShell shake={shake} settle={settle}>
           <div style={{ padding: "18px 34px 0", fontWeight: 800, fontSize: 30 }}>{phone.title}</div>
           {/* The account card. */}
           <div
@@ -4612,15 +4627,292 @@ const TodayPhoneView: React.FC<{ phone: TodayPhone }> = ({ phone }) => {
               </div>
             </div>
           ) : null}
-          {/* Glass glare. */}
-          <AbsoluteFill style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 32%)", pointerEvents: "none" }} />
-        </div>
-      </div>
+      </TodayPhoneShell>
       {phone.warnings.map((_, i) => (
         <Sfx key={i} at={TODAY_PHONE.warnFrom + i * TODAY_PHONE.warnStep} name="tick" volume={0.2} seconds={0.4} />
       ))}
       <Sfx at={statusAt + 3} name="snap" volume={0.45} />
       <Sfx at={statusAt + 3} name="boom" volume={0.15} />
+    </AbsoluteFill>
+  );
+};
+
+/** How long before a bubble the "me" text is typed and the assistant's dots show, in frames. */
+const CHAT = { typeFor: 22, dotsFor: 22 };
+
+/**
+ * A chat with a bank's assistant on a phone, on screen from frame 0: the greeting is already
+ * there, your message is typed into the bar and sent, the assistant types, then a yellow banner
+ * slides down to say you are talking to AI, the avatar turns into a robot and an AI badge pops
+ * up next to its name.
+ */
+const TodayChatView: React.FC<{ chat: TodayChat }> = ({ chat }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const settle = interpolate(frame, [0, 12], [1.02, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  const b = frame - chat.banner.at;
+  const drop = b >= 0 ? spring({ frame: b, fps, config: { damping: 14, stiffness: 190, mass: 0.7 } }) : 0;
+  const shake = b >= 4 && b < 14 ? Math.sin((b - 4) * 2.4) * (14 - b) * 0.8 : 0;
+  // The avatar flips from a person to a robot as the banner lands.
+  const flip = interpolate(b, [2, 6, 10], [1, 0, 1], clamp);
+  const isBot = b >= 6;
+  const badge = b >= 8 ? spring({ frame: b - 8, fps, config: { damping: 10, stiffness: 260, mass: 0.5 } }) : 0;
+  const typing = chat.messages.find((m) => m.from === "me" && frame >= m.at - CHAT.typeFor && frame < m.at);
+  const typed = typing ? typing.text.slice(0, Math.round(interpolate(frame, [typing.at - CHAT.typeFor, typing.at - 4], [0, typing.text.length], clamp))) : "";
+  const dots = chat.messages.find((m) => m.from === "bot" && m.at > 0 && frame >= m.at - CHAT.dotsFor && frame < m.at);
+  const bubble = (from: "bot" | "me"): React.CSSProperties => ({
+    alignSelf: from === "me" ? "flex-end" : "flex-start",
+    maxWidth: "88%",
+    padding: "12px 18px",
+    borderRadius: 26,
+    borderBottomLeftRadius: from === "bot" ? 8 : 26,
+    borderBottomRightRadius: from === "me" ? 8 : 26,
+    background: from === "me" ? "#1d5fbf" : COLORS.white,
+    color: from === "me" ? COLORS.white : PHONE_NAVY,
+    fontSize: 24,
+    lineHeight: 1.3,
+    fontWeight: 500,
+    boxShadow: "0 4px 12px rgba(13,42,92,0.12)",
+  });
+  return (
+    <AbsoluteFill>
+      <TodayPhoneShell shake={shake} settle={settle}>
+        {/* Header: back arrow, avatar, name, status, then the AI badge. */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 62, height: 96, display: "flex", alignItems: "center", gap: 14, padding: "0 22px", background: COLORS.white, borderBottom: "2px solid rgba(13,42,92,0.08)" }}>
+          <ChevronLeft size={34} color={PHONE_NAVY} strokeWidth={2.6} />
+          <div
+            style={{
+              width: 62,
+              height: 62,
+              borderRadius: 31,
+              flex: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: isBot ? "linear-gradient(135deg, #1b2a44, #0d2a5c)" : "linear-gradient(135deg, #123a7a, #1d5fbf)",
+              transform: `scaleX(${flip})`,
+            }}
+          >
+            {isBot ? <Bot size={38} color={TODAY_YELLOW} strokeWidth={2.2} /> : <UserRound size={36} color={COLORS.white} strokeWidth={2.2} />}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontWeight: 800, fontSize: 27 }}>{chat.name}</span>
+              {b >= 8 ? (
+                <span style={{ padding: "2px 12px", borderRadius: 10, background: TODAY_YELLOW, color: "#141414", fontWeight: 900, fontSize: 22, transform: `scale(${badge})` }}>
+                  {chat.badge}
+                </span>
+              ) : null}
+            </div>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 20, opacity: 0.7 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 5, background: "#22a55a" }} />
+              {chat.status}
+            </span>
+          </div>
+        </div>
+        {/* The messages. */}
+        <div style={{ position: "absolute", left: 22, right: 22, top: 180 + 104 * drop, display: "flex", flexDirection: "column", gap: 14 }}>
+          {chat.messages.map((m, i) => {
+            if (frame < m.at) return null;
+            const pop = m.at <= 0 ? 1 : spring({ frame: frame - m.at, fps, config: { damping: 13, stiffness: 230, mass: 0.6 } });
+            return (
+              <div key={i} style={{ ...bubble(m.from), opacity: pop, transform: `scale(${0.86 + 0.14 * pop})`, transformOrigin: m.from === "me" ? "100% 100%" : "0% 100%" }}>
+                {m.text}
+              </div>
+            );
+          })}
+          {dots ? (
+            <div style={{ ...bubble("bot"), display: "flex", gap: 8, padding: "20px 22px" }}>
+              {[0, 1, 2].map((k) => (
+                <span key={k} style={{ width: 12, height: 12, borderRadius: 6, background: PHONE_NAVY, opacity: 0.35 + 0.5 * Math.max(0, Math.sin((frame - k * 4) / 3)) }} />
+              ))}
+            </div>
+          ) : null}
+        </div>
+        {/* The input bar. */}
+        <div style={{ position: "absolute", left: 18, right: 18, top: 588, height: 66, display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: 1, height: 62, borderRadius: 31, background: COLORS.white, border: "2px solid rgba(13,42,92,0.12)", display: "flex", alignItems: "center", padding: "0 22px", fontSize: 24, whiteSpace: "nowrap", overflow: "hidden" }}>
+            {typed ? (
+              <span>
+                {typed}
+                <span style={{ display: "inline-block", width: 3, height: 28, marginLeft: 2, background: "#1d5fbf", verticalAlign: "middle" }} />
+              </span>
+            ) : (
+              <span style={{ opacity: 0.45 }}>Nhập tin nhắn...</span>
+            )}
+          </div>
+          <div style={{ width: 62, height: 62, borderRadius: 31, background: "#1d5fbf", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+            <SendHorizontal size={30} color={COLORS.white} strokeWidth={2.4} />
+          </div>
+        </div>
+        {/* The banner. */}
+        {b >= 0 ? (
+          <div
+            style={{
+              position: "absolute",
+              left: 14,
+              right: 14,
+              top: 168,
+              transform: `translateY(${(drop - 1) * 40}px)`,
+              opacity: interpolate(b, [0, 4], [0, 1], clamp),
+              padding: "14px 20px",
+              borderRadius: 24,
+              background: TODAY_YELLOW,
+              color: "#141414",
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              boxShadow: "0 18px 40px rgba(0,0,0,0.35)",
+            }}
+          >
+            <div style={{ width: 64, height: 64, borderRadius: 32, flex: "none", background: "#141414", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Bot size={40} color={TODAY_YELLOW} strokeWidth={2.2} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 900, fontSize: 34, lineHeight: 1.15, whiteSpace: "nowrap" }}>{chat.banner.text}</span>
+              {chat.banner.sub ? <span style={{ fontWeight: 600, fontSize: 22, marginTop: 4 }}>{chat.banner.sub}</span> : null}
+            </div>
+          </div>
+        ) : null}
+      </TodayPhoneShell>
+      {chat.messages.map((m, i) => (m.at > 0 ? <Sfx key={i} at={m.at} name="pop" volume={0.22} seconds={0.5} /> : null))}
+      <Sfx at={chat.banner.at} name="chime" volume={0.4} />
+      <Sfx at={chat.banner.at + 4} name="boom" volume={0.1} />
+    </AbsoluteFill>
+  );
+};
+
+/** When each step of the scan happens, in frames from the start of the opening. */
+const SCAN = { sweepFrom: 6, sweepTo: 54, rowsFrom: 56, rowStep: 9 };
+
+/**
+ * A scanner screen over the opening's photo: the real photo inside it is tinted like a scan, a
+ * bright line sweeps down and leaves the photo in true colour behind it, boxes lock onto what it
+ * finds, rows of details fill in, then the screen tints red and the verdict slams across it.
+ */
+const TodayScanView: React.FC<{ scan: TodayScan }> = ({ scan }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lineY = interpolate(frame, [SCAN.sweepFrom, SCAN.sweepTo], [0, 100], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const lineOn = interpolate(frame, [SCAN.sweepFrom, SCAN.sweepFrom + 3, SCAN.sweepTo, SCAN.sweepTo + 6], [0, 1, 1, 0], clamp);
+  const verdictAt = SCAN.rowsFrom + scan.rows.length * SCAN.rowStep + 8;
+  const v = frame - verdictAt;
+  const slam = v >= 0 ? spring({ frame: v, fps, config: { damping: 12, stiffness: 240, mass: 0.6 } }) : 0;
+  const red = interpolate(v, [0, 6], [0, 1], clamp);
+  const shake = v >= 2 && v < 13 ? Math.sin((v - 2) * 2.6) * (13 - v) * 1.2 : 0;
+  const settle = interpolate(frame, [0, 12], [1.02, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  const CYAN = "#5fdcff";
+  const PHOTO_H = 400;
+  const photo = (style: React.CSSProperties) => (
+    <Media
+      src={scan.src}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: scan.focus ?? "50% 50%", ...style }}
+    />
+  );
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: "absolute",
+          left: 96,
+          top: 420,
+          width: 888,
+          padding: 14,
+          borderRadius: 30,
+          background: "linear-gradient(160deg, #2a2f38 0%, #12151a 55%, #23272e 100%)",
+          boxShadow: "0 40px 90px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.12)",
+          transform: `translateX(${shake}px) scale(${settle})`,
+          transformOrigin: "50% 30%",
+        }}
+      >
+        <div style={{ position: "relative", borderRadius: 18, overflow: "hidden", background: "#071018", fontFamily: FONT_BODY }}>
+          {/* Top bar. */}
+          <div style={{ height: 58, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 22px", background: "#0c1824", borderBottom: `2px solid ${v >= 0 ? "#d3222c" : "rgba(95,220,255,0.35)"}` }}>
+            <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 23, letterSpacing: 2, color: CYAN }}>{scan.label}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 20, letterSpacing: 1, color: v >= 0 ? "#ff5a5f" : "#4ade80" }}>
+              <span style={{ width: 12, height: 12, borderRadius: 6, background: v >= 0 ? "#ff3b42" : "#22c55e" }} />
+              {v >= 0 ? "KHÔNG ĐẠT" : frame >= SCAN.sweepTo ? "ĐÃ QUÉT" : "ĐANG QUÉT"}
+            </span>
+          </div>
+          {/* The photo: tinted like a scan, true colour above the line. */}
+          <div style={{ position: "relative", height: PHOTO_H, overflow: "hidden" }}>
+            {photo({ filter: "grayscale(1) brightness(0.75) contrast(1.25) sepia(1) hue-rotate(160deg) saturate(2.2)" })}
+            <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 0 ${100 - lineY}% 0)` }}>{photo({})}</div>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundImage: "repeating-linear-gradient(0deg, rgba(95,220,255,0.10) 0 2px, transparent 2px 46px), repeating-linear-gradient(90deg, rgba(95,220,255,0.10) 0 2px, transparent 2px 46px)",
+              }}
+            />
+            {/* The sweep line and its trail. */}
+            <div style={{ position: "absolute", left: 0, right: 0, top: `calc(${lineY}% - 90px)`, height: 90, opacity: lineOn, background: "linear-gradient(180deg, rgba(95,220,255,0) 0%, rgba(95,220,255,0.28) 100%)" }} />
+            <div style={{ position: "absolute", left: 0, right: 0, top: `calc(${lineY}% - 2px)`, height: 4, opacity: lineOn, background: CYAN, boxShadow: "0 0 26px 8px rgba(95,220,255,0.75)" }} />
+            {/* Boxes lock on as the line passes them. */}
+            {scan.boxes.map((bx, i) => {
+              if (lineY < bx.y) return null;
+              const lockAt = interpolate(bx.y, [0, 100], [SCAN.sweepFrom, SCAN.sweepTo]);
+              const lock = spring({ frame: frame - lockAt, fps, config: { damping: 14, stiffness: 260, mass: 0.5 } });
+              const c = v >= 0 ? "#ff3b42" : CYAN;
+              const corner = (pos: React.CSSProperties) => <span style={{ position: "absolute", width: 26, height: 26, ...pos }} />;
+              return (
+                <div key={i} style={{ position: "absolute", left: `${bx.x}%`, top: `${bx.y}%`, width: `${bx.w}%`, height: `${bx.h}%`, transform: `scale(${1.35 - 0.35 * lock})`, opacity: lock }}>
+                  {corner({ left: 0, top: 0, borderLeft: `5px solid ${c}`, borderTop: `5px solid ${c}` })}
+                  {corner({ right: 0, top: 0, borderRight: `5px solid ${c}`, borderTop: `5px solid ${c}` })}
+                  {corner({ left: 0, bottom: 0, borderLeft: `5px solid ${c}`, borderBottom: `5px solid ${c}` })}
+                  {corner({ right: 0, bottom: 0, borderRight: `5px solid ${c}`, borderBottom: `5px solid ${c}` })}
+                  <span style={{ position: "absolute", left: "calc(100% + 12px)", top: 0, padding: "4px 12px", borderRadius: 8, background: "#d3222c", color: COLORS.white, fontWeight: 800, fontSize: 20, whiteSpace: "nowrap" }}>
+                    {bx.tag}
+                  </span>
+                </div>
+              );
+            })}
+            <AbsoluteFill style={{ background: `rgba(190,16,26,${0.32 * red})` }} />
+          </div>
+          {/* Rows of details. */}
+          <div style={{ padding: "10px 24px 16px" }}>
+            {scan.rows.map((r, i) => {
+              const at = SCAN.rowsFrom + i * SCAN.rowStep;
+              const inn = interpolate(frame, [at, at + 6], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+              return (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "8px 0", borderBottom: i < scan.rows.length - 1 ? "1px solid rgba(95,220,255,0.18)" : "none" }}>
+                  <span style={{ fontSize: 24, color: "rgba(220,240,255,0.7)" }}>{r.label}</span>
+                  {inn > 0 ? (
+                    <span style={{ fontSize: 27, fontWeight: 800, color: r.alert ? "#ff5a5f" : COLORS.white, opacity: inn, transform: `translateX(${(1 - inn) * 24}px)` }}>{r.value}</span>
+                  ) : (
+                    <span style={{ fontSize: 27, fontWeight: 800, color: "rgba(95,220,255,0.6)", letterSpacing: 4 }}>{"•".repeat(1 + (Math.floor(frame / 5) % 3))}</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {/* The verdict. */}
+          {v >= 0 ? (
+            <div style={{ position: "absolute", left: 0, right: 0, top: 58 + PHOTO_H / 2 - 70, display: "flex", justifyContent: "center", opacity: interpolate(v, [0, 3], [0, 1], clamp) }}>
+              <div
+                style={{
+                  padding: "14px 40px 16px",
+                  borderRadius: 18,
+                  background: "#d3222c",
+                  color: COLORS.white,
+                  textAlign: "center",
+                  boxShadow: "0 0 0 6px #fff, 0 24px 50px rgba(0,0,0,0.5)",
+                  transform: `rotate(-5deg) scale(${interpolate(slam, [0, 1], [1.9, 1])})`,
+                }}
+              >
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 64, letterSpacing: 1, lineHeight: 1.05, whiteSpace: "nowrap" }}>{scan.verdict}</div>
+                {scan.note ? <div style={{ fontWeight: 700, fontSize: 26, marginTop: 4 }}>{scan.note}</div> : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <Sfx at={SCAN.sweepFrom} name="whoosh" volume={0.18} />
+      {scan.boxes.map((bx, i) => (
+        <Sfx key={i} at={Math.round(interpolate(bx.y, [0, 100], [SCAN.sweepFrom, SCAN.sweepTo]))} name="tick" volume={0.22} seconds={0.4} />
+      ))}
+      <Sfx at={verdictAt} name="buzz" volume={0.32} />
+      <Sfx at={verdictAt + 2} name="boom" volume={0.14} />
     </AbsoluteFill>
   );
 };
@@ -4667,6 +4959,8 @@ const TodayHook: React.FC<{ hook: Extract<Hook, { style: "today" }>; total: numb
       />
       {hook.doc ? <TodayDocView doc={hook.doc} /> : null}
       {hook.phone ? <TodayPhoneView phone={hook.phone} /> : null}
+      {hook.chat ? <TodayChatView chat={hook.chat} /> : null}
+      {hook.scan ? <TodayScanView scan={hook.scan} /> : null}
       <div style={{ ...tag, top: 226, left: 96, padding: "8px 52px 10px 34px", background: TODAY_YELLOW, fontWeight: 800, fontSize: 62, color: "#141414" }}>
         {hook.tag}
       </div>

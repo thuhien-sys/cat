@@ -565,6 +565,10 @@ export type Hook =
       doc?: TodayDoc;
       /** A banking app on a phone over the photo: a counter runs up, warnings slide in, a status lands. */
       phone?: TodayPhone;
+      /** A chat with a bank's assistant on a phone: messages come in, then a banner says it is AI. */
+      chat?: TodayChat;
+      /** A scanner screen over a real photo: a line sweeps down, finds items, a red verdict lands. */
+      scan?: TodayScan;
     })
   /** The photo collage round the headline figure (the original hook). */
   | ({ style: "collage" } & Montage);
@@ -605,6 +609,46 @@ export type TodayPhone = {
   warnings: string[];
   /** The red status at the end, e.g. "CÓ THỂ BỊ ĐÓNG". */
   status: string;
+};
+
+/**
+ * A chat on a phone for the "today" opening, on screen from frame 0: the assistant's greeting,
+ * your message typed in, the assistant typing, then a banner slides down saying you are talking to
+ * AI and the assistant's avatar turns into a robot with an AI badge. A made-up bank app: no real
+ * bank's name or logo.
+ */
+export type TodayChat = {
+  /** The assistant's name in the header, e.g. "Trợ lý ngân hàng". */
+  name: string;
+  /** Under the name, e.g. "Đang trực tuyến". */
+  status: string;
+  /** In order. "bot" on the left, "me" on the right. A "me" message is typed into the input bar
+   * first, a "bot" message comes after typing dots; `at` is the frame its bubble appears. */
+  messages: { from: "bot" | "me"; text: string; at: number }[];
+  /** Slides down over the top of the chat at frame `at`, e.g. "Bạn đang trò chuyện với AI". */
+  banner: { text: string; sub?: string; at: number };
+  /** Next to the name once the banner is down, e.g. "AI". */
+  badge: string;
+};
+
+/**
+ * A scanner screen for the "today" opening, e.g. goods checked at the border: a real photo,
+ * tinted like a scan, a bright line sweeps down and boxes lock onto what it finds, rows of
+ * details fill in under it, then a red verdict slams across the screen.
+ */
+export type TodayScan = {
+  /** The real photo inside the screen, and the part of it to keep in view. */
+  src: string;
+  focus?: string;
+  /** The screen's top bar, e.g. "KIỂM TRA HÀNG NHẬP KHẨU". */
+  label: string;
+  /** Boxes in % of the photo; each locks on when the line passes its top edge. */
+  boxes: { x: number; y: number; w: number; h: number; tag: string }[];
+  /** Rows under the photo, e.g. "Mặt hàng" / "Điện thoại di động"; `alert` rows are red. */
+  rows: { label: string; value: string; alert?: boolean }[];
+  /** The red verdict at the end, e.g. "CẤM NHẬP KHẨU", and a small line under it. */
+  verdict: string;
+  note?: string;
 };
 
 export type FinePrintPoster = {
